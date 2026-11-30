@@ -548,3 +548,24 @@ Decision by the user on 2026-11-27, during the implementation of spec `docs/supe
 - Finding: `POST /spaces/:spaceId/pooled-funds/corrections` stores `amount_minor` as a signed change to the ledger balance; `pooled-values.ts` adds every correction to the book regardless of source kind, and the backend tests use it that way (a `+50` repayment correction means the actual repayment was lower). The spec's "difference = correct − current, corrected = original + Σ" is right only for contributions; for repayments, returns and fund-paid expenses the label and the ledger balance would move in opposite directions (demo return 600 → 550 would take the ledger from 400 to 350 instead of 450).
 - Decision (Option A): no API or migration change. The web shows the difference in record terms (correct − current) and sends `amount_minor` = difference for contributions (inflow) and −difference for repayments, returns and fund-paid expenses (outflows). The corrected amount shown under a record is original + Σ`amount_minor` for contributions and original − Σ`amount_minor` for outflows. Spec §4.2 and §4.3 updated accordingly.
 - Rejected: Option B (sign by source kind in the backend), which would change the correction API's behaviour and the meaning of existing rows and tests.
+
+### Phase Avatar motion, Mimiku native states, milestone icons — art approvals — 2026-11-30
+
+All three sets were drawn by Codex (ImageGen plus scripted reduction and pixel edits), reviewed here, and approved by the user on 2026-11-30. Review folders are under `docs/design/assets/reviews/2026-11-30-*`. None of them is promoted to `web/public` yet; promotion happens in each implementation round.
+
+- **Avatar motion** (`2026-11-30-avatar-motion/`; spec `docs/superpowers/specs/2026-11-30-phase-avatar-motion-design.md`).
+  - Scope (user): only the eight class actors on Home. Besides breathing and blinking, each class gets one class-specific flourish: warrior blade glint, mage crystal sparkle, ranger cloak lift, rogue scarf flick and dagger flash, physician sun-staff halo, bard string strum, alchemist bubbles, cartographer compass needle.
+  - G1: 16 base poses redrawn at native scene size. Desktop 128×160 cell with a 149 px figure, feet at y=156; phone 104×128 cell with a 119 px figure, feet at y=125. Hard alpha; at most 32 colours per sheet. The physician and alchemist phone poses were recoloured once.
+  - G2: 16 sheets of 7 frames: 0 base, 1 breath (the area above the belt moved up 1 px), 2 blink, 3–6 flourish. `frames.json` declares the allowed change rectangles for every frame, and `diff_check.py` passes on all 112 frames. The mage, physician, alchemist and warrior flourishes were strengthened once, because 1 px sparkles disappear when the desktop scene renders below 1×.
+  - This removes the ~0.71× Home actor exception recorded for Phase Avatar.
+  - The g1 scene composites (`scene-*.png`, about 15 MB) are not committed; `build_g1.py` regenerates them.
+- **Mimiku native states** (`2026-11-30-mimiku-states/`).
+  - User decisions: redraw at native size instead of scaling the 512 painterly masters (both the legacy and the v1 masters have about 66k colours and alias when shown at 112–240 px).
+  - Page mapping: auth idle, or serious on error; route error serious; invite reminder, or serious on error; offline concerned; features working.
+  - serious, reminder, concerned and working are drawn at 118×123 (desktop) and 96×100 (phone). idle reuses the Home actor and its idle sheet.
+  - Every pixel outside the expression mask is RGBA-identical to the Home actor, and pixels inside the mask use only colours that exist in the actor. The first submission was reduced to 32 colours and was redone for this reason: switching idle to serious must change only the face.
+  - The reminder lines touch the top edge and the desktop concerned sweat drop touches the right edge, so these images must not be cropped.
+- **Milestone icons** (`2026-11-30-milestone-icons/`).
+  - The user chose option C on 2026-11-27: milestone celebrations and an adventure log first, achievements later.
+  - Approved icons: `settlement-round-c-v2a` (closed ledgers with a red wax seal), `fund-archived-c-v2a` (cross-strapped chest with a padlock) and `quest-board-cleared-a-v2a` (empty board with a completion stamp), all 48×48.
+  - v1 was too dark because the prompt applied the UI rule "no bright gold" to event icons. v2 uses the event-icon palette (warm wood, parchment, coin gold, red wax).
