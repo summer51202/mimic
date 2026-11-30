@@ -69,6 +69,30 @@ describe('pooled commitment and occurrence HTTP lifecycle', () => {
     expect(await f.prisma.pooledTransitionPosting.count({ where: { entityId: occurrence.id, transition: 'CONFIRMED' } })).toBe(1);
   });
 
+  it('exposes the confirmed contribution id on occurrences and null for every other state', async () => {
+    const created = (await f.call('post', `${path()}/commitments`).send(commitment()).expect(201)).body.data;
+    expect(created.occurrences.map((row: { contribution_id: unknown }) => row.contribution_id)).toEqual([null, null]);
+    const mine = created.occurrences.find((row: { participant_user_id: string }) => row.participant_user_id === f.users[1].id);
+    const owner = created.occurrences.find((row: { participant_user_id: string }) => row.participant_user_id === f.users[0].id);
+    const confirmed = (await f.call('post', `${path()}/occurrences/${mine.id}/confirm`, 1)
+      .send({ request_id: randomUUID(), version: 1 }).expect(200)).body.data;
+    expect(confirmed.occurrence.contribution_id).toBe(confirmed.contribution.id);
+    await f.call('post', `${path()}/occurrences/${owner.id}/skip`)
+      .send({ request_id: randomUUID(), version: 1 }).expect(200);
+    const stored = await f.prisma.pooledContribution.findUniqueOrThrow({ where: { occurrenceId: mine.id } });
+    const workspace = (await f.call('get', `${path()}/workspace`, 1).expect(200)).body.data;
+    const occurrences = workspace.commitments[0].occurrences;
+    expect(occurrences.find((row: { id: string }) => row.id === mine.id)).toMatchObject({ status: 'CONFIRMED', contribution_id: stored.id });
+    expect(occurrences.find((row: { id: string }) => row.id === owner.id)).toMatchObject({ status: 'SKIPPED', contribution_id: null });
+    const spaceVersion = (await f.call('get', `/spaces/${spaceId}`).expect(200)).body.data.version;
+    const canceled = (await f.call('post', `${path()}/commitments`).send({ ...commitment(), version: spaceVersion }).expect(201)).body.data;
+    const pending = canceled.occurrences.find((row: { participant_user_id: string }) => row.participant_user_id === f.users[0].id);
+    expect(pending).toMatchObject({ status: 'EXPECTED', contribution_id: null });
+    const result = (await f.call('post', `${path()}/occurrences/${pending.id}/cancel`)
+      .send({ request_id: randomUUID(), version: 1 }).expect(200)).body.data;
+    expect(result.occurrence).toMatchObject({ status: 'CANCELED', contribution_id: null });
+  });
+
   it('keeps confirmed occurrences immutable when a manager changes future amounts', async () => {
     const created = (await f.call('post', `${path()}/commitments`).send(commitment()).expect(201)).body.data;
     const ownerOccurrence = created.occurrences.find(

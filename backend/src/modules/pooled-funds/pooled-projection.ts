@@ -17,7 +17,8 @@ export function projectOccurrence(row: CommitmentRow['occurrences'][number], tod
     timing: deriveOccurrenceTiming(row.status, row.dueOn.toISOString().slice(0, 10), today), version: row.version,
     confirmed_by: row.confirmedById, confirmed_at: row.confirmedAt?.toISOString() ?? null,
     skipped_by: row.skippedById, skipped_at: row.skippedAt?.toISOString() ?? null,
-    canceled_by: row.canceledById, canceled_at: row.canceledAt?.toISOString() ?? null };
+    canceled_by: row.canceledById, canceled_at: row.canceledAt?.toISOString() ?? null,
+    contribution_id: row.status === 'CONFIRMED' ? row.contribution?.id ?? null : null };
 }
 export function projectContribution(row: NonNullable<CommitmentRow['occurrences'][number]['contribution']>) {
   return { id: row.id, occurrence_id: row.occurrenceId, participant_user_id: row.participantUserId,
