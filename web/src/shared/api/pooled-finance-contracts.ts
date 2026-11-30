@@ -33,7 +33,10 @@ const occurrenceSchema = z.object({
   confirmed_by: uuid.nullable(), confirmed_at: iso.nullable(),
   skipped_by: uuid.nullable(), skipped_at: iso.nullable(),
   canceled_by: uuid.nullable(), canceled_at: iso.nullable(),
+  // Optional until every API serves it (2H): a missing field means an older API.
+  contribution_id: uuid.nullable().optional(),
 }).strict().superRefine((value, ctx) => {
+  if (value.contribution_id && value.status !== 'CONFIRMED') ctx.addIssue({ code: 'custom', message: 'POOLED_OCCURRENCE_FACTS_INVALID' });
   const confirmed = value.confirmed_by !== null && value.confirmed_at !== null;
   const skipped = value.skipped_by !== null && value.skipped_at !== null;
   const canceled = value.canceled_by !== null && value.canceled_at !== null;
@@ -126,6 +129,9 @@ export const pooledReturnMutationSchema = z.object({ plan: pooledReturnPlanSchem
 export const pooledLifecycleMutationSchema = z.object({ space: financialSpaceSchema, summary: pooledSummarySchema }).strict();
 
 export type PooledCommitment = z.infer<typeof pooledCommitmentSchema>;
+export type PooledOccurrence = z.infer<typeof occurrenceSchema>;
+export type PooledCorrection = z.infer<typeof pooledCorrectionSchema>;
+export type PooledReturn = z.infer<typeof pooledReturnSchema>;
 export type PooledExpense = z.infer<typeof pooledExpenseSchema>;
 export type PooledSummary = z.infer<typeof pooledSummarySchema>;
 export type PooledReturnPlan = z.infer<typeof pooledReturnPlanSchema>;

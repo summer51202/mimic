@@ -912,6 +912,29 @@
       "AWAITING_PAYMENT": "待付款",
       "SENT": "已送出，待收款確認",
       "COMPLETED": "已完成"
+    },
+    "correction": {
+      "action": "更正",
+      "actionLabel": "更正：{target}",
+      "targetContribution": "{name}的投入",
+      "targetReimbursement": "給{name}的代墊還款",
+      "targetReturn": "給{name}的退回",
+      "title": "更正這筆紀錄",
+      "original": "<target></target> · 原金額 <amount></amount>",
+      "current": "目前（更正後）<amount></amount>",
+      "correctAmount": "正確金額（{currency}）",
+      "date": "更正日期",
+      "reasonLabel": "更正原因",
+      "difference": "差額：<amount></amount>",
+      "noChange": "金額沒有變動，不需要更正。",
+      "immutable": "更正建立後不能修改；原紀錄保持不變。",
+      "submit": "確認建立更正",
+      "saved": "已建立更正，帳面餘額已更新。",
+      "invalid": "更正日期必須在寶箱開立日到今天之間，金額不能是負數。",
+      "sourceChanged": "這筆紀錄的狀態已變更，請重新讀取後再試。",
+      "unconfirmed": "更正尚未確認。相同內容重試不會建立重複更正。",
+      "correctedTo": "已更正 {count} 次 · 更正後 <amount></amount>",
+      "reason": "最新更正原因：<reason></reason>"
     }
   },
   "avatar": {

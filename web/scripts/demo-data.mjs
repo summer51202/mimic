@@ -9,7 +9,9 @@
 // command works against a local `next start` and against staging. Run it again on a
 // later day to add the shared-expense corrections: a correction needs a completed
 // settlement round whose cutoff is before today, and a chest can only be backdated to
-// the day it was opened.
+// the day it was opened. The pooled-fund corrections need an API that sends
+// `contribution_id` on occurrences; against an older API that part is skipped with a
+// notice and retried on the next run.
 //
 // State (accounts, ids, finished steps) is kept in the --state file so reruns are
 // idempotent and reuse the same accounts. The state file holds the demo password: keep
@@ -165,7 +167,7 @@ async function main() {
   });
 
   // Pooled chest A: open contributions, a fund expense and an unpaid advance.
-  await step('pooled-active', async () => {
+  const pooledActive = await step('pooled-active', async () => {
     const created = await owner.data('POST', `/api/app/groups/${group.id}/spaces`, { name: '展示：共同基金', mode: 'POOLED_FUND', currency: 'TWD', timezone });
     await addPartner(created.id);
     await owner.data('POST', `/api/app/spaces/${created.id}/pooled-funds/commitments`, {
@@ -184,7 +186,7 @@ async function main() {
   });
 
   // Pooled chest B: closing with a return plan, one return sent.
-  await step('pooled-closing', async () => {
+  const pooledClosing = await step('pooled-closing', async () => {
     const created = await owner.data('POST', `/api/app/groups/${group.id}/spaces`, { name: '展示：結清退回', mode: 'POOLED_FUND', currency: 'TWD', timezone });
     await addPartner(created.id);
     await owner.data('POST', `/api/app/spaces/${created.id}/pooled-funds/commitments`, {
@@ -227,6 +229,14 @@ async function main() {
     });
   }
 
+  if (!state.steps['pooled-corrections']) {
+    if (await pooledCorrections(pooledActive.id, pooledClosing.id, date)) {
+      state.steps['pooled-corrections'] = true;
+      save();
+      console.log('✓ pooled-corrections');
+    }
+  }
+
   console.log('\nDemo accounts (password is in the state file):');
   console.log(`  ${state.owner.email}`);
   console.log(`  ${state.partner.email}`);
@@ -234,6 +244,41 @@ async function main() {
   if (!state.steps['shared-corrections:add']) {
     console.log(`Corrections: run this command again on a day after ${correctionChest.openedOn} (Asia/Taipei).`);
   }
+}
+
+// Pooled corrections are signed changes to the ledger balance: a contribution moves with it,
+// a return moves against it. Each correction is only added while the record is not yet at
+// its target amount, so reruns never add a second one.
+function correctedAmount(workspace, kind, sourceId, original) {
+  const total = workspace.corrections.filter(item => item.source_kind === kind && item.source_id === sourceId)
+    .reduce((sum, item) => sum + BigInt(item.amount_minor), 0n);
+  return BigInt(original) + (kind === 'CONTRIBUTION' ? total : -total);
+}
+async function correctTo(spaceId, workspace, kind, sourceId, original, target, occurredOn, reason) {
+  const current = correctedAmount(workspace, kind, sourceId, original);
+  const difference = BigInt(target) - current;
+  if (difference === 0n) return;
+  await owner.data('POST', `/api/app/spaces/${spaceId}/pooled-funds/corrections`, {
+    request_id: rid(), source_kind: kind, source_id: sourceId, occurred_on: occurredOn, reason,
+    amount_minor: String(kind === 'CONTRIBUTION' ? difference : -difference),
+  });
+}
+async function pooledCorrections(activeId, closingId, occurredOn) {
+  let complete = true;
+  const active = await owner.data('GET', `/api/app/spaces/${activeId}/pooled-funds/workspace`);
+  const contribution = active.commitments.flatMap(item => item.occurrences)
+    .find(item => item.participant_user_id === state.owner.id && item.status === 'CONFIRMED');
+  if (!contribution || !('contribution_id' in contribution)) {
+    console.log('! pooled-corrections: this API does not send contribution_id yet; skipped the 展示：共同基金 contribution (rerun after the backend is deployed).');
+    complete = false;
+  } else {
+    await correctTo(activeId, active, 'CONTRIBUTION', contribution.contribution_id, contribution.amount_minor, '800', occurredOn, '收據金額看錯，實際投入 800');
+  }
+  const closing = await owner.data('GET', `/api/app/spaces/${closingId}/pooled-funds/workspace`);
+  const sent = closing.return_plan?.returns.find(item => item.recipient_user_id === state.partner.id && ['SENT', 'COMPLETED'].includes(item.status));
+  if (!sent) throw new Error('Expected a sent return to the partner in 展示：結清退回');
+  await correctTo(closingId, closing, 'RETURN', sent.id, sent.amount_minor, '550', occurredOn, '實際退回 550，轉帳金額記錯');
+  return complete;
 }
 
 main().catch(error => { console.error(error.message ?? error); process.exit(1); });

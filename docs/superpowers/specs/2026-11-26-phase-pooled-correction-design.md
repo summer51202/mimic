@@ -1,7 +1,7 @@
 # Phase 基金更正：在畫面上建立與顯示共同基金的更正
 
 - 日期：2026-11-26（小德起草；Ed 的決策見 §1）
-- 狀態：**草稿，尚未 commit**。
+- 狀態：已 commit（2edaf2c），實作中。
 - 基線：`<SPEC>`，也就是把本 spec 加進 repo 的 commit（小技術輪 `54c31cb`／`a95955c` 之後）。
 - 像素回歸：依 `docs/design/pixel-regression-standard.md`。
 - 執行：Claude Code（在 Ed 本機）。不需要新素材。
@@ -56,7 +56,11 @@
   - **更正日期**（預設今天，最小值是開立日，最大值是今天）；
   - **更正原因**（必填，最多 2000 字）。
 - 輸入時即時顯示「差額：+NT$200／−NT$200」。差額是 0 時停用送出，並顯示 `pooled.correction.noChange`。
-- 差額＝正確金額 − 目前金額（原金額＋既有更正的差額總和）。
+- 差額（畫面顯示）＝正確金額 − 目前金額。
+- 送出的 `amount_minor` 是**帳面餘額的有號差額**（`pooled-values.ts` 一律加上 Σ更正；後端測試 REIMBURSEMENT `+50` 表示「實際金額較低」）。2026-11-27 Ed 決定（方案 A，只在 web 處理，不改 API）：
+  - 投入（流入）：`amount_minor` ＝ 差額；目前金額＝原金額 ＋ Σ`amount_minor`。
+  - 代墊還款／退回／基金支出（流出）：`amount_minor` ＝ −差額；目前金額＝原金額 − Σ`amount_minor`。
+  - 例：退回 600 → 550，畫面差額 −NT$50，送出 `+50`，帳面增加 50。
 - 送出：`POST …/pooled-funds/corrections`，`request_id` 用和其他基金操作相同的冪等做法（同樣的內容重試要用同一個 id）。
 - 成功：關閉彈窗，重新讀取 workspace，顯示 `role="status"` 通知 `pooled.correction.saved`。不播 record-ledger 動畫（2G 規則）。
 - 錯誤對應：
@@ -69,7 +73,7 @@
 - 位置：原紀錄列的文字欄最下方。格式和共同分帳的更正標示完全一樣：同一個 CSS class、圖示在左（`event-correction` 32 px），兩行文字在右。
   - 第一行：`pooled.correction.correctedTo`（`count`、`amount`）；
   - 第二行：`pooled.correction.reason`。
-- 「更正後金額」＝原金額＋該來源所有更正的差額總和。
+- 「更正後金額」＝§4.2 的目前金額：投入是原金額 ＋ Σ`amount_minor`；代墊還款、退回、基金支出是原金額 − Σ`amount_minor`。
 - 對應方式：`corrections.filter(c => c.source_kind === 種類 && c.source_id === id)`；「最新」看 `created_at`，相同時再看 `id`。
 - 所有參與者都看得到標示，不只管理者。
 - 右側大金額、摘要卡、帳面餘額的顯示方式都不變（帳面餘額本來就已經包含更正）。

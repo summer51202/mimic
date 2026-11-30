@@ -2832,3 +2832,27 @@
 
 **Decisions:** 匯出腳本保留 `resizeContainNearest` 等共用函式（仍被測試與 `clean-mimiku-alpha.mjs` 使用），只拿掉頭像輸出；CI 樹用暫時 index 寫出 tree 再以 `core.autocrlf=false` 的 git archive 取得 commit 位元組。
 **Known gaps / follow-ups:** 本機 Windows 全套測試時 Gate B 測試偶爾在 20 秒逾時（單獨跑 19／19 通過，CI Linux 全過）。審閱截圖在 `.tmp/avatar-tidy/review/`（不進 git）。未 push。
+
+## 2026-11-27 — 基金更正 Phase 停止點 §8-2（差額方向）
+
+**Task:** 依 `docs/superpowers/specs/2026-11-26-phase-pooled-correction-design.md` 實作基金更正入口、彈窗、標示與後端 `contribution_id`。
+**Scope:** backend `pooled-projection.ts`（＋新 spec）、`test/pooled-commitments.e2e-spec.ts`；web `pooled-finance-contracts.ts`、三語 messages。
+**What changed:** occurrence 投影加 `contribution_id`（CONFIRMED 時是投入 id，其他狀態 null），加 unit 與 HTTP 測試；web 合約加 optional `contribution_id`；新增 21 個 `pooled.correction.*` 三語字串。
+**Decisions:** 停在 spec §8-2。後端的更正 `amount_minor` 是帳面差額（`pooled-values.ts` 一律 `+Σ更正`；後端測試的 REIMBURSEMENT +50 表示「實際金額較低」）。spec 的「差額＝正確−目前、更正後＝原＋Σ」只適用於投入；用在代墊還款／退回會讓標示和帳面方向相反（demo 退回 600→550：帳面會變 350，應該是 450）。建議只在 web 依流向換號，不動 API。等 Ed 決定。
+**Known gaps / follow-ups:** UI、日文審閱清單、demo-data、文件、像素回歸、CI 未做；HTTP 測試未跑。報告在 `.tmp/pooled-correction/stop-report.md`。基線 worktree 保留。
+
+## 2026-11-27 — 基金更正 Phase 實作（方案 A），驗證進行中
+
+**Task:** Ed 選方案 A 後續做基金更正：入口、彈窗、標示、demo-data、文件與驗證。
+**Scope:** web `features/pooled-funds/pooled-correction.tsx`（新）、`pooled-correction.test.tsx`（新）、`pooled-workspace.tsx`；`web/scripts/demo-data.mjs`；spec §4.2/§4.3 與狀態行；decision-log；日文審閱清單 #24–44。
+**What changed:** 管理者在 ACTIVE／CLOSING 寶箱看到三種來源的更正按鈕（缺 `contribution_id` 時投入列不顯示）；彈窗填正確金額，流入送差額、流出送負差額；標示放在原紀錄列下方（所有人可見）；更正彈窗只在可更正時渲染；demo-data 新增冪等的 `pooled-corrections` 步驟（舊 API 時提示並跳過投入）。
+**Decisions:** 更正 amount_minor 是帳面差額，web 依資金流向換號（decision-log 2026-11-27）。SPACE_MANAGER_REQUIRED 對應既有的 `pooled.incomplete`。
+**Known gaps / follow-ups:** 像素回歸第二輪（加登入狀態防護）、CI 五個 job 兩棵樹與兩個 Dockerfile 尚未跑完；見 `.tmp/pooled-correction/status.md`。
+
+## 2026-11-30 — 基金更正 Phase 驗證完成
+
+**Task:** 續做基金更正：檢查浮動支出按鈕、像素回歸整輪重跑、CI 兩棵樹、最終報告與收尾。
+**Scope:** 只有驗證與文件；實作與 2026-11-27 相同（Ed 決定「更正原因」維持單行）。
+**What changed:** 576 格像素回歸（加登入狀態防護）全部通過；5 個基金頁、360 個更正按鈕都能捲到不被浮動按鈕蓋住；CI 五個 job × web-only／all 兩棵樹與兩個 web Dockerfile 通過（後端 unit 358、HTTP 54、migration-only 14、spaces-db 157；web Vitest 760）。
+**Decisions:** containers 一次失敗是容器內 npm `ETIMEDOUT`，重跑通過；backend-db 擷取腳本改成用 127.0.0.1 連資料庫，和 CI 一致。
+**Known gaps / follow-ups:** 同一人多筆代墊還款的按鈕讀屏標籤相同；`contribution_id` 改必填另開一輪；staging demo-data 等後端上線。報告在 `.tmp/pooled-correction/report.md`。未 commit。

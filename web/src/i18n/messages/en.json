@@ -912,6 +912,29 @@
       "AWAITING_PAYMENT": "To pay",
       "SENT": "Sent, awaiting receipt",
       "COMPLETED": "Completed"
+    },
+    "correction": {
+      "action": "Correct",
+      "actionLabel": "Correct {target}",
+      "targetContribution": "{name}'s contribution",
+      "targetReimbursement": "Repayment to {name}",
+      "targetReturn": "Return to {name}",
+      "title": "Correct this entry",
+      "original": "<target></target> · Original <amount></amount>",
+      "current": "Currently <amount></amount> after corrections",
+      "correctAmount": "Correct amount ({currency})",
+      "date": "Correction date",
+      "reasonLabel": "Reason for correction",
+      "difference": "Difference: <amount></amount>",
+      "noChange": "The amount hasn't changed.",
+      "immutable": "Corrections can't be changed once added. The original entry stays the same.",
+      "submit": "Create correction",
+      "saved": "Correction added. The ledger balance is updated.",
+      "invalid": "Choose a date between the chest's opening day and today, and an amount of zero or more.",
+      "sourceChanged": "This entry has changed. Reload and try again.",
+      "unconfirmed": "We couldn't confirm the correction. Retrying the same details won't create a duplicate.",
+      "correctedTo": "Corrected {count, plural, one {once} other {# times}} · Now <amount></amount>",
+      "reason": "Latest reason: <reason></reason>"
     }
   },
   "avatar": {

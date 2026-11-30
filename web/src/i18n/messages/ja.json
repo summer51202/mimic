@@ -912,6 +912,29 @@
       "AWAITING_PAYMENT": "未払い",
       "SENT": "送金済み・受け取り待ち",
       "COMPLETED": "完了"
+    },
+    "correction": {
+      "action": "訂正",
+      "actionLabel": "訂正：{target}",
+      "targetContribution": "{name}の入金",
+      "targetReimbursement": "{name}への立替金の精算",
+      "targetReturn": "{name}への返金",
+      "title": "この記録を訂正",
+      "original": "<target></target> · 元の金額 <amount></amount>",
+      "current": "現在（訂正後）<amount></amount>",
+      "correctAmount": "正しい金額（{currency}）",
+      "date": "訂正日",
+      "reasonLabel": "訂正の理由",
+      "difference": "差額：<amount></amount>",
+      "noChange": "金額が変わっていないため、訂正は不要です。",
+      "immutable": "訂正は追加後に変更できません。元の記録はそのまま残ります。",
+      "submit": "訂正を作成",
+      "saved": "訂正を追加しました。帳簿残高が更新されました。",
+      "invalid": "訂正日は宝箱の開始日から今日までの日付にし、金額は0以上にしてください。",
+      "sourceChanged": "この記録の状態が変わりました。再読み込みしてからもう一度お試しください。",
+      "unconfirmed": "訂正が確認できませんでした。同じ内容で再試行しても重複しては作成されません。",
+      "correctedTo": "{count}回訂正済み · 訂正後 <amount></amount>",
+      "reason": "最新の訂正理由：<reason></reason>"
     }
   },
   "avatar": {

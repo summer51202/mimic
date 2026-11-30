@@ -8,7 +8,7 @@ import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import {
   pooledCommitmentSchema, pooledExpenseMutationSchema, pooledLifecycleMutationSchema,
   pooledOccurrenceMutationSchema, pooledReimbursementMutationSchema, pooledReturnMutationSchema,
-  pooledReturnPlanSchema, pooledWorkspaceSchema, type PooledCommitment, type PooledExpense,
+  pooledReturnPlanSchema, pooledWorkspaceSchema, pooledCorrectionMutationSchema, type PooledCommitment, type PooledExpense,
 } from '@/shared/api/pooled-finance-contracts';
 import { sharedParticipantSchema } from '@/shared/api/shared-finance-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
@@ -23,8 +23,14 @@ import { LedgerIcon, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { useOnline } from '../personal-expenses/use-online';
 import type { PooledWorkspaceData } from './pooled-queries';
 import { PooledExpenseForm } from './pooled-expense-form';
+import { PooledCorrectionForm, PooledCorrectionLabel, pooledCorrectionView, type PooledCorrectionView } from './pooled-correction';
 
-type Dialog = 'commitment' | 'expense' | 'returns' | null;
+type Dialog = 'commitment' | 'expense' | 'returns' | 'correction' | null;
+
+function chestToday(timezone: string) {
+  const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  return ['year', 'month', 'day'].map((key) => parts.find((part) => part.type === key)!.value).join('-');
+}
 
 export function PooledWorkspace({ initial, quick = false }: { initial: PooledWorkspaceData; quick?: boolean }) {
   const t = useTranslations('pooled');
@@ -38,6 +44,8 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [selectedParticipant, setSelectedParticipant] = useState('');
+  const [correcting, setCorrecting] = useState<{ view: PooledCorrectionView; target: string }>();
+  const [correctionError, setCorrectionError] = useState('');
   const attempts = useRef(new Map<string, string>());
   const previousQuick = useRef(quick);
   const online = useOnline();
@@ -54,6 +62,8 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
   const active = space.status === 'ACTIVE';
   const closing = space.status === 'CLOSING';
   const currentUserId = group.current_user_id;
+  const canCorrect = manager && (active || closing);
+  const correctionView = (kind: PooledCorrectionView['kind'], id: string, amount: string) => pooledCorrectionView(workspace.corrections, kind, id, amount);
   const money = (minor: string) => formatMoney(minor, space.currency);
   const nameFor = (id: string) => data.participants.find((person) => person.user_id === id)?.display_name ?? t('formerParticipant');
   const termName = (id: string) => data.terms.find((term) => term.id === id)?.name ?? t('archivedTerm');
@@ -153,6 +163,36 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       `return:${id}:${received}:${version}`, pooledReturnMutationSchema.parse, received ? t('returnReceived') : t('returnSent'));
   }
 
+  function openCorrection(view: PooledCorrectionView, target: string) {
+    setCorrecting({ view, target }); setCorrectionError(''); setDialog('correction');
+  }
+
+  function correctionButton(view: PooledCorrectionView, target: string) {
+    return <PixelButton type="button" emphasis="ghost" aria-label={t('correction.actionLabel', { target })} disabled={busy || !online}
+      onClick={() => openCorrection(view, target)}>{t('correction.action')}</PixelButton>;
+  }
+
+  async function submitCorrection(payload: Record<string, string>) {
+    if (!online || busy) return;
+    const fingerprint = `correction:${JSON.stringify(payload)}`;
+    setBusy(true); setCorrectionError('');
+    try {
+      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/pooled-funds/corrections`, { method: 'POST',
+        body: JSON.stringify({ request_id: requestId(fingerprint), ...payload }) });
+      pooledCorrectionMutationSchema.parse(response.data); attempts.current.delete(fingerprint);
+      setDialog(null); setCorrecting(undefined); setNotice(t('correction.saved'));
+      try { await refresh(); } catch { setError(t('unconfirmed')); }
+    } catch (failure) {
+      const messages: Record<string, string> = {
+        POOLED_CORRECTION_INVALID: t('correction.invalid'),
+        POOLED_CORRECTION_SOURCE_NOT_FOUND: t('correction.sourceChanged'),
+        SPACE_MANAGER_REQUIRED: t('incomplete'),
+        POOLED_SPACE_STATE_CONFLICT: t('wrongChestState'),
+      };
+      setCorrectionError(failure instanceof AppClientError ? messages[failure.code] ?? t('correction.unconfirmed') : t('correction.unconfirmed'));
+    } finally { setBusy(false); }
+  }
+
   return <main className="pooled-page">
     <header className="pooled-hero"><div><p className="pooled-eyebrow ledger-with-icon"><LedgerIcon name="mode-pooled" />{t('fundEyebrow')}</p><h1>{space.name}</h1>
       <p>{t.rich('chestDetails', {
@@ -190,19 +230,24 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
             })}</span></div>
             {active && manager && commitment.status === 'ACTIVE' && <PixelButton type="button" emphasis="ghost" onClick={() => { setEditingCommitment(commitment); setDialog('commitment'); }}>{t('editSchedule')}</PixelButton>}
           </div>
-          <ul className="notebook-list">{commitment.occurrences.map((item) => <li key={item.id} className="notebook-row">
+          <ul className="notebook-list">{commitment.occurrences.map((item) => {
+            const contributionView = item.status === 'CONFIRMED' && item.contribution_id ? correctionView('CONTRIBUTION', item.contribution_id, item.amount_minor) : undefined;
+            return <li key={item.id} className="notebook-row">
             <LedgerIcon name="event-contribution" />
             <div><time>{t.rich('contributionDate', { nowrap: nowrapDate, date: () => <>{item.due_on}</> })}</time><p><strong>{nameFor(item.participant_user_id)}</strong></p>
-              <p>{item.status === 'EXPECTED' ? t(`timing.${item.timing ?? 'OVERDUE'}`) : t(`occurrenceStatus.${item.status}`)}</p></div>
+              <p>{item.status === 'EXPECTED' ? t(`timing.${item.timing ?? 'OVERDUE'}`) : t(`occurrenceStatus.${item.status}`)}</p>
+              {contributionView && <PooledCorrectionLabel view={contributionView} currency={space.currency} />}</div>
             <div className="notebook-amount">
               <strong>{money(item.amount_minor)}</strong>
+              {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id) }))}
               {active && item.status === 'EXPECTED' && <div>
                 {item.participant_user_id === currentUserId && <><PixelButton type="button" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
                   <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
                 {manager && <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'cancel', item.version)}>{t('cancelContribution')}</PixelButton>}
               </div>}
             </div>
-          </li>)}</ul>
+          </li>;
+          })}</ul>
         </li>)}
       </ul>}
     </PixelNotebook>
@@ -213,6 +258,10 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       </div>
       {!workspace.expenses.length ? <p>{t('emptyExpenses')}</p> : <ul className="notebook-list">{workspace.expenses.map((expense) => {
         const fundPaid = expense.payment_source === 'FUND_PAID';
+        const reimbursement = expense.reimbursement;
+        const expenseView = fundPaid ? correctionView('EXPENSE', expense.record.id, expense.record.amount_minor)
+          : reimbursement ? correctionView('REIMBURSEMENT', reimbursement.id, reimbursement.amount_minor) : undefined;
+        const correctable = !!reimbursement && (reimbursement.status === 'SENT' || reimbursement.status === 'COMPLETED');
         return <li key={expense.record.id} className="notebook-row">
           <LedgerIcon name={fundPaid ? 'event-expense' : 'event-reimbursement'} />
           <div>
@@ -228,11 +277,13 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
             })}</p>
             {expense.record.note && <p>{expense.record.note}</p>}
             {expense.reimbursement && <span className="pooled-status notebook-secondary">{t(`workflowStatus.${expense.reimbursement.status}`)}</span>}
+            {expenseView && <PooledCorrectionLabel view={expenseView} currency={space.currency} />}
           </div>
           <div className="notebook-amount">
             <strong>{money(expense.record.amount_minor)}</strong>
             {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
             {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
+            {canCorrect && correctable && expenseView && correctionButton(expenseView, t('correction.targetReimbursement', { name: nameFor(reimbursement.participant_user_id) }))}
           </div>
         </li>;
       })}</ul>}
@@ -255,11 +306,15 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       {active && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/closing`, { version: space.version },
         `closing:${space.version}`, pooledLifecycleMutationSchema.parse, t('closingStarted'))}>{t('startClosing')}</PixelButton>}
       {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
-      {workspace.return_plan && <ul className="pooled-ledger">{workspace.return_plan.returns.map((item) => <li key={item.id}><LedgerIcon name="event-return" /><div><strong>{nameFor(item.recipient_user_id)}</strong><span>{t.rich('returnAmountAndStatus', {
+      {workspace.return_plan && <ul className="pooled-ledger">{workspace.return_plan.returns.map((item) => {
+        const returnView = correctionView('RETURN', item.id, item.amount_minor);
+        return <li key={item.id}><LedgerIcon name="event-return" /><div><strong>{nameFor(item.recipient_user_id)}</strong><span>{t.rich('returnAmountAndStatus', {
         amount: () => <>{money(item.amount_minor)}</>, status: () => <>{t(`workflowStatus.${item.status}`)}</>,
-      })}</span></div>
+      })}</span><PooledCorrectionLabel view={returnView} currency={space.currency} /></div>
         {item.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, false)}>{t('confirmReturnSent')}</PixelButton>}
-        {item.status === 'SENT' && item.recipient_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, true)}>{t('confirmReturnReceived')}</PixelButton>}</li>)}</ul>}
+        {item.status === 'SENT' && item.recipient_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, true)}>{t('confirmReturnReceived')}</PixelButton>}
+        {canCorrect && (item.status === 'SENT' || item.status === 'COMPLETED') && correctionButton(returnView, t('correction.targetReturn', { name: nameFor(item.recipient_user_id) }))}</li>;
+      })}</ul>}
       {closing && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/archive`, { version: space.version },
         `archive:${space.version}`, pooledLifecycleMutationSchema.parse, t('fundArchived'))}>{t('archiveFund')}</PixelButton>}
     </PixelNotebook>
@@ -299,6 +354,11 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
         onSubmit={async (returns, fingerprint) => { const ok = await mutation(`/api/app/spaces/${space.id}/pooled-funds/return-plans`, { version: space.version, returns }, fingerprint,
           pooledReturnPlanSchema.parse, t('returnPlanCreated')); if (ok) setDialog(null); }} />}
     </PixelDialog>
+    {canCorrect && <PixelDialog open={dialog === 'correction'} title={t('correction.title')} className="pooled-correction-dialog" closeLabel={common('close')} closeDisabled={busy} onClose={() => { setDialog(null); setCorrecting(undefined); }}>
+      {dialog === 'correction' && correcting && <PooledCorrectionForm view={correcting.view} target={correcting.target} currency={space.currency}
+        openedOn={space.opened_on} today={chestToday(space.timezone)} busy={busy || !online} error={correctionError}
+        onSubmit={(payload) => submitCorrection(payload)} />}
+    </PixelDialog>}
     {companion}
   </main>;
 }
