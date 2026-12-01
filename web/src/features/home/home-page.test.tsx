@@ -47,14 +47,20 @@ describe('Phase Avatar on Home', () => {
     const { container } = render(<HomePage avatar={{ avatarClass: 'bard', prompt: false }} data={response} groups={[]} openQuick={false} />);
     const layers = avatarLayers(container);
     expect(layers.map((layer) => layer.closest('[data-home-scene]')?.getAttribute('data-home-scene'))).toEqual(['desktop', 'phone']);
-    for (const layer of layers) {
+    for (const [index, layer] of layers.entries()) {
       expect(layer.dataset.avatarClass).toBe('bard');
-      expect(layer.style.backgroundImage).toContain('/pixel-ui/v1/avatars/bard-full.png');
+      expect(layer.style.backgroundImage).toBe('');
+      const sheets = layer.querySelectorAll<HTMLElement>('[data-home-sheet="avatar"]');
+      expect(sheets).toHaveLength(1);
+      expect(sheets[0].style.backgroundImage).toContain(`/pixel-ui/v1/motion/avatar-bard-${index ? 'phone' : 'desktop'}.png`);
+      expect(sheets[0].style.getPropertyValue('--sheet-frames')).toBe('7');
       expect(layer.closest('[aria-hidden="true"]')).not.toBeNull();
     }
-    // layout.json phone slot for bard: x 54, y 247, 84 x 119, depth 366.
-    expect(layers[1].style.getPropertyValue('--layer-x')).toBe('54');
-    expect(layers[1].style.getPropertyValue('--layer-y')).toBe('247');
+    // layout.json phone cell: 104 x 128 with the feet (52, 125) on ground [96, 366], depth 366.
+    expect(layers[1].style.getPropertyValue('--layer-x')).toBe('44');
+    expect(layers[1].style.getPropertyValue('--layer-y')).toBe('241');
+    expect(layers[1].style.getPropertyValue('--layer-width')).toBe('104');
+    expect(layers[1].style.getPropertyValue('--layer-height')).toBe('128');
     expect(layers[1].style.zIndex).toBe('366');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -81,5 +87,47 @@ describe('Phase Avatar on Home', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(avatarLayers(container)).toEqual([]);
+  });
+});
+
+describe('Phase Avatar motion on Home', () => {
+  function stubMatchMedia(reduced: boolean) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? reduced : false,
+      media: query, addEventListener: () => {}, removeEventListener: () => {},
+    }));
+  }
+  const frame = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[data-home-scene="phone"] [data-home-sheet="avatar"]')!.style.getPropertyValue('--frame');
+  const frames = (container: HTMLElement, ms: number) => {
+    const seen = new Set<string>();
+    for (let t = 0; t < ms; t += 16) { vi.advanceTimersByTime(16); seen.add(frame(container)); }
+    return seen;
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+  });
+
+  it('animates the chosen class and stops on a hidden page', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+    stubMatchMedia(false);
+    const { container } = render(<HomePage avatar={{ avatarClass: 'mage', prompt: false }} data={response} groups={[]} openQuick={false} />);
+    expect(frames(container, 20_000)).toEqual(new Set(['0', '1', '2', '3', '4', '5', '6']));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(frame(container)).toBe('0');
+    expect(frames(container, 20_000)).toEqual(new Set(['0']));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(frames(container, 2_000)).toEqual(new Set(['0', '1']));
+  });
+
+  it('holds frame 0 under prefers-reduced-motion', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+    stubMatchMedia(true);
+    const { container } = render(<HomePage avatar={{ avatarClass: 'bard', prompt: false }} data={response} groups={[]} openQuick={false} />);
+    expect(frames(container, 30_000)).toEqual(new Set(['0']));
   });
 });

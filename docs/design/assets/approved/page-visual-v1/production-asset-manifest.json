@@ -1933,7 +1933,7 @@
         }
       ],
       "export_method": "project-review-metadata",
-      "sha256": "30020fedaac9b3d74f7b7e4ebfe0238a62cfed306d2c3490868a839b999c811a",
+      "sha256": "726640fa4cf19deefdc68bdbaf2116df43fde008ca332431e9730a7f686ac1b9",
       "width": null,
       "height": null,
       "frames": 0,
@@ -2999,7 +2999,7 @@
         }
       ],
       "export_method": "project-review-metadata",
-      "sha256": "2fa53acff142375c18f9f7308062af69a808b97886cdea4ccd02af48f37ebb23",
+      "sha256": "f3307e1094b9770880137915343e9ca107f3a17048c727050fdb249b9ccb80e8",
       "width": null,
       "height": null,
       "frames": 0,
@@ -3606,6 +3606,406 @@
       "reduced_motion": "Static asset.",
       "runtime_target": "web/public/pixel-ui/v1/icons/install-warm/icon-maskable-512.png",
       "disposition": "promoted-phase-2e"
+    },
+    {
+      "path": "avatar-motion/avatar-warrior-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-warrior-desktop-sheet.png",
+          "sha256": "77636f988b8d6c0aa717c1193b8c49033b42cf31f48c80b29ee2ee9e988930a1"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "77636f988b8d6c0aa717c1193b8c49033b42cf31f48c80b29ee2ee9e988930a1",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-warrior-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-mage-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-mage-desktop-sheet.png",
+          "sha256": "d7b3bf961ad2c28fa278af4c56dc3d1b2ee9e4c490fb26540178767cdbac7a82"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "d7b3bf961ad2c28fa278af4c56dc3d1b2ee9e4c490fb26540178767cdbac7a82",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-mage-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-ranger-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-ranger-desktop-sheet.png",
+          "sha256": "7503d1b1ba0d0c6554f3b42ae8f3c9151cf7f0e1543476a6a2f085913b1cec17"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7503d1b1ba0d0c6554f3b42ae8f3c9151cf7f0e1543476a6a2f085913b1cec17",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-ranger-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-rogue-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-rogue-desktop-sheet.png",
+          "sha256": "d68b512b7c6fb76c432227f2c7b31daffc56ca2e576073a6787d9d909bebe5e6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "d68b512b7c6fb76c432227f2c7b31daffc56ca2e576073a6787d9d909bebe5e6",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-rogue-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-physician-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-physician-desktop-sheet.png",
+          "sha256": "0de85a30390dd2093c74cdc16d3ea769d3f7762dab0143c2bbe5502f65f0bd24"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "0de85a30390dd2093c74cdc16d3ea769d3f7762dab0143c2bbe5502f65f0bd24",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-physician-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-bard-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-bard-desktop-sheet.png",
+          "sha256": "fedbab4354f5425b6705d4ac9dee80d0928efc90028db0fc439296266712d600"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "fedbab4354f5425b6705d4ac9dee80d0928efc90028db0fc439296266712d600",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-bard-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-alchemist-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-alchemist-desktop-sheet.png",
+          "sha256": "c0743e97fd2edb7855e9c68a420076980bb21d1e2664cca78312dab5e1767011"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c0743e97fd2edb7855e9c68a420076980bb21d1e2664cca78312dab5e1767011",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-alchemist-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-cartographer-desktop-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-cartographer-desktop-sheet.png",
+          "sha256": "7dc6edf00a30cd241c8353dcc775577ac74ed555981b09a15746ad7e25f2be65"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7dc6edf00a30cd241c8353dcc775577ac74ed555981b09a15746ad7e25f2be65",
+      "width": 896,
+      "height": 160,
+      "frames": 7,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-cartographer-desktop.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-warrior-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-warrior-phone-sheet.png",
+          "sha256": "a59129e43eb2e315db95cb410664e7bd3d43407be53077ba08b9842b2cbd1211"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "a59129e43eb2e315db95cb410664e7bd3d43407be53077ba08b9842b2cbd1211",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-warrior-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-mage-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-mage-phone-sheet.png",
+          "sha256": "337aa0ff9a871dfbe4930adddb216f21db32d205c44c63d2d640f3540fedf998"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "337aa0ff9a871dfbe4930adddb216f21db32d205c44c63d2d640f3540fedf998",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-mage-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-ranger-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-ranger-phone-sheet.png",
+          "sha256": "f349cef8f35094de9b51de4954331c222098ebb8279cf59b4d57245f265abe02"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "f349cef8f35094de9b51de4954331c222098ebb8279cf59b4d57245f265abe02",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-ranger-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-rogue-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-rogue-phone-sheet.png",
+          "sha256": "889816dfd0e3ec7f4cdc8476c2a2ae5bae9520a384f0dabacf39552d6aa41fa9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "889816dfd0e3ec7f4cdc8476c2a2ae5bae9520a384f0dabacf39552d6aa41fa9",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-rogue-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-physician-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-physician-phone-sheet.png",
+          "sha256": "10736fbbd0ec9b8dd09bc987f7ba5bce0cfbf87710955a716add9ebbc9f0ff5a"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "10736fbbd0ec9b8dd09bc987f7ba5bce0cfbf87710955a716add9ebbc9f0ff5a",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-physician-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-bard-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-bard-phone-sheet.png",
+          "sha256": "2551fc6758ca53b3a8b81ffe665b99c3fa1f3586d827a71bb8491f48229be06a"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2551fc6758ca53b3a8b81ffe665b99c3fa1f3586d827a71bb8491f48229be06a",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-bard-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-alchemist-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-alchemist-phone-sheet.png",
+          "sha256": "dbbf762059a12a0b1545ac177512028037eed46cedda6b2b9a0668e305ca5991"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "dbbf762059a12a0b1545ac177512028037eed46cedda6b2b9a0668e305ca5991",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-alchemist-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "avatar-motion/avatar-cartographer-phone-sheet.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-avatar-motion/g2/avatar-cartographer-phone-sheet.png",
+          "sha256": "68e189e172aac8d96ad7c257a5ecdf8caf282a431c9458777d082e6aa4709026"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "68e189e172aac8d96ad7c257a5ecdf8caf282a431c9458777d082e6aa4709026",
+      "width": 728,
+      "height": 128,
+      "frames": 7,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar",
+      "loading": "Load only the chosen class's sheet for the active scene variant.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Keep the reserved avatar cell empty; the live member name and class stay in Settings.",
+      "reduced_motion": "Hold frame 0.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/avatar-cartographer-phone.png",
+      "disposition": "promoted-phase-avatar-motion"
     }
   ]
 }

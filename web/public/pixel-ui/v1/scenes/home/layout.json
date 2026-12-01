@@ -28,107 +28,99 @@
     },
     "avatarSlots": {
       "warrior": {
-        "asset_id": "avatars/warrior-full.png",
-        "x": 337,
-        "y": 217,
-        "width": 107,
-        "height": 149,
+        "asset_id": "motion/avatar-warrior-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "mage": {
-        "asset_id": "avatars/mage-full.png",
-        "x": 342,
-        "y": 217,
-        "width": 96,
-        "height": 149,
+        "asset_id": "motion/avatar-mage-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "ranger": {
-        "asset_id": "avatars/ranger-full.png",
-        "x": 331,
-        "y": 217,
-        "width": 119,
-        "height": 149,
+        "asset_id": "motion/avatar-ranger-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "rogue": {
-        "asset_id": "avatars/rogue-full.png",
-        "x": 339,
-        "y": 217,
-        "width": 103,
-        "height": 149,
+        "asset_id": "motion/avatar-rogue-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "physician": {
-        "asset_id": "avatars/physician-full.png",
-        "x": 335,
-        "y": 217,
-        "width": 110,
-        "height": 149,
+        "asset_id": "motion/avatar-physician-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "bard": {
-        "asset_id": "avatars/bard-full.png",
-        "x": 338,
-        "y": 216,
-        "width": 105,
-        "height": 150,
+        "asset_id": "motion/avatar-bard-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "alchemist": {
-        "asset_id": "avatars/alchemist-full.png",
-        "x": 351,
-        "y": 217,
-        "width": 78,
-        "height": 149,
+        "asset_id": "motion/avatar-alchemist-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       },
       "cartographer": {
-        "asset_id": "avatars/cartographer-full.png",
-        "x": 345,
-        "y": 217,
-        "width": 90,
-        "height": 149,
+        "asset_id": "motion/avatar-cartographer-desktop.png",
+        "x": 326,
+        "y": 210,
+        "width": 128,
+        "height": 160,
         "ground": [
           390,
           366
         ],
-        "scale": 0.3340790454884415,
         "depth": 366
       }
     },
@@ -202,107 +194,99 @@
     },
     "avatarSlots": {
       "warrior": {
-        "asset_id": "avatars/warrior-full.png",
-        "x": 54,
-        "y": 247,
-        "width": 85,
-        "height": 119,
+        "asset_id": "motion/avatar-warrior-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "mage": {
-        "asset_id": "avatars/mage-full.png",
-        "x": 58,
-        "y": 247,
-        "width": 76,
-        "height": 119,
+        "asset_id": "motion/avatar-mage-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "ranger": {
-        "asset_id": "avatars/ranger-full.png",
-        "x": 49,
-        "y": 247,
-        "width": 95,
-        "height": 119,
+        "asset_id": "motion/avatar-ranger-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "rogue": {
-        "asset_id": "avatars/rogue-full.png",
-        "x": 55,
-        "y": 247,
-        "width": 82,
-        "height": 119,
+        "asset_id": "motion/avatar-rogue-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "physician": {
-        "asset_id": "avatars/physician-full.png",
-        "x": 53,
-        "y": 247,
-        "width": 87,
-        "height": 119,
+        "asset_id": "motion/avatar-physician-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "bard": {
-        "asset_id": "avatars/bard-full.png",
-        "x": 54,
-        "y": 247,
-        "width": 84,
-        "height": 119,
+        "asset_id": "motion/avatar-bard-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "alchemist": {
-        "asset_id": "avatars/alchemist-full.png",
-        "x": 65,
-        "y": 247,
-        "width": 62,
-        "height": 119,
+        "asset_id": "motion/avatar-alchemist-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       },
       "cartographer": {
-        "asset_id": "avatars/cartographer-full.png",
-        "x": 61,
-        "y": 247,
-        "width": 71,
-        "height": 119,
+        "asset_id": "motion/avatar-cartographer-phone.png",
+        "x": 44,
+        "y": 241,
+        "width": 104,
+        "height": 128,
         "ground": [
           96,
           366
         ],
-        "scale": 0.26574469527489664,
         "depth": 366
       }
     },

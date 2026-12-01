@@ -4,13 +4,13 @@ import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } 
 import { useTranslations } from "next-intl";
 import layout from "../../../public/pixel-ui/v1/scenes/home/layout.json";
 import type { HomeCard } from "@/shared/api/home-contracts";
-import { avatarFullBounds, avatarFullSize, avatarFullSrc, type AvatarClass } from "@/shared/avatar/avatar-classes";
+import type { AvatarClass } from "@/shared/avatar/avatar-classes";
 import { boxStyle, layersWithArchitecture, sceneAssetRoot } from "@/shared/scene/geometry";
 import { ScenePauseButton } from "@/shared/scene/scene-pause-button";
 import { useSceneMotion, type SceneVariant } from "@/shared/scene/use-scene-motion";
 import { PixelDialogue } from "@/shared/ui/pixel-dialogue";
 import { QuickExpense } from "../quick-expense/quick-expense";
-import { homeMotion, homePlayback } from "./home-scene-motion";
+import { homeAvatarMotion, homeMotion, homePlayback } from "./home-scene-motion";
 import styles from "./home-scene.module.css";
 
 const desktopVariant = layout.desktop;
@@ -24,28 +24,18 @@ const dimensions = Object.fromEntries(Object.entries(layout).flatMap(([variant, 
   }).map(([key, value]) => [`--${variant}-${key}`, `${value}px`]);
 })) as CSSProperties;
 
-// The slot box in layout.json is the class's opaque area in scene pixels; map the
-// master's opaque bounds onto it so the approved placement and safe zones hold.
-function avatarStyle(avatarClass: AvatarClass, variant: SceneVariant): CSSProperties {
-  const slot = layout[variant].avatarSlots[avatarClass];
-  const bounds = avatarFullBounds[avatarClass];
-  const sx = slot.width / bounds.width;
-  const sy = slot.height / bounds.height;
-  return {
-    ...boxStyle(slot),
-    zIndex: slot.depth,
-    backgroundImage: `url(${avatarFullSrc(avatarClass)})`,
-    backgroundSize: `${avatarFullSize * sx}px ${avatarFullSize * sy}px`,
-    backgroundPosition: `${-bounds.x * sx}px ${-bounds.y * sy}px`,
-  };
-}
-
 function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass: AvatarClass | null }) {
   const scene = layout[variant];
   return <div data-home-viewport={variant} className={styles.viewport} aria-hidden="true">
     <div data-home-scene={variant} className={styles.scene} style={{ width: scene.width, height: scene.height }}>
       {avatarClass && <div data-layer="avatar" data-avatar-class={avatarClass}
-        className={`${styles.layer} ${styles.avatar}`} style={avatarStyle(avatarClass, variant)} />}
+        className={`${styles.layer} ${styles.avatar}`}
+        style={{ ...boxStyle(scene.avatarSlots[avatarClass]), zIndex: scene.avatarSlots[avatarClass].depth }}>
+        <div className={styles.sheet} data-home-sheet="avatar" style={{
+          "--sheet-frames": homeAvatarMotion[variant][avatarClass].frames,
+          backgroundImage: `url(${sceneAssetRoot}/${homeAvatarMotion[variant][avatarClass].asset_id})`,
+        } as CSSProperties} />
+      </div>}
       {layersWithArchitecture(scene).map((layer) => {
         const sheets = layer.id === "mimiku" ? ["idle", "ledger"] as const
           : layer.id === "fire" ? ["fire"] as const : [];
@@ -79,7 +69,7 @@ export function HomeScene({ avatarClass = null, cards, online, taskCount, contex
   const cardRef = useRef<HTMLDivElement>(null);
   const dialogueRef = useRef<HTMLDivElement>(null);
   const textScaleRef = useRef<HTMLSpanElement>(null);
-  const playback = useMemo(() => homePlayback(context, activityKey), [context, activityKey]);
+  const playback = useMemo(() => homePlayback(context, activityKey, avatarClass), [context, activityKey, avatarClass]);
   const paused = useSceneMotion(stageRef, null, playback);
   const line = !online ? t("home.scene.offline")
     : !cards.length ? t("home.scene.empty")
@@ -104,7 +94,7 @@ export function HomeScene({ avatarClass = null, cards, online, taskCount, contex
 
       const enlargedText = textScale.getBoundingClientRect().width >= 32;
       // Desktop actors are beside the card. On mobile the card is above them.
-      // The chosen class stands left of the fire, above it: keep the card clear of it too.
+      // The chosen class's cell stands left of the fire, above it: keep the card clear of the whole cell.
       const nextContentTop = desktop ? dy
         : Math.min(...scene.layers.filter(({ id }) => id === "fire" || id === "mimiku").map((layer) => layer.y),
           ...(avatarClass ? [scene.avatarSlots[avatarClass].y] : []));

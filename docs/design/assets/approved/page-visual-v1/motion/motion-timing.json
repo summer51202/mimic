@@ -179,5 +179,347 @@
       "carving"
     ]
   },
-  "pause": "Pause on hidden page or explicit pause. Reduced motion shows the listed final frames."
+  "pause": "Pause on hidden page or explicit pause. Reduced motion shows the listed final frames.",
+  "avatars": {
+    "desktop": {
+      "warrior": {
+        "asset_id": "motion/avatar-warrior-desktop.png",
+        "sha256": "77636f988b8d6c0aa717c1193b8c49033b42cf31f48c80b29ee2ee9e988930a1",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "mage": {
+        "asset_id": "motion/avatar-mage-desktop.png",
+        "sha256": "d7b3bf961ad2c28fa278af4c56dc3d1b2ee9e4c490fb26540178767cdbac7a82",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "ranger": {
+        "asset_id": "motion/avatar-ranger-desktop.png",
+        "sha256": "7503d1b1ba0d0c6554f3b42ae8f3c9151cf7f0e1543476a6a2f085913b1cec17",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "rogue": {
+        "asset_id": "motion/avatar-rogue-desktop.png",
+        "sha256": "d68b512b7c6fb76c432227f2c7b31daffc56ca2e576073a6787d9d909bebe5e6",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "physician": {
+        "asset_id": "motion/avatar-physician-desktop.png",
+        "sha256": "0de85a30390dd2093c74cdc16d3ea769d3f7762dab0143c2bbe5502f65f0bd24",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "bard": {
+        "asset_id": "motion/avatar-bard-desktop.png",
+        "sha256": "fedbab4354f5425b6705d4ac9dee80d0928efc90028db0fc439296266712d600",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "alchemist": {
+        "asset_id": "motion/avatar-alchemist-desktop.png",
+        "sha256": "c0743e97fd2edb7855e9c68a420076980bb21d1e2664cca78312dab5e1767011",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "cartographer": {
+        "asset_id": "motion/avatar-cartographer-desktop.png",
+        "sha256": "7dc6edf00a30cd241c8353dcc775577ac74ed555981b09a15746ad7e25f2be65",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      }
+    },
+    "phone": {
+      "warrior": {
+        "asset_id": "motion/avatar-warrior-phone.png",
+        "sha256": "a59129e43eb2e315db95cb410664e7bd3d43407be53077ba08b9842b2cbd1211",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "mage": {
+        "asset_id": "motion/avatar-mage-phone.png",
+        "sha256": "337aa0ff9a871dfbe4930adddb216f21db32d205c44c63d2d640f3540fedf998",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "ranger": {
+        "asset_id": "motion/avatar-ranger-phone.png",
+        "sha256": "f349cef8f35094de9b51de4954331c222098ebb8279cf59b4d57245f265abe02",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "rogue": {
+        "asset_id": "motion/avatar-rogue-phone.png",
+        "sha256": "889816dfd0e3ec7f4cdc8476c2a2ae5bae9520a384f0dabacf39552d6aa41fa9",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "physician": {
+        "asset_id": "motion/avatar-physician-phone.png",
+        "sha256": "10736fbbd0ec9b8dd09bc987f7ba5bce0cfbf87710955a716add9ebbc9f0ff5a",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "bard": {
+        "asset_id": "motion/avatar-bard-phone.png",
+        "sha256": "2551fc6758ca53b3a8b81ffe665b99c3fa1f3586d827a71bb8491f48229be06a",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "alchemist": {
+        "asset_id": "motion/avatar-alchemist-phone.png",
+        "sha256": "dbbf762059a12a0b1545ac177512028037eed46cedda6b2b9a0668e305ca5991",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      },
+      "cartographer": {
+        "asset_id": "motion/avatar-cartographer-phone.png",
+        "sha256": "68e189e172aac8d96ad7c257a5ecdf8caf282a431c9458777d082e6aa4709026",
+        "frames": 7,
+        "frame_ms": [
+          320,
+          320,
+          140,
+          140,
+          160,
+          140,
+          120
+        ],
+        "feature_frames": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reduced_motion_final": "frame 0"
+      }
+    }
+  }
 }

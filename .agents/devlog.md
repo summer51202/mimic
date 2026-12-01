@@ -2856,3 +2856,15 @@
 **What changed:** 576 格像素回歸（加登入狀態防護）全部通過；5 個基金頁、360 個更正按鈕都能捲到不被浮動按鈕蓋住；CI 五個 job × web-only／all 兩棵樹與兩個 web Dockerfile 通過（後端 unit 358、HTTP 54、migration-only 14、spaces-db 157；web Vitest 760）。
 **Decisions:** containers 一次失敗是容器內 npm `ETIMEDOUT`，重跑通過；backend-db 擷取腳本改成用 127.0.0.1 連資料庫，和 CI 一致。
 **Known gaps / follow-ups:** 同一人多筆代墊還款的按鈕讀屏標籤相同；`contribution_id` 改必填另開一輪；staging demo-data 等後端上線。報告在 `.tmp/pooled-correction/report.md`。未 commit。
+
+## 2026-11-30 — Avatar 動畫 Phase
+
+**Task:** 依 `docs/superpowers/specs/2026-11-30-phase-avatar-motion-design.md` 讓 Home 的 8 個職業角色改用原生尺寸 sprite sheet，加上呼吸、眨眼與職業小特色。
+**Scope:** `web/scripts/export-avatar-motion.mjs`（新）、`promote-page-visual-assets.mjs`；approved `avatar-motion/`（16 張）、`production-asset-manifest.json`、`motion-timing.json`、`scenes/home/layout.json`（approved 與 web/public 各一份）；`web/public/pixel-ui/v1/motion/avatar-*.png`（16 張）；`home-scene.tsx`、`home-scene.module.css`、`home-scene-motion.ts`、`avatar-classes.ts`；測試 `home-scene-motion.test.ts`（新）、`avatar-motion-timing.test.ts`（新）、`home-page.test.tsx`、`avatar-classes.test.ts`、`assets.test.ts`、`asset-style-gate.test.ts`；decision-log。
+**What changed:**
+- 16 張 G2 sheet 逐位元組複製到 approved，再以 `assets:promote -- --phase-avatar-motion` 放進 `web/public/pixel-ui/v1/motion/`；manifest 新增 16 筆。
+- `motion-timing.json` 新增 `avatars`（asset_id、sha256、frames、frame_ms〔讀 frames.json〕、feature_frames、reduced_motion_final）；`layout.json` 的 `avatarSlots` 改成格子（desktop 128×160 在 326,210；phone 104×128 在 44,241），拿掉 `scale`。
+- Home 角色改成 `data-home-sheet="avatar"` 圖層，只載入已選職業、目前版本的一張 sheet；刪掉 `avatarFullBounds` 拉伸。
+- `home-scene-motion.ts`：呼吸 0/1 格各 320 ms（起始格隨機）、每 3–6 秒眨眼（和 Mimiku 眨眼相差 < 600 ms 時延到其後 600 ms）、每 9–16 秒特色（不和眨眼重疊；ledger／celebration／寶箱／刻紋期間跳過，ledger 開始時中斷）、reduced motion 固定第 0 格；暫停與頁面隱藏沿用 `useSceneMotion`。
+**Decisions:** 格子 y 依「腳底錨點對齊 ground」與 G1 核准合成圖取 210／241，不採 spec §3.1 文字的 206／238（會讓腳離地 4／3 px），寫進 decision-log。等待中的眨眼／特色在另一個結束後隔一個呼吸格（320 ms）才播，讓姿勢一定經過第 0 格。手機卡片避讓改用格子頂端。
+**Known gaps / follow-ups:** `<class>-full.png` 在 Home 以外沒有使用者，是否刪除待小德決定。驗證與報告見 `.tmp/avatar-motion/report.md`。未 commit。
