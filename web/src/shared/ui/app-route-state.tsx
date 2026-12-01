@@ -1,11 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
 
 import type { AppReadState } from "@/shared/api/read-state";
-import { pixelUiRoles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState } from "@/shared/brand/mimiku-state";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelFrame } from "@/shared/ui/pixel-frame";
 
@@ -33,13 +32,12 @@ export function AppRouteState({
       role={variant === "loading" ? "status" : "alert"}
     >
       <PixelFrame className={styles.frame} variant="treasury">
-        <Image
-          alt={t("alt")}
+        {/* Was 160 px, and 112 px at ≤ 32rem: desktop × 1 (123 px tall) at both. */}
+        <MimikuState
           className={styles.mimiku}
-          height={512}
-          src={pixelUiRoles.blockingError}
-          unoptimized
-          width={512}
+          label={t("alt")}
+          sizes={[{ variant: "desktop", scale: 1 }]}
+          state="serious"
         />
         <div className={styles.copy}>
           <p className={styles.kicker}>{t("kicker")}</p>

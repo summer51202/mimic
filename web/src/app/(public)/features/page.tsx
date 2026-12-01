@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { pixelUiFiles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState, type MimikuSize } from "@/shared/brand/mimiku-state";
 import styles from "@/shared/brand/hero.module.css";
 import { featureKeys } from "@/shared/brand/public-copy";
+
+/** Was 192 px wide and 144 px at ≤ 760 px: phone × 2 (200 px tall) and desktop × 1 (123 px). */
+const mimikuSizes = [
+  { media: "(max-width: 760px)", variant: "desktop", scale: 1 },
+  { variant: "phone", scale: 2 },
+] as const satisfies readonly MimikuSize[];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing.features");
@@ -24,14 +29,10 @@ export default async function FeaturesPage() {
           </h1>
           <p className={styles.pageLead}>{t("brand.tagline")}</p>
         </div>
-        <Image
-          className={`${styles.pageMascot} pixel-art`}
-          src={pixelUiFiles.characters.thinking}
-          alt={t("landing.features.alt")}
-          width={512}
-          height={512}
-          sizes="(max-width: 760px) 9rem, 12rem"
-          unoptimized
+        <MimikuState
+          label={t("landing.features.alt")}
+          sizes={mimikuSizes}
+          state="working"
         />
       </div>
 

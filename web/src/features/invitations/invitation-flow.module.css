@@ -9,10 +9,7 @@
   gap: var(--mimic-space-4);
 }
 
-.hero img {
-  width: min(12rem, 60vw);
-  height: auto;
-  image-rendering: pixelated;
+.mimiku {
   justify-self: center;
 }
 

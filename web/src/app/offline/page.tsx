@@ -1,8 +1,7 @@
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import Link from "next/link";
 
-import { pixelUiFiles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState } from "@/shared/brand/mimiku-state";
 
 export default async function OfflinePage() {
   const t = await getTranslations();
@@ -27,14 +26,11 @@ export default async function OfflinePage() {
           textAlign: "center",
         }}
       >
-        <Image
-          alt={t("brand.speaker")}
-          className="pixel-art"
-          height={128}
-          priority
-          src={pixelUiFiles.characters.idle}
-          unoptimized
-          width={128}
+        {/* Was 128 px: desktop × 1 (123 px tall). */}
+        <MimikuState
+          label={t("brand.speaker")}
+          sizes={[{ variant: "desktop", scale: 1 }]}
+          state="concerned"
         />
         <h1 style={{ fontSize: "clamp(1.75rem, 6vw, 3rem)" }}>
           {t("pwa.offlineTitle")}

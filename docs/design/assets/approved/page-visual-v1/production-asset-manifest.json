@@ -19,13 +19,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/alchemist-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/alchemist-portrait.png",
@@ -44,7 +44,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -69,13 +69,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/bard-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/bard-portrait.png",
@@ -94,7 +94,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -119,13 +119,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/cartographer-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/cartographer-portrait.png",
@@ -144,7 +144,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -169,13 +169,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/mage-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/mage-portrait.png",
@@ -194,7 +194,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -219,13 +219,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/physician-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/physician-portrait.png",
@@ -244,7 +244,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -269,13 +269,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/ranger-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/ranger-portrait.png",
@@ -294,7 +294,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -319,13 +319,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/rogue-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/rogue-portrait.png",
@@ -344,7 +344,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -369,13 +369,13 @@
       "frame_height": 192,
       "alpha": true,
       "css_size": "96–192 CSS px square",
-      "consumer": "Class selection and Home actor slot",
-      "loading": "Load only with the named consumer after promotion.",
+      "consumer": "None: retired after Phase Avatar motion; the 192 master stays as source art.",
+      "loading": "Not loaded at runtime.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
       "reduced_motion": "Static asset.",
-      "runtime_target": "web/public/pixel-ui/v1/avatars/warrior-full.png",
-      "disposition": "promoted-phase-avatar"
+      "runtime_target": null,
+      "disposition": "retired-phase-mimiku-states"
     },
     {
       "path": "avatars/warrior-portrait.png",
@@ -394,7 +394,7 @@
       "frame_height": 96,
       "alpha": true,
       "css_size": "48–96 CSS px square",
-      "consumer": "Registration, Settings, party and participant rosters",
+      "consumer": "Class picker and party roster",
       "loading": "Load only with the named consumer after promotion.",
       "accessibility": "Decorative beside the live member name and class.",
       "fallback": "Keep the reserved avatar slot and live member name and class.",
@@ -4006,6 +4006,206 @@
       "reduced_motion": "Hold frame 0.",
       "runtime_target": "web/public/pixel-ui/v1/motion/avatar-cartographer-phone.png",
       "disposition": "promoted-phase-avatar-motion"
+    },
+    {
+      "path": "mimiku-native/mimiku-serious-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-serious-desktop.png",
+          "sha256": "4878767f76bbffc7cde2a218482fbd5e5b0da6b43fe2abf0e2c6ba1422f3ff55"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "4878767f76bbffc7cde2a218482fbd5e5b0da6b43fe2abf0e2c6ba1422f3ff55",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1× or 2×",
+      "consumer": "Auth error, invite error and shared route states",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-serious-desktop.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-serious-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-serious-phone.png",
+          "sha256": "4375ef8e8bd4eaffc9cd670a7e26f4b9fa6de2ea9485d03e455f133b1d0be650"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "4375ef8e8bd4eaffc9cd670a7e26f4b9fa6de2ea9485d03e455f133b1d0be650",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1× or 2×",
+      "consumer": "Auth error, invite error and shared route states",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-serious-phone.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-reminder-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-reminder-desktop.png",
+          "sha256": "07b1a54484c2c1d759f6b1b7ab3cd76b2047d1065411071c4d9fa9c88067c65c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "07b1a54484c2c1d759f6b1b7ab3cd76b2047d1065411071c4d9fa9c88067c65c",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1× or 2×",
+      "consumer": "Invite create and accept panels",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-reminder-desktop.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-reminder-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-reminder-phone.png",
+          "sha256": "7a1bb297c8edf3f3d0b455a638f07af4a5d689a16a229b31db1cf97e59d3a85c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7a1bb297c8edf3f3d0b455a638f07af4a5d689a16a229b31db1cf97e59d3a85c",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1× or 2×",
+      "consumer": "Invite create and accept panels",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-reminder-phone.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-concerned-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-concerned-desktop.png",
+          "sha256": "756c0a186a65e9dfa514691fe54d2ae04fafd036f66e5ba3910f5d423af6c385"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "756c0a186a65e9dfa514691fe54d2ae04fafd036f66e5ba3910f5d423af6c385",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1× or 2×",
+      "consumer": "Offline page",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-concerned-desktop.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-concerned-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-concerned-phone.png",
+          "sha256": "224acb3b813d1b0a8f2d2084b207723fec4778f38115d15b098c8f944e8a5ba9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "224acb3b813d1b0a8f2d2084b207723fec4778f38115d15b098c8f944e8a5ba9",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1× or 2×",
+      "consumer": "Offline page",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-concerned-phone.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-working-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-working-desktop.png",
+          "sha256": "e332060ea7d0d57442e4eda99d2756b55212efa4a2b85c3ec2721a8ed19333da"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e332060ea7d0d57442e4eda99d2756b55212efa4a2b85c3ec2721a8ed19333da",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1× or 2×",
+      "consumer": "Public features page",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-working-desktop.png",
+      "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "mimiku-native/mimiku-working-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-mimiku-states/mimiku-working-phone.png",
+          "sha256": "c91137198237aefd65df18ee02eb9cff9779861d8d95c1184c6d36cc0602b0d4"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c91137198237aefd65df18ee02eb9cff9779861d8d95c1184c6d36cc0602b0d4",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1× or 2×",
+      "consumer": "Public features page",
+      "loading": "Load only the active variant with the named consumer.",
+      "accessibility": "Keep the consumer's existing alternative text.",
+      "fallback": "Show the full state message and actions without character art.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/state-working-phone.png",
+      "disposition": "promoted-phase-mimiku-states"
     }
   ]
 }

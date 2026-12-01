@@ -7,19 +7,14 @@
   width: 100%;
 }
 
-.frame {
+/* `.page >` outranks PixelFrame's own `.frame { max-width: 100% }`, whatever order the CSS chunks load in. */
+.page > .frame {
   align-items: center;
   display: grid;
   gap: var(--mimic-space-5);
   grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
   max-width: 42rem;
   width: 100%;
-}
-
-.mimiku {
-  height: auto;
-  image-rendering: pixelated;
-  max-width: 100%;
 }
 
 .copy {
@@ -52,14 +47,13 @@
 }
 
 @media (max-width: 32rem) {
-  .frame {
+  .page > .frame {
     grid-template-columns: 1fr;
     text-align: center;
   }
 
   .mimiku {
     justify-self: center;
-    width: 7rem;
   }
 
   .actions {

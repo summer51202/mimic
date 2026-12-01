@@ -115,21 +115,6 @@ const runtimeCaching: RuntimeCaching[] = [
       ],
     }),
   },
-  {
-    matcher: ({ sameOrigin, url }) =>
-      sameOrigin &&
-      /^\/pixel-ui\/characters\/mimiku-(?:happy|idle)\.png$/.test(url.pathname),
-    handler: new CacheFirst({
-      cacheName: "mimic-runtime-characters",
-      plugins: [
-        new ExpirationPlugin({
-          maxEntries: 4,
-          maxAgeSeconds: 30 * 24 * 60 * 60,
-          maxAgeFrom: "last-used",
-        }),
-      ],
-    }),
-  },
 ];
 
 const offlineFallbackHtml = `<!doctype html>

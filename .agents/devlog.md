@@ -2868,3 +2868,16 @@
 - `home-scene-motion.ts`：呼吸 0/1 格各 320 ms（起始格隨機）、每 3–6 秒眨眼（和 Mimiku 眨眼相差 < 600 ms 時延到其後 600 ms）、每 9–16 秒特色（不和眨眼重疊；ledger／celebration／寶箱／刻紋期間跳過，ledger 開始時中斷）、reduced motion 固定第 0 格；暫停與頁面隱藏沿用 `useSceneMotion`。
 **Decisions:** 格子 y 依「腳底錨點對齊 ground」與 G1 核准合成圖取 210／241，不採 spec §3.1 文字的 206／238（會讓腳離地 4／3 px），寫進 decision-log。等待中的眨眼／特色在另一個結束後隔一個呼吸格（320 ms）才播，讓姿勢一定經過第 0 格。手機卡片避讓改用格子頂端。
 **Known gaps / follow-ups:** `<class>-full.png` 在 Home 以外沒有使用者，是否刪除待小德決定。驗證與報告見 `.tmp/avatar-motion/report.md`。未 commit。
+
+## 2026-12-01 — Phase Mimiku 狀態圖 v1 原生化
+
+**Task:** 依 `docs/superpowers/specs/2026-11-30-phase-mimiku-states-design.md` 把 5 處 Mimiku 換成原生像素狀態圖，新增共用元件 `MimikuState`，刪除舊 512 角色圖，並收尾 Avatar 動畫 Phase 留下的 `-full.png`。
+**Scope:** approved `mimiku-native/`（8 張）、`production-asset-manifest.json`、decision-log；`web/public/pixel-ui/v1/mimiku/`（新）、刪除 `web/public/pixel-ui/characters/` 與 `v1/avatars/*-full.png`；`web/scripts/promote-page-visual-assets.mjs`、刪除 `clean-mimiku-alpha.mjs` 與 `assets:clean-mimiku`；`shared/brand/mimiku-state.{tsx,module.css,test.tsx}`（新）、`pixel-ui-assets.ts`、`auth-form`、`app-route-state`、`invite-create/accept-panel`、`invite-mimiku.ts`（新）、`app/offline/page.tsx`、`app/(public)/features/page.tsx`、相關 CSS、`sw.ts`；測試 `assets`、`asset-style-gate`、`assets-boundary`、`pixel-ui-assets`、`mimiku-states-actions-calibration`、`avatar-classes`、`pwa-cache-policy`、`invitation-flow`、`app-route-state`。
+**What changed:**
+- 8 張 G1 核准圖逐位元組複製到 approved，`assets:promote -- --phase-mimiku-states` 推進為 `mimiku/state-<state>-<variant>.png`；manifest 158 筆。`build-states.cjs` 的檢查對 web/public 8 張：遮罩外差異 0。
+- `MimikuState`：`<picture>`＋每個斷點一個 `<source media width height>`，只下載使用中的版本，大小一律原生 ×1／×2、pixelated、不裁切。idle 用 Home idle sheet（呼吸 0–1、3–6 秒眨眼），頁面隱藏時停在第 0 格，reduced motion 固定第 0 格。
+- 尺寸：登入／註冊 desktop×2（≤720 px desktop×1）；路由狀態 desktop×1；邀請 phone×2；離線 desktop×1；功能介紹 phone×2（≤760 px desktop×1）。
+- 刪除 `pixelUiFiles.characters`、`pixelUiRoles`、Service Worker 舊角色快取規則；`-full` 8 筆 manifest 改 `retired-phase-mimiku-states`，portrait consumer 改「Class picker and party roster」。
+- 驗證：像素回歸 972 格全部通過（零差異 774、預期差異 198，全部在 E0＝只有圖本身），沒有換行、溢出或主要按鈕移出第一畫面；登入頁 idle 實播 10 秒 4 個案例通過；CI 五個 job（tree `8be1906`）與兩個 web Dockerfile 通過；web Vitest 144 檔 780 項（本機與 CI 都通過）。
+**Decisions:** `<picture>` 用 `display: contents`，所以要把 `<source>` 設成 `display: none`，否則它會變成 grid 項目（第一輪功能介紹頁因此跑版，已修正）。路由狀態的 `.frame` 改成 `.page > .frame`：它和 PixelFrame 的 `.frame { max-width: 100% }` 特異度相同，換圖後 CSS chunk 順序改變，框變全寬（第一輪 1024／1440 發現並修正）。Mimiku 校準測試只保留舊圖的路徑、尺寸與 SHA-256 紀錄，不再讀已刪除的檔案。
+**Known gaps / follow-ups:** 擁有者的個人寶箱用 `/app/spaces/:id` 開啟時，基線與候選都顯示路由錯誤，是既有行為。ja 1024 Bard Home 出現一次頁高 7 px 的不穩定差異，重拍兩次都是零差異（Home 程式沒動）。報告在 `.tmp/mimiku-states/report.md`。未 commit。

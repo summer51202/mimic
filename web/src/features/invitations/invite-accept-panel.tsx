@@ -1,18 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { appFetch } from "@/shared/api/app-fetch";
-import { pixelUiRoles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState } from "@/shared/brand/mimiku-state";
 import type { InviteAcceptResult } from "@/shared/api/domain-contracts";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelFrame } from "@/shared/ui/pixel-frame";
 import { PixelNotice } from "@/shared/ui/pixel-notice";
 
 import { inviteErrorKey, type InviteErrorCode } from "./invite-errors";
+import { inviteMimikuSizes } from "./invite-mimiku";
 import { parseInviteCode } from "./invite-schema";
 import styles from "./invitation-flow.module.css";
 
@@ -73,14 +73,11 @@ export function InviteAcceptPanel({
             {t("description")}
           </p>
         </div>
-        <Image
-          alt={t(error ? "altClosed" : "alt")}
-          className="pixel-art"
-          height={512}
-          priority
-          src={error ? pixelUiRoles.blockingError : pixelUiRoles.invitation}
-          unoptimized
-          width={512}
+        <MimikuState
+          className={styles.mimiku}
+          label={t(error ? "altClosed" : "alt")}
+          sizes={inviteMimikuSizes}
+          state={error ? "serious" : "reminder"}
         />
       </div>
       {error ? <PixelNotice variant="error">{t(`errors.${error}`)}</PixelNotice> : null}

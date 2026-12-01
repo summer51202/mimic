@@ -19,11 +19,6 @@
   place-items: center;
 }
 
-.characterImage {
-  width: min(100%, 240px);
-  height: auto;
-}
-
 .content {
   min-width: 0;
 }
@@ -133,10 +128,6 @@
   .panel {
     grid-template-columns: 1fr;
     gap: var(--mimic-space-4);
-  }
-
-  .characterImage {
-    width: 160px;
   }
 
   .title {

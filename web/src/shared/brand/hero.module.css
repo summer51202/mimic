@@ -199,12 +199,6 @@
   line-height: 1.65;
 }
 
-.pageMascot {
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-
 .featureGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -361,10 +355,6 @@
 
   .pageTitle {
     font-size: 2.25rem;
-  }
-
-  .pageMascot {
-    width: 9rem;
   }
 
   .policyFacts div {

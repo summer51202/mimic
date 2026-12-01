@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { type FormEvent, useState } from "react";
 import { ZodError } from "zod";
 
 import { appFetch } from "@/shared/api/app-fetch";
-import { pixelUiRoles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState } from "@/shared/brand/mimiku-state";
 import type { InviteCreated } from "@/shared/api/domain-contracts";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelField } from "@/shared/ui/pixel-field";
@@ -15,6 +14,7 @@ import { PixelNotice } from "@/shared/ui/pixel-notice";
 
 import { inviteErrorKey, type InviteErrorCode } from "./invite-errors";
 import { InviteSharePanel } from "./invite-share-panel";
+import { inviteMimikuSizes } from "./invite-mimiku";
 import { inviteCreateSchema } from "./invite-schema";
 import styles from "./invitation-flow.module.css";
 
@@ -81,14 +81,11 @@ export function InviteCreatePanel({ groupId, onCreated }: InviteCreatePanelProps
               {t("createIntro")}
             </p>
           </div>
-          <Image
-            alt={t("alt")}
-            className="pixel-art"
-            height={512}
-            priority
-            src={pixelUiRoles.invitation}
-            unoptimized
-            width={512}
+          <MimikuState
+            className={styles.mimiku}
+            label={t("alt")}
+            sizes={inviteMimikuSizes}
+            state="reminder"
           />
         </div>
         {error ? <PixelNotice variant="error">{inviteErrors(error)}</PixelNotice> : null}

@@ -134,7 +134,7 @@ it("keeps all Gate B sources in the approved directory and records production pr
   )) as { assets: ProductionAsset[]; gate: string; schema_version: number };
   expect(gate).toBe("B2-2");
   expect(schema_version).toBe(1);
-  expect(assets).toHaveLength(150);
+  expect(assets).toHaveLength(158);
   const decisions = await readFile(path.join(path.dirname(reviewManifestPath), "decision-log.md"), "utf8");
   const b2Decisions = decisions.slice(decisions.indexOf("### Gate B2-1 partial approval"));
   const approvals = new Map([...b2Decisions.matchAll(
@@ -174,6 +174,13 @@ it("keeps all Gate B sources in the approved directory and records production pr
     } else if (asset.disposition === "promoted-phase-avatar-motion") {
       // Approved as avatar-motion/<name>-sheet.png, served under motion/.
       expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")}`);
+    } else if (asset.disposition === "promoted-phase-mimiku-states") {
+      // Approved as mimiku-native/mimiku-<state>-<variant>.png, served as mimiku/state-<state>-<variant>.png.
+      expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path.replace(/^mimiku-native\/mimiku-(.*)\.png$/, "mimiku/state-$1.png")}`);
+    } else if (asset.disposition === "retired-phase-mimiku-states") {
+      // The Phase Avatar 192 masters: kept as source art, no runtime consumer.
+      expect(asset.path).toMatch(/^avatars\/[a-z]+-full\.png$/);
+      expect(asset.runtime_target).toBeNull();
     } else {
       expect(asset.runtime_target).toBeNull();
       expect(asset.disposition).toBe(asset.path.startsWith("icons/install/")

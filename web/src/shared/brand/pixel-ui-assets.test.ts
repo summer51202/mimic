@@ -7,52 +7,21 @@ import { promisify } from "node:util";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 
-import { pixelUiFiles, pixelUiRoles } from "./pixel-ui-assets";
+import { pixelUiFiles } from "./pixel-ui-assets";
 import { inspectPng } from "./png-inspection";
 
 const pngSignature = "89504e470d0a1a0a";
 const execFileAsync = promisify(execFile);
 
 const expectedDimensions = new Map<string, readonly [number, number]>([
-  ["mimiku-idle.png", [512, 512]],
-  ["mimiku-happy.png", [512, 512]],
-  ["mimiku-thinking.png", [512, 512]],
-  ["mimiku-reminder.png", [512, 512]],
-  ["mimiku-serious.png", [512, 512]],
-  ["mimiku-lost.png", [512, 512]],
   ["treasury-mobile.png", [512, 1024]],
   ["treasury-desktop.png", [1024, 620]],
   ["frames-ui.png", [256, 166]],
 ]);
 
-const expectedCharacterHashes = new Map([
-  ["mimiku-idle.png", "1cc0e72cd73f12f8dbe75a00c2253aec08fd8a27e9ab92430be41ec958eeaea2"],
-  ["mimiku-happy.png", "397431082776b3ec037c90b8bfd5a7c144a0dbc730f6b753c782b3836b6727f3"],
-  ["mimiku-thinking.png", "d9d60a813500188f95e0391192c34e3943d1dfda2983eb8228baaebb37907b3b"],
-  ["mimiku-reminder.png", "2fa3d8b6d27a08b4f98ddfd6f30786c9f0a4fd9757a5ad244c2c56f35484aaec"],
-  ["mimiku-serious.png", "2c89947f952dd76aa55c5ddf1f79dc4a501c530458b10355a5214ff6c8d1a442"],
-  ["mimiku-lost.png", "4d107876216acac17aa14c80e545e29700373ed5f6c9ac8ae52023991f4e5284"],
-]);
-
 describe("pixelUiAssets", () => {
-  it("exposes canonical physical files and semantic role aliases", () => {
-    expect(pixelUiFiles.characters).toEqual({
-      idle: "/pixel-ui/characters/mimiku-idle.png",
-      happy: "/pixel-ui/characters/mimiku-happy.png",
-      thinking: "/pixel-ui/characters/mimiku-thinking.png",
-      reminder: "/pixel-ui/characters/mimiku-reminder.png",
-      serious: "/pixel-ui/characters/mimiku-serious.png",
-      lost: "/pixel-ui/characters/mimiku-lost.png",
-    });
-    expect(pixelUiRoles).toEqual({
-      dashboard: pixelUiFiles.characters.idle,
-      emptyGroup: pixelUiFiles.characters.thinking,
-      emptyFund: pixelUiFiles.characters.lost,
-      invitation: pixelUiFiles.characters.reminder,
-      success: pixelUiFiles.characters.happy,
-      blockingError: pixelUiFiles.characters.serious,
-    });
-    expect(pixelUiFiles).not.toHaveProperty("avatars");
+  it("keeps only the deferred files; Mimiku states live under pixel-ui/v1", () => {
+    expect(Object.keys(pixelUiFiles)).toEqual(["deferred"]);
   });
 
   it.each([...allRuntimePixelUiPaths()])(
@@ -70,27 +39,6 @@ describe("pixelUiAssets", () => {
       expect(image.subarray(0, 8).toString("hex")).toBe(pngSignature);
       expect(image.readUInt32BE(16)).toBe(dimensions?.[0]);
       expect(image.readUInt32BE(20)).toBe(dimensions?.[1]);
-    },
-  );
-
-  it.each(Object.values(pixelUiFiles.characters))(
-    "exports %s with a transparent exterior and no connected neutral matte",
-    async (publicPath) => {
-      const inspection = await inspectPng(publicFile(publicPath));
-
-      expect(inspection).toMatchObject({
-        exteriorCornerTransparent: true,
-        connectedNeutralPixels: 0,
-        hasTransparentPixel: true,
-      });
-    },
-  );
-
-  it.each(Object.values(pixelUiFiles.characters))(
-    "preserves the approved bytes for %s",
-    async (publicPath) => {
-      const image = await readFile(publicFile(publicPath));
-      expect(sha256(image)).toBe(expectedCharacterHashes.get(path.basename(publicPath)));
     },
   );
 
@@ -241,7 +189,6 @@ function publicFile(publicPath: string): string {
 }
 
 function* allRuntimePixelUiPaths(): Generator<string> {
-  yield* Object.values(pixelUiFiles.characters);
   yield* Object.values(pixelUiFiles.deferred.scenes);
   yield pixelUiFiles.deferred.frame;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations, type Messages } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -9,7 +8,7 @@ import { ZodError } from "zod";
 
 import { LOCALE_COOKIE, resolveLocale } from "@/i18n/config";
 import { LanguageSwitch } from "@/shared/i18n/language-switch";
-import { pixelUiFiles, pixelUiRoles } from "@/shared/brand/pixel-ui-assets";
+import { MimikuState, type MimikuSize } from "@/shared/brand/mimiku-state";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelPanel } from "@/shared/ui/pixel-panel";
 import { safeReturnTo } from "@/shared/navigation/safe-return-to";
@@ -40,6 +39,11 @@ type AuthErrorBody = {
 };
 
 const fallbackPath = "/app";
+/** Was 240 px wide and 160 px at ≤ 720 px: desktop × 2 (246 px tall) and desktop × 1 (123 px). */
+const mimikuSizes = [
+  { media: "(max-width: 720px)", variant: "desktop", scale: 1 },
+  { variant: "desktop", scale: 2 },
+] as const satisfies readonly MimikuSize[];
 
 const authErrorKeys = ["CSRF_INVALID", "EMAIL_ALREADY_REGISTERED", "INVALID_CREDENTIALS", "INVALID_JSON",
   "UPSTREAM_UNAVAILABLE", "VALIDATION_ERROR"] as const;
@@ -132,20 +136,10 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
     <section className={styles.shell} aria-labelledby={`${formId}-title`}>
       <PixelPanel className={styles.panel}>
         <div className={styles.character}>
-          <Image
-            className={`${styles.characterImage} pixel-art`}
-            src={
-              hasAuthError
-                ? pixelUiRoles.blockingError
-                : pixelUiFiles.characters.idle
-            }
-            alt={
-              t(hasAuthError ? "auth.altError" : "auth.alt")
-            }
-            width={512}
-            height={512}
-            priority
-            unoptimized
+          <MimikuState
+            label={t(hasAuthError ? "auth.altError" : "auth.alt")}
+            sizes={mimikuSizes}
+            state={hasAuthError ? "serious" : "idle"}
           />
         </div>
 

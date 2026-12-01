@@ -1,0 +1,23 @@
+/* The picture only chooses the source; the image is the laid-out box. */
+.picture {
+  display: contents;
+}
+
+/* Under display: contents a <source> (display: block by default) would become a grid or flex item. */
+.picture > source {
+  display: none;
+}
+
+/* The selected <source> sets width and height: always native × 1 or × 2.
+   Nothing clips the canvas: reminder rays touch the top edge, the desktop sweat drop the right edge. */
+.image {
+  flex: none;
+  image-rendering: pixelated;
+  max-width: none;
+}
+
+/* Idle sheet: the box shows one frame; --frame picks it. */
+.image[data-frames] {
+  object-fit: cover;
+  object-position: calc(var(--frame, 0) * 100% / (var(--sheet-frames) - 1)) 0;
+}

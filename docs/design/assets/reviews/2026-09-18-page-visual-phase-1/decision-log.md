@@ -579,3 +579,24 @@ Spec `docs/superpowers/specs/2026-11-30-phase-avatar-motion-design.md`, baseline
 - Card clearance on phone now uses the cell top (241) instead of the old slot top (247), so the card never overlaps the cell (§8.5).
 - Motion details not fixed by the spec: a blink or flourish that has to wait (it would overlap the other one) runs one breath frame (320 ms) after the other ends, so the pose always passes through frame 0. A flourish that falls while Mimiku plays ledger or celebration, or while a chest or carving animation runs (any `idle_suppressed_by` entry on the scene), is skipped and rescheduled; a ledger that starts mid-flourish ends the flourish at once. A blink within 600 ms of Mimiku's blink (start to start, past or scheduled) waits until 600 ms after Mimiku's.
 - `<class>-full.png` and the portraits stay. Outside Home, no runtime code uses `-full.png`; the `avatarFullBounds` stretch and its helpers are removed. Deleting the full-body PNGs is left to the next decision.
+
+### Phase Mimiku states — implementation — 2026-12-01
+
+Spec `docs/superpowers/specs/2026-11-30-phase-mimiku-states-design.md`, baseline `e957ccb`.
+
+- Promotion: the eight approved G1 images are copied byte for byte to `approved/page-visual-v1/mimiku-native/mimiku-<state>-<variant>.png` and served as `web/public/pixel-ui/v1/mimiku/state-<state>-<variant>.png` (`npm run assets:promote -- --phase-mimiku-states`, disposition `promoted-phase-mimiku-states`). The `build-states.cjs` checks, run against the served files, give 0 RGBA differences outside each mask, and the rebuilt bytes equal the served bytes.
+- `MimikuState` (`web/src/shared/brand/mimiku-state.tsx`) renders a `<picture>`: one `<source media width height>` per breakpoint and a fallback `<img>`, so the browser downloads only the active variant and the selected source sets an exact native × 1 or × 2 box (`image-rendering: pixelated`, no `max-width`, no clipping wrapper, so the reminder rays and the desktop sweat drop keep their edge pixels). idle uses the Home idle sheet in the same `<img>` (`object-fit: cover`, `object-position` per `--frame`) and plays the `motion-timing.json` idle rule: frames 0–1 at `frame_ms`, the blink frame every 3–6 s. It stops at frame 0 on a hidden page and holds frame 0 under reduced motion. The other states are static.
+- Sizes: each breakpoint uses the variant × scale whose height is closest to the old height without exceeding it by more than 10 %.
+
+| Use | Old (px) | New |
+|---|---|---|
+| Sign-in, register (> 720 px) | 240 | desktop × 2, 236 × 246 |
+| Sign-in, register (≤ 720 px) | 160 | desktop × 1, 118 × 123 |
+| Route state (> 32rem / ≤ 32rem) | 160 / 112 | desktop × 1, 118 × 123 (123 ≤ 112 × 1.1 and closer than phone × 1) |
+| Invite create, accept | 192 | phone × 2, 192 × 200 |
+| Offline | 128 | desktop × 1, 118 × 123 |
+| Features (> 760 px / ≤ 760 px) | 192 / 144 | phone × 2, 192 × 200 / desktop × 1, 118 × 123 |
+
+- Removed: `web/public/pixel-ui/characters/` (six 512 images), `pixelUiFiles.characters`, all of `pixelUiRoles`, the `assets:clean-mimiku` script and its `clean-mimiku-alpha.mjs`, and the service-worker runtime cache rule for the old character paths (the v1 rule already covers `pixel-ui/v1/mimiku/`). Historical review records that name the old paths stay; the Mimiku calibration test keeps their recorded path, size and SHA-256 but no longer reads the deleted bytes.
+- Phase Avatar tidy-up: the eight `avatars/<class>-full.png` runtime copies and their promotion entries are removed. Their manifest entries become `retired-phase-mimiku-states` with no runtime target; the 192 masters stay in `approved/` as source art. The portrait entries' consumer is now "Class picker and party roster".
+- The owner's personal box opened under `/app/spaces/:id` shows the route-state read failure on both builds. This is existing behaviour, and it now shows the native serious Mimiku.

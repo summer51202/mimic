@@ -14,7 +14,7 @@ import { inviteCreateSchema, parseInviteCode } from "./invite-schema";
 import { InviteSharePanel } from "./invite-share-panel";
 
 describe("invite schema", () => {
-  it("preserves Mimiku's aspect ratio in invite layouts", () => {
+  it("centers the native-size Mimiku in invite layouts", () => {
     const css = readFileSync(
       path.join(
         process.cwd(),
@@ -26,8 +26,9 @@ describe("invite schema", () => {
       "utf8",
     );
 
-    expect(css).toMatch(/\.hero img\s*\{[^}]*width:\s*min\(12rem,\s*60vw\)/);
-    expect(css).toMatch(/\.hero img\s*\{[^}]*height:\s*auto/);
+    expect(css).toMatch(/\.mimiku\s*\{[^}]*justify-self:\s*center/);
+    // MimikuState sets an integer-scaled box; nothing may resize it.
+    expect(css).not.toMatch(/\.hero img|\.mimiku\s*\{[^}]*(?:width|height)/);
   });
 
   it("normalizes optional invited email values", () => {

@@ -69,12 +69,11 @@ describe("PWA cache policy", () => {
     expect(serviceWorker).toContain("invite|invites");
   });
 
-  it("caches only the canonical public character paths", () => {
+  it("caches Mimiku art only through the page-visual v1 rule", () => {
     const serviceWorker = readProjectFile("src/app/sw.ts");
 
-    expect(serviceWorker).toContain(
-      "^\\/pixel-ui\\/characters\\/mimiku-(?:happy|idle)\\.png$",
-    );
+    expect(serviceWorker).toContain("^\\/pixel-ui\\/v1\\/.+\\.png$");
+    expect(serviceWorker).not.toContain("pixel-ui\\/characters");
     expect(serviceWorker).not.toContain("/brand/mimiku-");
   });
 });

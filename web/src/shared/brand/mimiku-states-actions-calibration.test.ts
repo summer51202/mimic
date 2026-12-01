@@ -96,29 +96,32 @@ describe("Mimiku states and actions calibration", () => {
         transparentBackground: true,
       });
 
-      const sourceBytes = await readFile(
-        path.resolve(process.cwd(), "..", pose.source.path),
-      );
-      const source = PNG.sync.read(sourceBytes);
-      expect(createHash("sha256").update(sourceBytes).digest("hex")).toBe(
-        pose.source.sha256,
-      );
-      expect([pose.source.width, pose.source.height]).toEqual([
-        source.width,
-        source.height,
-      ]);
       expect(pose.source.transparentBackground).toBe(true);
-      expect(hasTransparentPixel(source)).toBe(true);
       if (pose.lineage === "imagegen-repair") {
         expect(pose.source.path.replaceAll("\\", "/")).toMatch(
           /^docs\/design\/assets\/reviews\//,
         );
+        const sourceBytes = await readFile(
+          path.resolve(process.cwd(), "..", pose.source.path),
+        );
+        const source = PNG.sync.read(sourceBytes);
+        expect(createHash("sha256").update(sourceBytes).digest("hex")).toBe(
+          pose.source.sha256,
+        );
+        expect([pose.source.width, pose.source.height]).toEqual([
+          source.width,
+          source.height,
+        ]);
+        expect(hasTransparentPixel(source)).toBe(true);
         expect([source.width, source.height]).toEqual([1254, 1254]);
       } else {
+        // Canonical poses came from the 512 runtime art retired in Phase Mimiku states;
+        // the recorded path and SHA-256 stay as lineage (the bytes live in Git history).
         expect(pose.source.path.replaceAll("\\", "/")).toMatch(
-          /^web\/public\/pixel-ui\/characters\//,
+          /^web\/public\/pixel-ui\/characters\/mimiku-[a-z]+\.png$/,
         );
-        expect([source.width, source.height]).toEqual([512, 512]);
+        expect(pose.source.sha256).toMatch(/^[a-f0-9]{64}$/);
+        expect([pose.source.width, pose.source.height]).toEqual([512, 512]);
       }
 
       const masterBytes = await readFile(

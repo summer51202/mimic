@@ -17,10 +17,9 @@ describe("avatar classes", () => {
     }
   });
 
-  it.each(avatarClasses)("keeps the promoted %s full-body master and portrait", async (avatarClass) => {
+  it.each(avatarClasses)("ships the %s portrait and no retired full-body master", async (avatarClass) => {
     const directory = path.resolve("public/pixel-ui/v1/avatars");
-    const png = PNG.sync.read(await readFile(path.join(directory, `${avatarClass}-full.png`)));
-    expect([png.width, png.height]).toEqual([192, 192]);
+    await expect(readFile(path.join(directory, `${avatarClass}-full.png`))).rejects.toThrow();
     const portrait = PNG.sync.read(await readFile(path.join(directory, `${avatarClass}-portrait.png`)));
     expect([portrait.width, portrait.height]).toEqual([96, 96]);
   });

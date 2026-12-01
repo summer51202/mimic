@@ -28,7 +28,7 @@ describe("visual asset boundaries", () => {
   });
 
   it("contains no byte-identical Mimiku runtime files", async () => {
-    const files = (await filesBelow(path.join(publicDirectory, "pixel-ui", "characters")))
+    const files = (await filesBelow(path.join(publicDirectory, "pixel-ui", "v1", "mimiku")))
       .filter((file) => file.endsWith(".png"));
     const hashes = await Promise.all(
       files.map(async (file) => createHash("sha256").update(await readFile(file)).digest("hex")),

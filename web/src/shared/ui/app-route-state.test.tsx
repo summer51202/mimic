@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { cleanup, screen } from "@testing-library/react";
 import { render } from "@/test/render-with-intl";
 import userEvent from "@testing-library/user-event";
@@ -52,5 +55,20 @@ describe("AppRouteState", () => {
     expect(state).toHaveTextContent("找不到這個寶箱。");
     expect(state).not.toHaveTextContent(privateGroupId);
     expect(state).not.toHaveTextContent(privateFundId);
+  });
+
+  it("draws the native serious Mimiku at desktop × 1", () => {
+    render(<AppRouteState variant="not-found" />);
+
+    const mimiku = screen.getByRole("img", { name: "咪咪庫正在守衛" });
+    expect(mimiku).toHaveAttribute("src", "/pixel-ui/v1/mimiku/state-serious-desktop.png");
+    expect([mimiku.getAttribute("width"), mimiku.getAttribute("height")]).toEqual(["118", "123"]);
+  });
+
+  it("keeps the 42rem frame regardless of CSS chunk order", () => {
+    // PixelFrame's `.frame { max-width: 100% }` has the same specificity as a bare `.frame` here.
+    const css = readFileSync(path.join(process.cwd(), "src/shared/ui/app-route-state.module.css"), "utf8");
+    expect(css).toMatch(/\.page > \.frame\s*\{[^}]*max-width:\s*42rem/);
+    expect(css).not.toMatch(/^\s*\.frame\s*\{/m);
   });
 });
