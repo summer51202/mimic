@@ -29,7 +29,9 @@
     "pooled-lifecycle-concurrency.e2e-spec.ts",
     "home-tasks.e2e-spec.ts",
     "system-taxonomy-migration.e2e-spec.ts",
-    "user-avatar-migration.e2e-spec.ts"
+    "user-avatar-migration.e2e-spec.ts",
+    "milestones.e2e-spec.ts",
+    "milestones-migration.e2e-spec.ts"
   ],
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

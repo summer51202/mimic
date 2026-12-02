@@ -11,6 +11,7 @@ import { SharedOperationsService } from './shared-operations.service';
 import { deriveSharedPeriod, parseSharedUnsigned } from './shared-settlement-policy';
 import { batchInclude, correctionInclude, projectBatch, projectCorrection } from './shared-settlement-projection';
 import { minimumTransfers } from './minimum-transfers';
+import { recordSpaceMilestone } from '../milestones/milestone-records';
 
 @Injectable()
 export class SharedSettlementsService {
@@ -47,6 +48,7 @@ export class SharedSettlementsService {
       const after = projectBatch(batch);
       await this.operations.changed(tx, space, actorId, 'SHARED_BATCH_STARTED', null, after);
       if (empty) await this.spaces.audit(tx, spaceId, actorId, 'SHARED_BATCH_COMPLETED', null, after);
+      if (empty) await recordSpaceMilestone(tx, { kind: 'SETTLEMENT_ROUND_COMPLETED', space, sourceId: batch.id, occurredAt: batch.completedAt! });
       return after;
     });
   }
@@ -83,6 +85,7 @@ export class SharedSettlementsService {
         const after = projectBatch(updated);
         await this.operations.changed(tx, space, actorId, received ? 'SHARED_TRANSFER_RECEIVED' : 'SHARED_TRANSFER_SENT', projectBatch(batch), after);
         if (complete) await this.spaces.audit(tx, spaceId, actorId, 'SHARED_BATCH_COMPLETED', projectBatch(batch), after);
+        if (complete) await recordSpaceMilestone(tx, { kind: 'SETTLEMENT_ROUND_COMPLETED', space, sourceId: batchId, occurredAt: now });
         return after;
       });
   }

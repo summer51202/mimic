@@ -5,6 +5,7 @@ import { PooledOperationsService } from './pooled-operations.service';
 import { projectReturnPlan, returnPlanInclude } from './pooled-projection';
 import { PooledQueriesService } from './pooled-queries.service';
 import { parsePooledPositive } from './pooled-values';
+import { recordSpaceMilestone } from '../milestones/milestone-records';
 
 @Injectable()
 export class PooledClosingService {
@@ -87,6 +88,7 @@ export class PooledClosingService {
       const updated = await tx.financialSpace.update({ where: { id: spaceId }, data: { status: 'ARCHIVED', archivedAt: new Date(), version: { increment: 1 } } });
       const result = { space: this.spaces.project(updated, 'MANAGER'), summary };
       await this.spaces.audit(tx, spaceId, actorId, 'ARCHIVE', this.spaces.project(space, 'MANAGER'), result.space);
+      await recordSpaceMilestone(tx, { kind: 'POOLED_FUND_ARCHIVED', space: updated, sourceId: spaceId, occurredAt: updated.archivedAt! });
       return result;
     }, ['CLOSING']);
   }

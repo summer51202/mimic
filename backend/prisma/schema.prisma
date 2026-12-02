@@ -107,6 +107,8 @@ model User {
   createdSpaces                FinancialSpace[]               @relation("SpaceCreator")
   spaceParticipations          SpaceParticipant[]
   spaceAuditEvents             SpaceAuditEvent[]              @relation("SpaceAuditActor")
+  personalMilestones           Milestone[]                    @relation("MilestonePersonalOwner")
+  milestoneRecipients          MilestoneRecipient[]
   id                           String                         @id @default(uuid()) @db.Uuid
   email                        String                         @unique @db.VarChar(255)
   passwordHash                 String                         @map("password_hash") @db.VarChar(255)
@@ -116,6 +118,8 @@ model User {
   /// One of AVATAR_CLASSES; a CHECK constraint (migration 20261125000100) enforces the set.
   avatarClass                  String?                        @map("avatar_class") @db.VarChar(20)
   avatarPromptDismissedAt      DateTime?                      @map("avatar_prompt_dismissed_at") @db.Timestamptz(6)
+  /// Phase milestones: true while the user's task count was last seen at >= 1 (QUEST_BOARD_CLEARED edge detection).
+  questBoardOpen               Boolean                        @default(false) @map("quest_board_open")
   locale                       String                         @default("zh-TW") @db.VarChar(20)
   timezone                     String                         @default("Asia/Taipei") @db.VarChar(100)
   status                       UserStatus                     @default(ACTIVE)
@@ -296,6 +300,7 @@ model FinancialSpace {
   creator                   User                       @relation("SpaceCreator", fields: [createdById], references: [id])
   participants              SpaceParticipant[]
   auditEvents               SpaceAuditEvent[]
+  milestones                Milestone[]
 
   @@index([groupId, status])
   @@index([ownerUserId, status])
@@ -945,4 +950,42 @@ model PooledOperationReceipt {
 
   @@unique([spaceId, actorUserId, requestId])
   @@map("pooled_operation_receipts")
+}
+
+enum MilestoneKind {
+  SETTLEMENT_ROUND_COMPLETED
+  POOLED_FUND_ARCHIVED
+  QUEST_BOARD_CLEARED
+}
+
+/// Phase milestones. Space milestones carry space_id, source_id (batch or space id) and the space name
+/// at the time; QUEST_BOARD_CLEARED carries only user_id. A CHECK constraint enforces the two shapes.
+model Milestone {
+  id                String               @id @default(uuid()) @db.Uuid
+  kind              MilestoneKind
+  spaceId           String?              @map("space_id") @db.Uuid
+  sourceId          String?              @map("source_id") @db.Uuid
+  userId            String?              @map("user_id") @db.Uuid
+  spaceNameSnapshot String?              @map("space_name_snapshot") @db.VarChar(100)
+  occurredAt        DateTime             @map("occurred_at") @db.Timestamptz(6)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  space             FinancialSpace?      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user              User?                @relation("MilestonePersonalOwner", fields: [userId], references: [id], onDelete: Cascade)
+  recipients        MilestoneRecipient[]
+
+  @@unique([kind, sourceId])
+  @@index([userId, kind, occurredAt])
+  @@map("milestones")
+}
+
+model MilestoneRecipient {
+  milestoneId  String    @map("milestone_id") @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  celebratedAt DateTime? @map("celebrated_at") @db.Timestamptz(6)
+  milestone    Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([milestoneId, userId])
+  @@index([userId, celebratedAt])
+  @@map("milestone_recipients")
 }

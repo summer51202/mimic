@@ -96,7 +96,35 @@ describe('Prisma migration contracts', () => {
     // It is the newest migration, so no deployed migration was edited to add it.
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-    expect(names.at(-1)).toBe('20261125000100_user_avatar_class');
+    // Only later phases' migrations follow it, so it was not edited after deployment.
+    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones']);
+  });
+
+  // Phase milestones (spec §4.1). The backfill must never queue a celebration: every backfilled recipient
+  // row is written with celebrated_at, and QUEST_BOARD_CLEARED is never backfilled.
+  it('creates milestones with a backfill that marks every existing recipient as already celebrated', () => {
+    const migration = readFileSync(join(__dirname, '20261201000100_milestones', 'migration.sql'), 'utf8').replace(/\r\n/g, '\n');
+    const statements = migration.split('\n').filter(line => line && !line.trimStart().startsWith('--')).join('\n');
+    expect(statements).toContain(`CREATE TYPE "MilestoneKind" AS ENUM ('SETTLEMENT_ROUND_COMPLETED', 'POOLED_FUND_ARCHIVED', 'QUEST_BOARD_CLEARED');`);
+    expect(statements).toContain('ALTER TABLE "User" ADD COLUMN     "quest_board_open" BOOLEAN NOT NULL DEFAULT false;');
+    expect(statements).toContain('CREATE TABLE "milestones"');
+    expect(statements).toContain('CREATE TABLE "milestone_recipients"');
+    expect(statements).toContain('CONSTRAINT "milestone_recipients_pkey" PRIMARY KEY ("milestone_id","user_id")');
+    expect(statements).toContain('CREATE UNIQUE INDEX "milestones_kind_source_id_key" ON "milestones"("kind", "source_id");');
+    expect(statements).toContain('ADD CONSTRAINT "milestones_shape_check" CHECK');
+    const inserts = statements.split(/(?=INSERT INTO )/).filter(part => part.startsWith('INSERT INTO '));
+    expect(inserts.map(part => part.slice(0, part.indexOf('(')).trim())).toEqual([
+      'INSERT INTO "milestones"', 'INSERT INTO "milestones"', 'INSERT INTO "milestone_recipients"',
+    ]);
+    expect(inserts[0]).toContain(`'SETTLEMENT_ROUND_COMPLETED'`);
+    expect(inserts[0]).toContain(`b."status" = 'COMPLETED'`);
+    expect(inserts[1]).toContain(`'POOLED_FUND_ARCHIVED'`);
+    expect(inserts[1]).toContain(`s."status" = 'ARCHIVED' AND s."mode" = 'POOLED_FUND'`);
+    expect(inserts[2]).toContain('"celebrated_at")\nSELECT DISTINCT m."id", p."user_id", CURRENT_TIMESTAMP');
+    expect(statements).not.toMatch(/'QUEST_BOARD_CLEARED',|UPDATE "|DELETE FROM/);
+    const names = readdirSync(__dirname, { withFileTypes: true })
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    expect(names.at(-1)).toBe('20261201000100_milestones');
   });
   // Phase 2I-2S. Railway databases are built only by `prisma migrate deploy`, so system taxonomy must come
   // from migrations, not from prisma/seed.ts. NEVER edit a deployed taxonomy migration: when the catalog in

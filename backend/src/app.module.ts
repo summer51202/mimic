@@ -10,6 +10,7 @@ import { SharedExpensesModule } from './modules/shared-expenses/shared-expenses.
 import { SharedSettlementsModule } from './modules/shared-settlements/shared-settlements.module';
 import { PooledFundsModule } from './modules/pooled-funds/pooled-funds.module';
 import { HomeModule } from './modules/home/home.module';
+import { MilestonesModule } from './modules/milestones/milestones.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { UsersModule } from './modules/users/users.module';
@@ -30,6 +31,7 @@ import { RouteNotFoundFilter } from './common/filters/route-not-found.filter';
     SharedSettlementsModule,
     PooledFundsModule,
     HomeModule,
+    MilestonesModule,
   ],
   providers: [
     {
