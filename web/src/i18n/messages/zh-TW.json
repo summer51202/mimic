@@ -960,5 +960,34 @@
     "rosterAlt": "{name}（{class}）",
     "rosterAltNone": "{name}（尚未選擇職業）",
     "saveFailed": "職業還沒儲存，請稍後再試。"
+  },
+  "celebration": {
+    "title": {
+      "settlementRound": "結算完成！",
+      "fundArchived": "基金寶箱封存了！",
+      "questBoardCleared": "任務全部完成！"
+    },
+    "body": {
+      "settlementRound": "{chest} 的這一輪結算，大家都結清了。",
+      "fundArchived": "{chest} 已經結清並封存。辛苦了，冒險者們！",
+      "questBoardCleared": "任務板清空了，今天可以在營火旁好好休息。"
+    },
+    "more": "還有 {count} 個新的里程碑",
+    "continue": "繼續冒險",
+    "openLog": "查看冒險日誌",
+    "skip": "略過"
+  },
+  "adventureLog": {
+    "title": "冒險日誌",
+    "link": "冒險日誌 →",
+    "empty": "還沒有里程碑。完成一輪結算、封存基金或清空任務板，這裡就會留下紀錄。",
+    "kind": {
+      "settlementRound": "結算完成",
+      "fundArchived": "基金封存",
+      "questBoardCleared": "任務板清空"
+    },
+    "row": "<kind></kind> · <chest></chest> · <date></date>",
+    "rowPersonal": "<kind></kind> · <date></date>",
+    "loadMore": "載入更多"
   }
 }

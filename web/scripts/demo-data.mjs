@@ -11,6 +11,9 @@
 // settlement round whose cutoff is before today, and a chest can only be backdated to
 // the day it was opened. The pooled-fund corrections need an API that sends
 // `contribution_id` on occurrences; against an older API that part is skipped with a
+// notice and retried on the next run. The milestones step (Phase milestones) completes a
+// settlement round in its own chest, so both demo accounts get a milestone to celebrate and
+// see in the adventure log; against an API or web without /me/milestones it is skipped with a
 // notice and retried on the next run.
 //
 // State (accounts, ids, finished steps) is kept in the --state file so reruns are
@@ -237,6 +240,14 @@ async function main() {
     }
   }
 
+  if (!state.steps.milestones) {
+    if (await milestones(group.id, date)) {
+      state.steps.milestones = true;
+      save();
+      console.log('✓ milestones');
+    }
+  }
+
   console.log('\nDemo accounts (password is in the state file):');
   console.log(`  ${state.owner.email}`);
   console.log(`  ${state.partner.email}`);
@@ -279,6 +290,50 @@ async function pooledCorrections(activeId, closingId, occurredOn) {
   if (!sent) throw new Error('Expected a sent return to the partner in 展示：結清退回');
   await correctTo(closingId, closing, 'RETURN', sent.id, sent.amount_minor, '550', occurredOn, '實際退回 550，轉帳金額記錯');
   return complete;
+}
+
+// Phase milestones: a separate shared chest whose round the partner pays and the owner receives, so
+// the existing pending-round showcase stays as it is. Each part is its own step or checks the server
+// state first, so reruns never add a second round.
+async function milestones(groupId, date) {
+  try {
+    await owner.request('GET', '/api/app/me/milestones/pending');
+  } catch (error) {
+    if (!/→ 404/.test(String(error))) throw error;
+    console.log('! milestones: this API or web has no /me/milestones yet; skipped (rerun after the backend and web are deployed).');
+    return false;
+  }
+  const chest = await step('milestones:chest', async () => {
+    const created = await owner.data('POST', `/api/app/groups/${groupId}/spaces`, { name: '展示：里程碑', mode: 'SHARED_EXPENSES', currency: 'TWD', timezone });
+    await addPartner(created.id);
+    await owner.data('POST', `/api/app/spaces/${created.id}/shared-expenses`, {
+      request_id: rid(), amount_minor: '800', occurred_on: date, title: '營火晚餐',
+      payers: [{ user_id: state.owner.id, amount_minor: '800' }],
+      allocations: [{ user_id: state.owner.id, amount_minor: '400' }, { user_id: state.partner.id, amount_minor: '400' }],
+    });
+    return { id: created.id };
+  });
+  const root = `/api/app/spaces/${chest.id}/shared-settlements`;
+  let batch = (await owner.data('GET', root)).items.find(item => item.status !== 'CANCELED');
+  batch ??= await owner.data('POST', root, { request_id: rid(), version: (await space(chest.id)).version, period_end: date });
+  for (const transfer of batch.transfers) {
+    const path = `${root}/${batch.id}/transfers/${transfer.id}`;
+    const payer = transfer.from_user_id === state.owner.id ? owner : partner;
+    const payee = transfer.to_user_id === state.owner.id ? owner : partner;
+    let version = transfer.version;
+    if (transfer.status === 'AWAITING_PAYMENT') {
+      await payer.data('POST', `${path}/sent`, { request_id: rid(), version });
+      version += 1;
+    }
+    if (transfer.status !== 'COMPLETED') await payee.data('POST', `${path}/received`, { request_id: rid(), version });
+  }
+  for (const [label, session] of [['owner', owner], ['partner', partner]]) {
+    const log = await session.data('GET', '/api/app/me/milestones');
+    if (!log.items.some(item => item.kind === 'SETTLEMENT_ROUND_COMPLETED' && item.space_id === chest.id)) {
+      throw new Error(`Expected a settlement milestone for 展示：里程碑 in the ${label}'s adventure log`);
+    }
+  }
+  return true;
 }
 
 main().catch(error => { console.error(error.message ?? error); process.exit(1); });

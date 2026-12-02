@@ -4,11 +4,13 @@ import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 import type { TaskCenter as TaskCenterData } from '@/shared/api/home-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
 import { formatGeneratedAt } from '@/shared/ui/format-generated-at';
 import { useOnline } from '../personal-expenses/use-online';
+import { requestMilestoneCheck } from '../milestones/milestone-signal';
 
 const taskIcons = {
   POOLED_CONTRIBUTION: 'event-contribution',
@@ -24,6 +26,8 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
   const common = useTranslations('common');
   const money = useFormatMoney();
   const online = useOnline();
+  // Phase milestones §5.1: every task read may have cleared the quest board.
+  useEffect(() => { requestMilestoneCheck(); }, [data.generated_at]);
   return <main className="task-center">
     <header className="task-center__hero"><div><p>{t('eyebrow')}</p><h1>{t('title')}</h1><p>{t('description')}</p></div><strong>{data.count}</strong></header>
     {!online && <p className="task-center__state ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}

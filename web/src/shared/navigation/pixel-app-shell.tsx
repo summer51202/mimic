@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { MilestoneCelebration } from "@/features/milestones/milestone-celebration";
 import { Wordmark } from "@/shared/brand/wordmark";
 
 import { NavigationIcon } from "./navigation-icon";
@@ -46,6 +47,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
       <div className={styles.mobileOnly}>
         <AppNavigation currentSection={currentSection} variant="mobile" />
       </div>
+      <MilestoneCelebration />
     </div>
   );
 }

@@ -28,6 +28,16 @@ describe('P6 home', () => {
     render(<HomePage data={{ ...response, task_count: 0 }} groups={[]} openQuick={false} />);
     expect(screen.queryByRole('link', { name: /待辦/ })).not.toBeInTheDocument();
   });
+
+  it('links the adventure log under the quests, with or without open tasks (Phase milestones §5.2)', () => {
+    for (const task_count of [2, 0]) {
+      const { container } = render(<HomePage data={{ ...response, task_count }} groups={[]} openQuick={false} />);
+      const links = [...container.querySelector('.home-adventure')!.querySelectorAll('a')];
+      expect(links.at(-1)).toHaveTextContent('冒險日誌 →');
+      expect(links.at(-1)).toHaveAttribute('href', '/app/adventure-log');
+      cleanup();
+    }
+  });
 });
 
 describe('Phase Avatar on Home', () => {

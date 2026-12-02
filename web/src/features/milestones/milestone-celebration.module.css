@@ -1,0 +1,123 @@
+/* Phase milestones §5.1: full-screen celebration. The dialog itself is the dark scrim, so a click
+   outside the paper lands on the dialog element and closes it; tall content scrolls vertically. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--mimic-color-hud-dark) 78%, transparent);
+  color: var(--mimic-color-notebook-text);
+}
+
+.overlay[open] {
+  display: grid;
+  place-items: center;
+}
+
+.overlay::backdrop {
+  background: transparent;
+}
+
+.paper {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: var(--mimic-space-3);
+  width: min(100%, 30rem);
+  min-width: 0;
+  border-image: url(/pixel-ui/v1/frames/frame-notebook.png) 14 fill / 14px / 0 repeat;
+  background: var(--mimic-color-notebook-field);
+  padding: 20px 24px 28px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  image-rendering: pixelated;
+}
+
+.paper:lang(en) {
+  hyphens: auto;
+}
+
+.paper :is(button, a):focus-visible {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--mimic-color-notebook-text);
+}
+
+.skipRow {
+  justify-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mimiku {
+  flex: none;
+  background-repeat: no-repeat;
+  background-size: calc(100% * var(--sheet-frames)) 100%;
+  background-position: calc(var(--frame, 0) * 100% / (var(--sheet-frames) - 1)) 0;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+
+.mimiku[data-loaded] {
+  visibility: visible;
+}
+
+.icon {
+  display: block;
+  width: 96px;
+  max-width: none;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.title {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  line-height: 1.25;
+}
+
+.body,
+.more {
+  margin: 0;
+  max-width: 100%;
+  color: var(--mimic-color-notebook-text-soft);
+  line-height: 1.5;
+}
+
+.more a,
+.logLink {
+  color: var(--mimic-color-notebook-text);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: var(--mimic-space-3);
+  max-width: 100%;
+  margin-top: var(--mimic-space-2);
+}
+
+.actions > button {
+  max-width: 100%;
+  min-height: 3rem;
+  padding-block: 0.5rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 48rem) {
+  .paper {
+    border-image-width: 28px;
+    padding: 36px 54px 48px;
+  }
+}

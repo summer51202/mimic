@@ -24,6 +24,7 @@ import { useOnline } from '../personal-expenses/use-online';
 import type { PooledWorkspaceData } from './pooled-queries';
 import { PooledExpenseForm } from './pooled-expense-form';
 import { PooledCorrectionForm, PooledCorrectionLabel, pooledCorrectionView, type PooledCorrectionView } from './pooled-correction';
+import { requestMilestoneCheck } from '../milestones/milestone-signal';
 
 type Dialog = 'commitment' | 'expense' | 'returns' | 'correction' | null;
 
@@ -316,7 +317,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
         {canCorrect && (item.status === 'SENT' || item.status === 'COMPLETED') && correctionButton(returnView, t('correction.targetReturn', { name: nameFor(item.recipient_user_id) }))}</li>;
       })}</ul>}
       {closing && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/archive`, { version: space.version },
-        `archive:${space.version}`, pooledLifecycleMutationSchema.parse, t('fundArchived'))}>{t('archiveFund')}</PixelButton>}
+        `archive:${space.version}`, pooledLifecycleMutationSchema.parse, t('fundArchived')).then((archived) => { if (archived) requestMilestoneCheck(); })}>{t('archiveFund')}</PixelButton>}
     </PixelNotebook>
 
     <PixelDialog open={dialog === 'commitment'} title={editingCommitment ? t('editSchedule') : t('createSchedule')} closeLabel={common('close')} closeDisabled={busy} onClose={() => setDialog(null)}>

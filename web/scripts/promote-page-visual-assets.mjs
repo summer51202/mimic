@@ -79,13 +79,24 @@ const phaseAvatarMotion = ["desktop", "phone"].flatMap((variant) =>
 // Approved as `mimiku-native/mimiku-<state>-<variant>.png`, served as `mimiku/state-<state>-<variant>.png`.
 const phaseMimikuStates = ["serious", "reminder", "concerned", "working"].flatMap((state) =>
   ["desktop", "phone"].map((variant) => `mimiku-native/mimiku-${state}-${variant}.png`));
+// Approved as `milestone-icons/milestone-<kind>.png`, served as `icons/ui/milestone-<kind>.png`; the Mimiku
+// adventure-complete strips keep their `motion/` path.
+const milestoneIcons = ["settlement-round", "fund-archived", "quest-board-cleared"]
+  .map((name) => `milestone-icons/milestone-${name}.png`);
+const phaseMilestones = [
+  ...milestoneIcons,
+  ...["desktop", "phone"].map((variant) => `motion/mimiku-adventure-complete-${variant}.png`),
+];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")
   : phaseMimikuStates.includes(path)
     ? path.replace(/^mimiku-native\/mimiku-(.*)\.png$/, "mimiku/state-$1.png")
-    : path;
+    : milestoneIcons.includes(path)
+      ? path.replace(/^milestone-icons\//, "icons/ui/")
+      : path;
 
 const dispositions = new Map([
+  ...phaseMilestones.map((path) => [path, "promoted-phase-milestones"]),
   ...phaseMimikuStates.map((path) => [path, "promoted-phase-mimiku-states"]),
   ...phaseAvatarMotion.map((path) => [path, "promoted-phase-avatar-motion"]),
   ...phaseAvatar.map((path) => [path, "promoted-phase-avatar"]),
@@ -99,6 +110,7 @@ const dispositions = new Map([
   ...phase2e.map((path) => [path, "promoted-phase-2e"]),
 ]);
 const selections = new Map([
+  ["--phase-milestones", { paths: phaseMilestones, label: "Phase milestones" }],
   ["--phase-mimiku-states", { paths: phaseMimikuStates, label: "Phase Mimiku states" }],
   ["--phase-avatar-motion", { paths: phaseAvatarMotion, label: "Phase Avatar motion" }],
   ["--phase-avatar", { paths: phaseAvatar, label: "Phase Avatar" }],
@@ -111,10 +123,10 @@ const selections = new Map([
 const args = process.argv.slice(2);
 const selection = args.length ? selections.get(args[0]) : {
   paths: [...dispositions.keys()],
-  label: "Phase 2A–Mimiku states",
+  label: "Phase 2A–milestones",
 };
 if (args.length > 1 || !selection) {
-  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-motion|--phase-mimiku-states]");
+  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones]");
 }
 
 const manifestText = await readFile(manifestPath, "utf8");

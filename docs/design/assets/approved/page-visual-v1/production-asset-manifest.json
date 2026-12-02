@@ -1653,13 +1653,13 @@
       "frame_height": 126,
       "alpha": true,
       "css_size": "120 × 126 logical px",
-      "consumer": "Home Mimiku",
-      "loading": "On demand with the action.",
+      "consumer": "Milestone celebration overlay",
+      "loading": "Only the active variant, when a celebration opens.",
       "accessibility": "Run at most one primary animation, never steal focus, and support keyboard skip and prefers-reduced-motion.",
       "fallback": "Show final states and full dialogue immediately with no nonessential movement.",
       "reduced_motion": "Hold idle frame 0.",
-      "runtime_target": null,
-      "disposition": "staged-only-until-consumer-plan"
+      "runtime_target": "web/public/pixel-ui/v1/motion/mimiku-adventure-complete-desktop.png",
+      "disposition": "promoted-phase-milestones"
     },
     {
       "path": "motion/mimiku-adventure-complete-phone.png",
@@ -1698,13 +1698,13 @@
       "frame_height": 103,
       "alpha": true,
       "css_size": "98 × 103 logical px",
-      "consumer": "Home Mimiku",
-      "loading": "On demand with the action.",
+      "consumer": "Milestone celebration overlay",
+      "loading": "Only the active variant, when a celebration opens.",
       "accessibility": "Run at most one primary animation, never steal focus, and support keyboard skip and prefers-reduced-motion.",
       "fallback": "Show final states and full dialogue immediately with no nonessential movement.",
       "reduced_motion": "Hold idle frame 0.",
-      "runtime_target": null,
-      "disposition": "staged-only-until-consumer-plan"
+      "runtime_target": "web/public/pixel-ui/v1/motion/mimiku-adventure-complete-phone.png",
+      "disposition": "promoted-phase-milestones"
     },
     {
       "path": "motion/mimiku-idle-desktop.png",
@@ -4206,6 +4206,81 @@
       "reduced_motion": "Static asset.",
       "runtime_target": "web/public/pixel-ui/v1/mimiku/state-working-phone.png",
       "disposition": "promoted-phase-mimiku-states"
+    },
+    {
+      "path": "milestone-icons/milestone-settlement-round.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-milestone-icons/milestone-settlement-round-c-v2a.png",
+          "sha256": "a4a462d9ddfcb0542ba9f4eb478e9d4fc04aee90d3b71551c7c646457368073f"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "a4a462d9ddfcb0542ba9f4eb478e9d4fc04aee90d3b71551c7c646457368073f",
+      "width": 48,
+      "height": 48,
+      "frames": 1,
+      "frame_width": 48,
+      "frame_height": 48,
+      "alpha": true,
+      "css_size": "48 × 48 logical px, shown at 2× in the celebration and 32 px in the adventure log",
+      "consumer": "Milestone celebration overlay and adventure log",
+      "loading": "Load only with the named consumer.",
+      "accessibility": "Decorative; the milestone kind is always written next to it.",
+      "fallback": "Keep the milestone title and kind readable without the icon.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/icons/ui/milestone-settlement-round.png",
+      "disposition": "promoted-phase-milestones"
+    },
+    {
+      "path": "milestone-icons/milestone-fund-archived.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-milestone-icons/milestone-fund-archived-c-v2a.png",
+          "sha256": "52e9e1efafe87415966c46e0fd1cc2e4088bcb0975123265b29255cc8405ff64"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "52e9e1efafe87415966c46e0fd1cc2e4088bcb0975123265b29255cc8405ff64",
+      "width": 48,
+      "height": 48,
+      "frames": 1,
+      "frame_width": 48,
+      "frame_height": 48,
+      "alpha": true,
+      "css_size": "48 × 48 logical px, shown at 2× in the celebration and 32 px in the adventure log",
+      "consumer": "Milestone celebration overlay and adventure log",
+      "loading": "Load only with the named consumer.",
+      "accessibility": "Decorative; the milestone kind is always written next to it.",
+      "fallback": "Keep the milestone title and kind readable without the icon.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/icons/ui/milestone-fund-archived.png",
+      "disposition": "promoted-phase-milestones"
+    },
+    {
+      "path": "milestone-icons/milestone-quest-board-cleared.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-11-30-milestone-icons/milestone-quest-board-cleared-a-v2a.png",
+          "sha256": "f0bcf5db711babde04a7e11e95667a9bbb3d4af2d221e4c054e61dd9fdc692f1"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "f0bcf5db711babde04a7e11e95667a9bbb3d4af2d221e4c054e61dd9fdc692f1",
+      "width": 48,
+      "height": 48,
+      "frames": 1,
+      "frame_width": 48,
+      "frame_height": 48,
+      "alpha": true,
+      "css_size": "48 × 48 logical px, shown at 2× in the celebration and 32 px in the adventure log",
+      "consumer": "Milestone celebration overlay and adventure log",
+      "loading": "Load only with the named consumer.",
+      "accessibility": "Decorative; the milestone kind is always written next to it.",
+      "fallback": "Keep the milestone title and kind readable without the icon.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/icons/ui/milestone-quest-board-cleared.png",
+      "disposition": "promoted-phase-milestones"
     }
   ]
 }

@@ -248,3 +248,59 @@ describe("Home avatar idle and feature motion", () => {
     expect(sources.some((source) => source.includes("/motion/avatar-"))).toBe(false);
   });
 });
+
+describe("milestone celebration primary exclusion (Phase milestones §5.1)", () => {
+  const celebrate = (active: boolean) => {
+    document.documentElement.toggleAttribute("data-primary-celebration", active);
+    window.dispatchEvent(new CustomEvent("mimic:celebration", { detail: { active } }));
+  };
+  afterEach(() => document.documentElement.removeAttribute("data-primary-celebration"));
+
+  it("holds Mimiku on idle frame 0 and stops class features while a celebration is open, then resumes", () => {
+    vi.spyOn(Math, "random").mockImplementation(mulberry32(11));
+    const { scene, avatar, mimiku, stop } = start("bard", "desktop");
+    vi.advanceTimersByTime(5_000);
+    celebrate(true);
+    expect(scene.dataset.celebration).toBe("");
+    expect(mimiku.writes.at(-1)!.frame).toBe(0);
+    const mimikuWrites = mimiku.writes.length;
+    const before = avatar.segments().length;
+    vi.advanceTimersByTime(60_000);
+    expect(mimiku.writes.length).toBe(mimikuWrites);
+    const during = avatar.segments().slice(before);
+    expect(during.some(({ frame }) => frame >= 3)).toBe(false);
+    expect(during.some(({ frame }) => frame === 1)).toBe(true);
+    celebrate(false);
+    expect(scene.dataset.celebration).toBeUndefined();
+    vi.advanceTimersByTime(20_000);
+    expect(mimiku.writes.length).toBeGreaterThan(mimikuWrites);
+    expect(avatar.segments().some(({ frame }) => frame >= 3)).toBe(true);
+    stop();
+  });
+
+  it("starts held when a celebration is already open and lets a ledger wait for it", () => {
+    vi.spyOn(Math, "random").mockImplementation(mulberry32(3));
+    celebrate(true);
+    localStorage.setItem("mimic.home.latest-recorded.PERSONAL", "2026-11-01T00:00:00.000Z|a");
+    const { scene, sheet } = sceneFor("desktop", null);
+    const mimiku = recordFrames(sheet("idle"));
+    const ledger = recordFrames(sheet("ledger"));
+    sheet("ledger").dataset.loaded = "";
+    const playback = homePlayback("PERSONAL", "2026-11-30T00:00:00.000Z|b", null);
+    playback.enter?.(false);
+    const stop = playback.play(scene, "desktop", false)!;
+    vi.advanceTimersByTime(10_000);
+    expect(scene.dataset.ledger).toBeUndefined();
+    expect(ledger.writes).toEqual([]);
+    expect(mimiku.writes.every(({ frame }) => frame === 0)).toBe(true);
+    const ended = vi.fn();
+    window.addEventListener("mimic:home-primary-end", ended);
+    celebrate(false);
+    expect(scene.dataset.ledger).toBe("");
+    vi.advanceTimersByTime(1_000);
+    expect(scene.dataset.ledger).toBeUndefined();
+    expect(ended).toHaveBeenCalledTimes(1);
+    window.removeEventListener("mimic:home-primary-end", ended);
+    stop();
+  });
+});

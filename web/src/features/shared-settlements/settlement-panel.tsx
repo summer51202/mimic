@@ -10,6 +10,7 @@ import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { LedgerIcon, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { useOnline } from '../personal-expenses/use-online';
+import { requestMilestoneCheck } from '../milestones/milestone-signal';
 
 function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -57,6 +58,8 @@ export function SettlementPanel({ spaceId, spaceVersion, currency, timezone, cur
       }) });
       const updated = sharedBatchSchema.parse(response.data);
       attempts.current.delete(fingerprint); await onChanged(updated); setStarting(false);
+      // Phase milestones §5.1: a round that just completed may have a celebration waiting.
+      if (updated.status === 'COMPLETED') requestMilestoneCheck();
     } catch (failure) { setError(explain(failure)); }
     finally { setBusy(false); }
   }

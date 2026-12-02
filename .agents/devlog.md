@@ -2881,3 +2881,15 @@
 - 驗證：像素回歸 972 格全部通過（零差異 774、預期差異 198，全部在 E0＝只有圖本身），沒有換行、溢出或主要按鈕移出第一畫面；登入頁 idle 實播 10 秒 4 個案例通過；CI 五個 job（tree `8be1906`）與兩個 web Dockerfile 通過；web Vitest 144 檔 780 項（本機與 CI 都通過）。
 **Decisions:** `<picture>` 用 `display: contents`，所以要把 `<source>` 設成 `display: none`，否則它會變成 grid 項目（第一輪功能介紹頁因此跑版，已修正）。路由狀態的 `.frame` 改成 `.page > .frame`：它和 PixelFrame 的 `.frame { max-width: 100% }` 特異度相同，換圖後 CSS chunk 順序改變，框變全寬（第一輪 1024／1440 發現並修正）。Mimiku 校準測試只保留舊圖的路徑、尺寸與 SHA-256 紀錄，不再讀已刪除的檔案。
 **Known gaps / follow-ups:** 擁有者的個人寶箱用 `/app/spaces/:id` 開啟時，基線與候選都顯示路由錯誤，是既有行為。ja 1024 Bard Home 出現一次頁高 7 px 的不穩定差異，重拍兩次都是零差異（Home 程式沒動）。報告在 `.tmp/mimiku-states/report.md`。未 commit。
+
+## 2026-12-02 — 里程碑慶祝與冒險日誌 Phase
+
+**Task:** 依 `docs/superpowers/specs/2026-11-30-phase-milestone-celebration-design.md` 實作里程碑（結算完成、基金封存、任務板清空）、全螢幕慶祝與冒險日誌頁。
+**Scope:** ① api：`backend/prisma/schema.prisma`、migration `20261201000100_milestones`、`backend/src/modules/milestones/`（新）、`home.controller.ts`、`shared-settlements.service.ts`、`pooled-closing.service.ts`（各多一筆寫入）、`ops/backup/verify-restore.sql`、後端測試。② web：`web/src/features/milestones/`（新）、`app/app/adventure-log/`、`app/api/app/me/milestones/`、`app/layout.tsx`、`pixel-app-shell.tsx`、`home-page.tsx`、`home-scene-motion.ts`、`task-center.tsx`、`settlement-panel.tsx`、`pooled-workspace.tsx`、Settings 頁、三語字串、素材與 manifest、`promote-page-visual-assets.mjs`（`--phase-milestones`）、`demo-data.mjs`、glossary、ja 審閱清單（#45–63）、decision-log。
+**What changed:**
+- milestones／milestone_recipients 兩表、`MilestoneKind`、`User.quest_board_open`；回填既有 COMPLETED 批次與 ARCHIVED 基金，收件人為目前有效參與者，`celebrated_at` = migration 時間（不補跳慶祝）。
+- 結算批次轉 COMPLETED（含「沒有轉帳、直接完成」的批次）與基金封存時，在同一個 transaction 寫入里程碑；`(kind, source_id)` 唯一。任務板清空：Home／任務 API 算完 task_count 後以條件式 UPDATE 翻轉 `quest_board_open`，20 小時內最多一筆。
+- API：`GET /me/milestones?cursor=`、`GET /me/milestones/pending`、`POST /me/milestones/celebrated`（冪等、只能標自己的）。
+- web：app shell 掛載的全螢幕 `<dialog>`；Home 卡片與 Settings 的「冒險日誌 →」；`/app/adventure-log`（列表、空狀態、載入更多、能看的寶箱才有連結）。
+**Decisions:** 輔助寫入做成純函式 `recordSpaceMilestone(tx, …)`，不改既有 service 的建構子；FK 用 ON DELETE CASCADE（正式環境只軟刪除，既有測試的清理不必改）。reduced motion 依 spec §5.1 顯示最後一格（motion-timing.json 仍寫 idle frame 0，未改）。restore 驗證清單加入兩張新表（CI containers job 抓到）。
+**Known gaps / follow-ups:** 見 `.tmp/milestones/report.md` 的「待決定」。未 commit。

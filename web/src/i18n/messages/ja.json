@@ -960,5 +960,34 @@
     "rosterAlt": "{name}（{class}）",
     "rosterAltNone": "{name}（職業未選択）",
     "saveFailed": "職業を保存できませんでした。しばらくしてからもう一度お試しください。"
+  },
+  "celebration": {
+    "title": {
+      "settlementRound": "精算ラウンド完了！",
+      "fundArchived": "共同資金の宝箱をアーカイブしました！",
+      "questBoardCleared": "クエストをすべて完了！"
+    },
+    "body": {
+      "settlementRound": "{chest} の今回の精算は、全員の支払いが済みました。",
+      "fundArchived": "{chest} は清算を終えてアーカイブされました。おつかれさまでした！",
+      "questBoardCleared": "クエストボードが空になりました。今日はたき火のそばでひと休み。"
+    },
+    "more": "ほかに {count} 件の新しいマイルストーン",
+    "continue": "冒険をつづける",
+    "openLog": "冒険日誌を見る",
+    "skip": "スキップ"
+  },
+  "adventureLog": {
+    "title": "冒険日誌",
+    "link": "冒険日誌 →",
+    "empty": "まだマイルストーンはありません。精算ラウンドの完了、共同資金のアーカイブ、クエストボードの完了で、ここに記録が残ります。",
+    "kind": {
+      "settlementRound": "精算ラウンド完了",
+      "fundArchived": "共同資金をアーカイブ",
+      "questBoardCleared": "クエストボード完了"
+    },
+    "row": "<kind></kind> · <chest></chest> · <date></date>",
+    "rowPersonal": "<kind></kind> · <date></date>",
+    "loadMore": "さらに読み込む"
   }
 }

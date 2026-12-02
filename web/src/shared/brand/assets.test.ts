@@ -11,7 +11,7 @@ const pngSignature = "89504e470d0a1a0a";
 
 const assets = [["mimiku-hero.png", 1672, 941]] as const;
 
-it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion and Mimiku states consumers with their SHA-256 values", async () => {
+it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimiku states and milestones consumers with their SHA-256 values", async () => {
   const runtime = "web/public/pixel-ui/v1";
   const directory = path.resolve(process.cwd(), "../", runtime);
   const expected = new Set([
@@ -113,6 +113,31 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion and M
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);
     expect(asset.sources).toEqual([{ path: `docs/design/assets/reviews/2026-11-30-mimiku-states/${asset.path.slice(14)}`, sha256: asset.sha256 }]);
   }
+  // Phase milestones: three approved icons (served under icons/ui/) and the Mimiku adventure-complete strips.
+  const milestoneIcons = ["settlement-round", "fund-archived", "quest-board-cleared"].map((name) => `milestone-${name}`);
+  const celebrationStrips = ["desktop", "phone"].map((variant) => `motion/mimiku-adventure-complete-${variant}.png`);
+  const milestones = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-milestones");
+  expect(milestones.map(({ path }) => path).sort()).toEqual([
+    ...milestoneIcons.map((name) => `milestone-icons/${name}.png`), ...celebrationStrips,
+  ].sort());
+  const milestoneSources = {
+    "milestone-settlement-round": "milestone-settlement-round-c-v2a.png",
+    "milestone-fund-archived": "milestone-fund-archived-c-v2a.png",
+    "milestone-quest-board-cleared": "milestone-quest-board-cleared-a-v2a.png",
+  } as Record<string, string>;
+  for (const asset of milestones) {
+    const served = asset.path.replace(/^milestone-icons\//, "icons/ui/");
+    expect(asset.runtime_target).toBe(`${runtime}/${served}`);
+    const bytes = await readFile(path.join(directory, served));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);
+    if (asset.path.startsWith("milestone-icons/")) {
+      const name = asset.path.slice("milestone-icons/".length, -".png".length);
+      expect(asset.sources).toEqual([{ path: `docs/design/assets/reviews/2026-11-30-milestone-icons/${milestoneSources[name]}`, sha256: asset.sha256 }]);
+      expect(asset).toMatchObject({ width: 48, height: 48, frames: 1, consumer: "Milestone celebration overlay and adventure log" });
+    } else {
+      expect(asset.consumer).toBe("Milestone celebration overlay");
+    }
+  }
   const master = manifest.assets.find(({ path }) => path === "mimiku/action-record-ledger-inkline.png")!;
   expect(master.export_method).toBe("local-paper-sample-composite-2r");
   for (const variant of ["desktop", "phone"]) {
@@ -131,6 +156,7 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion and M
   expect(files.sort()).toEqual([
     ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar,
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
+    ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips,
   ].sort());
 
   for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars]) {

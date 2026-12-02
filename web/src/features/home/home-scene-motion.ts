@@ -3,6 +3,7 @@ import type { AvatarClass } from "@/shared/avatar/avatar-classes";
 import { sceneAssetRoot } from "@/shared/scene/geometry";
 import { homeActivityStorageKey, isNewerHomeActivity } from "@/shared/scene/home-activity";
 import { drawFrame, loadSheet, playSceneFrames } from "@/shared/scene/sprite";
+import { celebrationActive, celebrationEvent, homePrimaryEndEvent } from "../milestones/milestone-signal";
 import type { ScenePlayback, SceneVariant } from "@/shared/scene/use-scene-motion";
 
 export const homeMotion = timing.variants;
@@ -185,8 +186,25 @@ export function homePlayback(context: string, activityKey: string | null, avatar
         featureSuppressed: () => timing.primary_exclusion.idle_suppressed_by.some((name) => name in scene.dataset),
       }) : undefined;
 
+      // primary_exclusion: a milestone celebration pauses Mimiku idle and class features (spec §5.1).
+      let celebrating = celebrationActive();
+      let ledgerAfterCelebration = false;
+      if (celebrating) scene.dataset.celebration = "";
+
+      function holdIdle() {
+        clearTimeout(timer);
+        mimikuBlink.next = null;
+        stopIdle?.();
+        stopIdle = undefined;
+        drawFrame(idleSheet, 0);
+      }
+
       function startIdle() {
         if (reduced) return;
+        if (celebrating) {
+          holdIdle();
+          return;
+        }
         stopIdle = playSceneFrames(idle.frame_ms.slice(0, 2), (frame) => drawFrame(idleSheet, frame));
         const [min, max] = timing.playback.idle.blink_interval_ms;
         const delay = min + Math.random() * (max - min);
@@ -203,11 +221,17 @@ export function homePlayback(context: string, activityKey: string | null, avatar
 
       function endLedger() {
         delete scene.dataset.ledger;
+        window.dispatchEvent(new Event(homePrimaryEndEvent));
         startIdle();
       }
 
       function startLedger() {
         pendingLedger = false;
+        // Finish the current primary before starting the next one: a ledger waits for the celebration.
+        if (celebrating) {
+          ledgerAfterCelebration = true;
+          return;
+        }
         clearTimeout(timer);
         mimikuBlink.next = null;
         stopIdle?.();
@@ -222,6 +246,27 @@ export function homePlayback(context: string, activityKey: string | null, avatar
         }
       }
 
+      function onCelebration(event: Event) {
+        const active = (event as CustomEvent<{ active?: boolean }>).detail?.active === true;
+        if (active === celebrating) return;
+        celebrating = active;
+        if (active) {
+          scene.dataset.celebration = "";
+          avatar?.interruptFeature();
+          // A running ledger finishes first; endLedger then holds idle.
+          if (!("ledger" in scene.dataset)) holdIdle();
+          return;
+        }
+        delete scene.dataset.celebration;
+        if (ledgerAfterCelebration) {
+          ledgerAfterCelebration = false;
+          startLedger();
+        } else if (!("ledger" in scene.dataset)) {
+          startIdle();
+        }
+      }
+      window.addEventListener(celebrationEvent, onCelebration);
+
       if (pendingLedger && ledgerSheet.hasAttribute("data-loaded")) {
         startLedger();
       } else {
@@ -230,6 +275,8 @@ export function homePlayback(context: string, activityKey: string | null, avatar
       }
 
       return () => {
+        window.removeEventListener(celebrationEvent, onCelebration);
+        delete scene.dataset.celebration;
         ledgerSheet.removeEventListener("scene-sheet-loaded", startLedger);
         clearTimeout(timer);
         stopIdle?.();

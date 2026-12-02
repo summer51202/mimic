@@ -960,5 +960,34 @@
     "rosterAlt": "{name} ({class})",
     "rosterAltNone": "{name} (no class yet)",
     "saveFailed": "Your class wasn't saved. Try again later."
+  },
+  "celebration": {
+    "title": {
+      "settlementRound": "Settlement round complete!",
+      "fundArchived": "Fund chest archived!",
+      "questBoardCleared": "Quest board cleared!"
+    },
+    "body": {
+      "settlementRound": "Everyone in {chest} is settled up for this round.",
+      "fundArchived": "{chest} is settled and archived. Well done, adventurers!",
+      "questBoardCleared": "Your quest board is clear. Time to rest by the fire."
+    },
+    "more": "{count, plural, one {# more new milestone} other {# more new milestones}}",
+    "continue": "Keep adventuring",
+    "openLog": "Open adventure log",
+    "skip": "Skip"
+  },
+  "adventureLog": {
+    "title": "Adventure log",
+    "link": "Adventure log →",
+    "empty": "No milestones yet. Finish a settlement round, archive a fund, or clear your quest board to leave a mark here.",
+    "kind": {
+      "settlementRound": "Settlement round complete",
+      "fundArchived": "Fund chest archived",
+      "questBoardCleared": "Quest board cleared"
+    },
+    "row": "<kind></kind> · <chest></chest> · <date></date>",
+    "rowPersonal": "<kind></kind> · <date></date>",
+    "loadMore": "Load more"
   }
 }

@@ -3,7 +3,7 @@
 - 狀態：累加中，尚未交給審閱者。
 - 用語依據：`.tmp/2ib-ja-review-result.json` 的用語集（2I-b 上線後改看 `docs/i18n/glossary.md`）。
 - 一般 UI 用です・ます體；ICU 複數只用 `other`。
-- #1–3 為公會 Phase；#4–22 為 Avatar Phase（spec `docs/superpowers/specs/2026-11-25-phase-avatar-design.md` §6）；#23 為 Avatar 收尾輪（2026-11-26）。#24–44 為基金更正 Phase（spec `docs/superpowers/specs/2026-11-26-phase-pooled-correction-design.md` §5）。
+- #1–3 為公會 Phase；#4–22 為 Avatar Phase（spec `docs/superpowers/specs/2026-11-25-phase-avatar-design.md` §6）；#23 為 Avatar 收尾輪（2026-11-26）。#24–44 為基金更正 Phase（spec `docs/superpowers/specs/2026-11-26-phase-pooled-correction-design.md` §5）。#45–63 為里程碑慶祝與冒險日誌 Phase（spec `docs/superpowers/specs/2026-11-30-phase-milestone-celebration-design.md` §5.3）。
 
 | # | key | 使用位置 | zh-TW | en | ja（草稿） | 備註 |
 |---|---|---|---|---|---|---|
@@ -51,3 +51,22 @@
 | 42 | `pooled.correction.unconfirmed` | ダイアログ内のエラー。結果が確認できない | 更正尚未確認。相同內容重試不會建立重複更正。 | We couldn't confirm the correction. Retrying the same details won't create a duplicate. | 訂正が確認できませんでした。同じ内容で再試行しても重複しては作成されません。 | 同じ内容の再送は同じリクエスト ID |
 | 43 | `pooled.correction.correctedTo` | 記録の下に表示。訂正の回数と訂正後の金額 | 已更正 {count} 次 · 更正後 <amount></amount> | Corrected {count, plural, one {once} other {# times}} · Now <amount></amount> | {count}回訂正済み · 訂正後 <amount></amount> | 割り勘の #1 と同じ形。右側の大きな金額は元の記録のまま |
 | 44 | `pooled.correction.reason` | 同上。2 行目 | 最新更正原因：<reason></reason> | Latest reason: <reason></reason> | 最新の訂正理由：<reason></reason> | 割り勘の #3 と同じ文言 |
+| 45 | `celebration.title.settlementRound` | 全画面のお祝い。割り勘の精算ラウンドが完了したとき（参加者全員に1回ずつ）の見出し | 結算完成！ | Settlement round complete! | 精算ラウンド完了！ |  |
+| 46 | `celebration.title.fundArchived` | 全画面のお祝い。共同資金の宝箱をアーカイブしたときの見出し | 基金寶箱封存了！ | Fund chest archived! | 共同資金の宝箱をアーカイブしました！ |  |
+| 47 | `celebration.title.questBoardCleared` | 全画面のお祝い。自分のクエストが0件になったときの見出し（20時間に1回まで） | 任務全部完成！ | Quest board cleared! | クエストをすべて完了！ |  |
+| 48 | `celebration.body.settlementRound` | 同上（精算ラウンド）。見出しの下の説明 | {chest} 的這一輪結算，大家都結清了。 | Everyone in {chest} is settled up for this round. | {chest} の今回の精算は、全員の支払いが済みました。 | `{chest}` は宝箱の名前 |
+| 49 | `celebration.body.fundArchived` | 同上（共同資金のアーカイブ）。見出しの下の説明 | {chest} 已經結清並封存。辛苦了，冒險者們！ | {chest} is settled and archived. Well done, adventurers! | {chest} は清算を終えてアーカイブされました。おつかれさまでした！ | `{chest}` は宝箱の名前 |
+| 50 | `celebration.body.questBoardCleared` | 同上（クエスト完了）。見出しの下の説明 | 任務板清空了，今天可以在營火旁好好休息。 | Your quest board is clear. Time to rest by the fire. | クエストボードが空になりました。今日はたき火のそばでひと休み。 |  |
+| 51 | `celebration.more` | 同上。新しいマイルストーンが2件以上あるとき。冒険日誌へのリンク | 還有 {count} 個新的里程碑 | {count, plural, one {# more new milestone} other {# more new milestones}} | ほかに {count} 件の新しいマイルストーン | `{count}` は表示中の1件以外の件数 |
+| 52 | `celebration.continue` | 同上。主ボタン（金色）。閉じる | 繼續冒險 | Keep adventuring | 冒険をつづける |  |
+| 53 | `celebration.openLog` | 同上。サブのリンク。閉じて冒険日誌を開く | 查看冒險日誌 | Open adventure log | 冒険日誌を見る |  |
+| 54 | `celebration.skip` | 同上。右上のボタン。閉じる | 略過 | Skip | スキップ |  |
+| 55 | `adventureLog.title` | 冒険日誌ページの見出し | 冒險日誌 | Adventure log | 冒険日誌 | 用語集に追加済み |
+| 56 | `adventureLog.link` | ホームのカード（クエスト件数の下）と設定ページのリンク | 冒險日誌 → | Adventure log → | 冒険日誌 → | 矢印は記号のまま |
+| 57 | `adventureLog.empty` | 冒険日誌ページ。まだ記録がないとき（1行） | 還沒有里程碑。完成一輪結算、封存基金或清空任務板，這裡就會留下紀錄。 | No milestones yet. Finish a settlement round, archive a fund, or clear your quest board to leave a mark here. | まだマイルストーンはありません。精算ラウンドの完了、共同資金のアーカイブ、クエストボードの完了で、ここに記録が残ります。 |  |
+| 58 | `adventureLog.kind.settlementRound` | 冒険日誌の各行。種類名 | 結算完成 | Settlement round complete | 精算ラウンド完了 |  |
+| 59 | `adventureLog.kind.fundArchived` | 冒険日誌の各行。種類名 | 基金封存 | Fund chest archived | 共同資金をアーカイブ |  |
+| 60 | `adventureLog.kind.questBoardCleared` | 冒険日誌の各行。種類名 | 任務板清空 | Quest board cleared | クエストボード完了 |  |
+| 61 | `adventureLog.row` | 冒険日誌の各行（宝箱のマイルストーン） | <kind></kind> · <chest></chest> · <date></date> | <kind></kind> · <chest></chest> · <date></date> | <kind></kind> · <chest></chest> · <date></date> | `<kind>` は種類名、`<chest>` は宝箱の名前（開ける宝箱はリンク）、`<date>` は日付（YYYY-MM-DD）。区切りは中黒 |
+| 62 | `adventureLog.rowPersonal` | 冒険日誌の各行（クエスト完了。宝箱なし） | <kind></kind> · <date></date> | <kind></kind> · <date></date> | <kind></kind> · <date></date> | `<kind>` は種類名、`<date>` は日付 |
+| 63 | `adventureLog.loadMore` | 冒険日誌ページ下部のボタン。次の20件を読み込む | 載入更多 | Load more | さらに読み込む |  |

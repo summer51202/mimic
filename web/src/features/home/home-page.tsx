@@ -1,7 +1,7 @@
 "use client";
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Group } from '@/shared/api/domain-contracts';
 import type { HomeCard, HomeResponse } from '@/shared/api/home-contracts';
@@ -12,6 +12,7 @@ import { PixelPanel } from '@/shared/ui/pixel-panel';
 import { formatGeneratedAt } from '@/shared/ui/format-generated-at';
 import { useOnline } from '../personal-expenses/use-online';
 import { AvatarPicker } from '../avatar/avatar-picker';
+import { requestMilestoneCheck } from '../milestones/milestone-signal';
 import type { HomeAvatar } from './home-queries';
 import { HomeScene } from './home-scene';
 
@@ -81,6 +82,8 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
   const [local, setLocal] = useState({ from: avatar, ...avatar });
   if (local.from !== avatar) setLocal({ from: avatar, ...avatar });
   const online = useOnline();
+  // Phase milestones §5.1: every Home read may have cleared the quest board.
+  useEffect(() => { requestMilestoneCheck(); }, [data.generated_at]);
   const latest = latestActivity(data.cards);
   const title = data.context.kind === 'PERSONAL' ? t('nav.chests') : data.context.name;
   const description = t(data.context.kind === 'PERSONAL' ? 'home.personalDescription' : 'home.groupDescription');
@@ -110,6 +113,7 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
           count: data.task_count,
           countValue: (chunks) => <>{chunks}</>,
         })}</Link>}
+        <Link href="/app/adventure-log">{t('adventureLog.link')}</Link>
       </PixelPanel>}
     />
     {!online && <p className="space-home-state" role="status">{t('home.offlineNotice')}</p>}
