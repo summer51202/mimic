@@ -68,7 +68,7 @@ describe('adventure log page', () => {
     expect(milestoneDate('2026-11-30T16:30:00.000Z', 'Not/AZone')).toBe('2026-11-30');
   });
 
-  it.each([['en', 'Quest board cleared · 2026-11-10', 'Adventure log'], ['ja', 'クエストボード完了 · 2026-11-10', '冒険日誌']] as const)(
+  it.each([['en', 'Quest board cleared · 2026-11-10', 'Adventure log'], ['ja', 'クエストボードをクリア · 2026-11-10', '冒険日誌']] as const)(
     'renders the %s catalog strings', (locale, row, title) => {
       const wrapper = ({ children }: { children: ReactNode }) => <IntlTestProvider locale={locale}>{children}</IntlTestProvider>;
       render(<AdventureLog initial={{ items: rows.slice(2), next_cursor: null }} timeZone="UTC" />, { wrapper });

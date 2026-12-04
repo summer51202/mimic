@@ -610,3 +610,23 @@ Spec `docs/superpowers/specs/2026-11-30-phase-milestone-celebration-design.md`, 
 - Reduced motion shows the strip's last frame (spec §5.1). `motion-timing.json` still says `reduced_motion_final: "idle frame 0"` for celebration; the newer spec wins and the timing file is unchanged.
 - Primary exclusion: while the overlay is open `<html data-primary-celebration>` is set and Home holds Mimiku idle on frame 0 and suppresses class flourishes (breathing and blinking go on, as for ledger). A Home ledger that is running finishes first; one that would start during a celebration waits for it.
 - Milestones carry no amount anywhere (data, API, strings).
+
+### Japanese review of the 63 pending strings — 2026-12-03
+
+The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews/2026-11-19-phase-guild/ja-strings-for-review.md`, #1–63) were reviewed in one sheet. Before review, every draft was checked against `web/src/i18n/messages/ja.json` (63/63 identical).
+
+- Result: 52 OK; 10 changed as the reviewer proposed. The reviewer's references to existing wording were verified in the repo:
+  - #25 `pooled.correction.actionLabel` → `{target}を訂正`;
+  - #31 `current` → `現在の金額（訂正後）：…`;
+  - #32 `correctAmount` → `訂正後の金額（{currency}）`, matching the shared form's `訂正後の総額`;
+  - #48 and #49 celebration bodies: the settlement body now covers receipt confirmation and empty rounds, and the fund body uses the glossary's 終了手続き instead of 清算;
+  - #50 polite form;
+  - #57 empty state;
+  - #59 `共同資金の宝箱をアーカイブ済み`;
+  - #60 `クエストボードをクリア`;
+  - #63 `もっと見る`, matching `common.loadMore`.
+- #47 (`celebration.title.questBoardCleared`): the reviewer noted that the quest board milestone fires when open quests drop to zero for any reason, including a cancellation or a removal, so "all completed" can be untrue. The user chose to keep the trigger and make the copy neutral: ja `未完了のクエストはありません！`, zh-TW `任務板清空了！` (was `任務全部完成！`). en `Quest board cleared!` is unchanged.
+- No layout change was expected, but #48, #49 and #57 are longer, so Japanese overflow at the narrowest widths is to be checked before release.
+- 2026-12-04 check at 320 × 568: no overflow, but #49 pushed the main button 9 px below the first view (long chest name plus the "more" line) and #47 wrapped with only `ん！` on its second line. At the user's request two Japanese strings were shortened; the reviewer has not confirmed them yet:
+  - #47 → `クエストボードをクリア！` (still neutral; same wording as #60);
+  - #49 → `{chest} の終了手続きが完了しました。おつかれさまでした！` (keeps 終了手続き; the title already says it is archived).

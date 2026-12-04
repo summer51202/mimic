@@ -965,7 +965,7 @@
     "title": {
       "settlementRound": "結算完成！",
       "fundArchived": "基金寶箱封存了！",
-      "questBoardCleared": "任務全部完成！"
+      "questBoardCleared": "任務板清空了！"
     },
     "body": {
       "settlementRound": "{chest} 的這一輪結算，大家都結清了。",

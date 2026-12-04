@@ -81,7 +81,7 @@ describe('milestone celebration overlay', () => {
     pending([quest(), settlement(ids[0]), archived()], 4);
     render(<MilestoneCelebration />);
     const overlay = await dialog();
-    expect(overlay).toHaveAccessibleName('任務全部完成！');
+    expect(overlay).toHaveAccessibleName('任務板清空了！');
     expect(overlay).toHaveAccessibleDescription('任務板清空了，今天可以在營火旁好好休息。');
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('link', { name: '還有 3 個新的里程碑' })).toHaveAttribute('href', '/app/adventure-log');

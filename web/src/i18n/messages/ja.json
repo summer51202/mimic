@@ -915,14 +915,14 @@
     },
     "correction": {
       "action": "訂正",
-      "actionLabel": "訂正：{target}",
+      "actionLabel": "{target}を訂正",
       "targetContribution": "{name}の入金",
       "targetReimbursement": "{name}への立替金の精算",
       "targetReturn": "{name}への返金",
       "title": "この記録を訂正",
       "original": "<target></target> · 元の金額 <amount></amount>",
-      "current": "現在（訂正後）<amount></amount>",
-      "correctAmount": "正しい金額（{currency}）",
+      "current": "現在の金額（訂正後）：<amount></amount>",
+      "correctAmount": "訂正後の金額（{currency}）",
       "date": "訂正日",
       "reasonLabel": "訂正の理由",
       "difference": "差額：<amount></amount>",
@@ -965,12 +965,12 @@
     "title": {
       "settlementRound": "精算ラウンド完了！",
       "fundArchived": "共同資金の宝箱をアーカイブしました！",
-      "questBoardCleared": "クエストをすべて完了！"
+      "questBoardCleared": "クエストボードをクリア！"
     },
     "body": {
-      "settlementRound": "{chest} の今回の精算は、全員の支払いが済みました。",
-      "fundArchived": "{chest} は清算を終えてアーカイブされました。おつかれさまでした！",
-      "questBoardCleared": "クエストボードが空になりました。今日はたき火のそばでひと休み。"
+      "settlementRound": "{chest} の今回の精算が完了しました。必要な支払いと受け取りの確認がすべて済んでいます。",
+      "fundArchived": "{chest} の終了手続きが完了しました。おつかれさまでした！",
+      "questBoardCleared": "クエストボードが空になりました。今日はたき火のそばでひと休みしましょう。"
     },
     "more": "ほかに {count} 件の新しいマイルストーン",
     "continue": "冒険をつづける",
@@ -980,14 +980,14 @@
   "adventureLog": {
     "title": "冒険日誌",
     "link": "冒険日誌 →",
-    "empty": "まだマイルストーンはありません。精算ラウンドの完了、共同資金のアーカイブ、クエストボードの完了で、ここに記録が残ります。",
+    "empty": "記録はまだありません。精算ラウンドの完了、共同資金の宝箱のアーカイブ、クエストボードのクリアが記録されます。",
     "kind": {
       "settlementRound": "精算ラウンド完了",
-      "fundArchived": "共同資金をアーカイブ",
-      "questBoardCleared": "クエストボード完了"
+      "fundArchived": "共同資金の宝箱をアーカイブ済み",
+      "questBoardCleared": "クエストボードをクリア"
     },
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
-    "loadMore": "さらに読み込む"
+    "loadMore": "もっと見る"
   }
 }
