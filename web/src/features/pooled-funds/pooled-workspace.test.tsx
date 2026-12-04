@@ -27,8 +27,8 @@ const initial = {
     { user_id: member, display_name: '小美', mimic_id: 'MIMIC-CCCC-DDDD', role: 'member', status: 'active', avatar_class: null },
   ],
   participants: [
-    { id: owner, user_id: owner, display_name: '小明', role: 'MANAGER', effective_from: '2026-09-01', effective_to: null },
-    { id: member, user_id: member, display_name: '小美', role: 'PARTICIPANT', effective_from: '2026-09-01', effective_to: null },
+    { id: owner, user_id: owner, display_name: '小明', role: 'MANAGER', effective_from: '2026-09-01', effective_to: null, avatar_class: null },
+    { id: member, user_id: member, display_name: '小美', role: 'PARTICIPANT', effective_from: '2026-09-01', effective_to: null, avatar_class: null },
   ],
   terms: [
     { id: owner, canonical_id: owner, kind: 'CATEGORY', scope: 'SYSTEM', name: '餐飲', status: 'ACTIVE', version: 1 },
@@ -91,6 +91,20 @@ describe('PooledWorkspace', () => {
     expect(screen.getByText('代墊 · 2026-09-12')).toBeVisible();
     expect(screen.getByText('餐飲 · #晚餐')).toBeVisible();
     expect(screen.getByText('聚餐收據已留存')).toBeVisible();
+  });
+
+  it('shows each participant portrait beside the name, keeping the manager end button', () => {
+    const withClass = { ...initial, participants: [{ ...initial.participants[0], avatar_class: 'mage' as const }, initial.participants[1]] };
+    const { container } = render(<PooledWorkspace initial={withClass} />);
+    const rows = container.querySelectorAll('.pooled-participants > li');
+    expect(rows).toHaveLength(2);
+    const portrait = screen.getByRole('img', { name: '小明（法師）' });
+    expect(portrait).toHaveAttribute('width', '48');
+    expect(rows[0].querySelector('.board-participant')?.firstElementChild).toBe(portrait);
+    expect(rows[0]).toHaveTextContent(/小明 · 管理者/);
+    expect(rows[1].querySelector('.board-participant > [data-avatar-slot="empty"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('小美（尚未選擇職業）')).toBeInTheDocument();
+    expect(rows[1].lastElementChild).toBe(screen.getByRole('button', { name: '結束參與' }));
   });
 
   it('shows recipient confirmation but hides manager actions for participants', () => {

@@ -639,3 +639,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - `contribution_id` on an occurrence is now required (still nullable, only a confirmed occurrence may carry one). The "missing field = older API" reading is removed from the Web contract.
 - The correction target names now carry the due date (contributions) or the expense name (advance repayments), so the screen-reader labels of two records of the same person differ. The two Japanese strings are #64 and #65 in the review list, pending review.
 - In the dialog's first line a YYYY-MM-DD date is held together with word joiners (U+2060); without them English wrapped it after a hyphen at 320 px. The button's accessible name keeps the plain date.
+
+### Chest participant boards show portraits — 2026-12-04
+
+- Both chest boards (pooled `.pooled-participants`, shared `.shared-participant-list`) show each current participant's 48 px class portrait to the left of "name · role", on one line and vertically centred. The manager buttons (end participation, change role) keep their place: the portrait and the name are wrapped together in `.board-participant`, which takes the slot the name had.
+- The portrait and its screen-reader text follow the group roster exactly (`avatar.rosterAlt` with a class, otherwise the dashed empty slot plus a visually hidden `avatar.rosterAltNone`). The new `ParticipantPortrait` holds this for the two boards; `AvatarPortrait` and the roster are unchanged. No new strings.
+- API: `GET /spaces/:id/participants` adds `avatar_class` (`toAvatarClass`, as the group member list does). No migration.
+- Web ships first: the Web contract reads `avatar_class` as nullable and optional, and a missing, null or unknown value all mean "no class yet". Deploy order: Web, then API.
+- Demo data is unchanged: demo accounts without a class show the empty slot, which is a valid state.
+- The row layout rules of both boards are unchanged, so the portrait's 60 px (48 px + gap) shows up in the existing rules: on the pooled board the end-participation button already took the width of the widest line in the row (grid with `justify-content: space-between`), so it widens by up to 60 px when the name line is the widest; on the shared board at 768 and 1024 px the row is narrow (the desktop navigation takes width), so where a short name and both role buttons just fitted on one line, the name now wraps and the two buttons stack. Left edges and order of the buttons are unchanged on the pooled board; nothing is truncated or pushed out. Reviewed on 2026-12-04: kept as is.

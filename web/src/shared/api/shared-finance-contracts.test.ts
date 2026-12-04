@@ -4,6 +4,7 @@ import {
   sharedCorrectionSchema,
   sharedExpenseMutationSchema,
   sharedExpensePageSchema,
+  sharedParticipantSchema,
   sharedSummarySchema,
 } from './shared-finance-contracts';
 
@@ -18,6 +19,17 @@ const expense = {
 };
 
 describe('shared finance wire contracts', () => {
+  it('reads a participant avatar class, treating a missing, null or unknown one as no class', () => {
+    const row = { id: a, user_id: b, display_name: '阿美', role: 'PARTICIPANT', effective_from: '2026-01-01', effective_to: null };
+    expect(sharedParticipantSchema.parse({ ...row, avatar_class: 'bard' }).avatar_class).toBe('bard');
+    expect(sharedParticipantSchema.parse({ ...row, avatar_class: null }).avatar_class).toBeNull();
+    expect(sharedParticipantSchema.parse({ ...row, avatar_class: 'knight' }).avatar_class).toBeNull();
+    const older = sharedParticipantSchema.parse(row);
+    expect(older).toHaveProperty('avatar_class', null);
+    expect(() => sharedParticipantSchema.parse({ ...row, avatar_class: 3 })).toThrow();
+    expect(() => sharedParticipantSchema.parse({ ...row, avatar_class: null, extra: true })).toThrow();
+  });
+
   it('keeps every monetary value as an exact canonical string', () => {
     expect(sharedExpenseMutationSchema.parse({
       record: expense, change_minor: '9007199254740993',

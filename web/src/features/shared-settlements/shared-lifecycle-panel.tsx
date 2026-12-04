@@ -9,6 +9,7 @@ import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { PixelNotebook } from '@/shared/ui/pixel-notebook';
+import { ParticipantPortrait } from '../avatar/participant-portrait';
 import { useOnline } from '../personal-expenses/use-online';
 
 type ParticipantSpace = Extract<FinancialSpace, { access: 'PARTICIPANT' }>;
@@ -60,9 +61,9 @@ export function SharedLifecyclePanel({ space, currentUserId, participants, membe
   return <PixelNotebook variant="wood" className="shared-lifecycle" titleId={titleId}><div className="shared-section-heading"><div><p>{t('eyebrow')}</p><h2 id={titleId}>{t('heading')}</h2></div></div>
     {error && <p role="alert">{error}</p>}
     <ul className="shared-participant-list">{participants.filter(person => person.effective_to === null).map(person => <li key={person.id}>
-      <span>{t.rich('participantWithRole', {
+      <span className="board-participant"><ParticipantPortrait name={person.display_name} avatarClass={person.avatar_class} /><span>{t.rich('participantWithRole', {
         name: () => <>{person.display_name}</>, role: () => <>{person.role === 'MANAGER' ? t('keeper') : t('participant')}</>,
-      })}</span>
+      })}</span></span>
       {active && manager && person.user_id !== currentUserId && <div>
         <PixelButton emphasis="ghost" aria-label={t(person.role === 'MANAGER' ? 'makeParticipantFor' : 'makeKeeperFor', { name: person.display_name })} disabled={busy || !online}
           onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${person.id}/role`, { role: person.role === 'MANAGER' ? 'PARTICIPANT' : 'MANAGER', version: space.version })}>

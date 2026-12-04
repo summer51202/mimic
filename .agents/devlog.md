@@ -2906,3 +2906,14 @@
 - 驗證：lint（0 錯誤）、typecheck、Vitest 150 檔 810 項、production build；像素回歸 3 語 × 6 視窗：頁面 162 格零差異，對話框 360 格的對話框以外零差異；矮視窗（320×480／479／256、568×320、667×375）30 格可用；CI 五個 job 與兩個 web Dockerfile（見報告）。
 **Decisions:** 對話框第一行用 word joiner（U+2060）把 YYYY-MM-DD 日期連在一起，避免英文在連字號處換行；按鈕的 accessible name 仍是原本的日期。錯誤訊息放在固定區、和按鈕在一起，送出失敗時一定看得到。對話框內部（E）多了一層捲動區，即使版面相同也會有 ±1～18 的抗鋸齒差（只在對話框內），依標準 §4 屬 E。
 **Known gaps / follow-ups:** 使用者同意後，也刪掉 `web/scripts/demo-data.mjs` 的「API 沒送 contribution_id 就跳過」分支：改用 `step('pooled-corrections', …)`，找不到已確認的投入或沒有 contribution_id 時直接拋錯（node --check、eslint 通過；這個改動之後沒有重跑 demo 資料與 CI）。#64–65 日文待審閱。報告在 `.tmp/tidy/report.md`。未 commit。
+
+## 2026-12-04 — 寶箱參與者公告板加頭像
+
+**Task:** 共同資金與共同分帳的參與者公告板，每一列在名字左邊加 48px 職業頭像；參與者 API 回傳 `avatar_class`。
+**Scope:** ① web＋文件：`web/src/shared/api/shared-finance-contracts.ts`（＋test）、`web/src/features/avatar/participant-portrait.tsx`（新）、`pooled-workspace.tsx`（＋test）、`shared-lifecycle-panel.tsx`（＋test）、`web/src/app/globals.css`、5 個測試 fixture（`pooled-expense-form`、`shared-expense-form`、`shared-workspace`、`correction-form` 的 test）；decision-log、devlog。② api：`backend/src/modules/financial-spaces/financial-spaces.service.ts`（＋`.spec.ts`）、`backend/test/financial-spaces.e2e-spec.ts`。
+**What changed:**
+- `listParticipants` 每筆加 `avatar_class: toAvatarClass(user.avatarClass)`，其他欄位不變，不需要 migration。unit 測試（有職業／null／未知值）與真 DB HTTP 測試（管理者與參與者都看到 `bard`／`null`）。
+- `sharedParticipantSchema.avatar_class`：`avatarClassFieldSchema.optional()`，缺欄位轉成 `null`，所以先上 web 也不會出錯。
+- `ParticipantPortrait`：照 `member-roster.tsx` 的頭像與讀屏文字（`avatar.rosterAlt`／空格＋visually-hidden `avatar.rosterAltNone`）。兩塊公告板把頭像和「名字・角色」包進 `.board-participant`（flex、置中、名字 `min-width: 0` 可換行），按鈕位置不變。
+**Decisions:** 包一層 `<span class="board-participant">`，不改 li 本身的版面，所以兩塊公告板原本的按鈕排列（寬版靠右、窄版換到下一行）完全照舊；用 span 而不是 div，避開 `.shared-participant-list > li > div`（按鈕群組）的規則。CSS 放在 globals.css 原本的公告板規則旁邊，兩個頁面共用。
+**Known gaps / follow-ups:** 版面規則沒改，所以頭像多出的 60px 會反映在既有規則上：共同資金的「結束參與」按鈕本來就跟著該列最寬的一行變寬（最多 +60px）；共同分帳在 768／1024 列寬較窄，原本剛好一行放得下的短名稱＋兩個按鈕，現在名稱換行、按鈕疊成兩行。沒有截斷或擠出；2026-12-04 審閱後決定維持現狀（見 decision-log）。部署順序：先上 web，再上 api。驗證與報告見 `.tmp/board-avatar/report.md`。未 commit。

@@ -13,8 +13,8 @@ const space = { id: a, name: '旅行分帳', access: 'PARTICIPANT' as const, mod
   currency: 'TWD', timezone: 'Asia/Taipei', opened_on: '2026-01-01', group_id: c, owner_user_id: null, role: 'MANAGER' as const,
   version: 4, first_formal_record_at: '2026-01-01T00:00:00.000Z' };
 const participants = [
-  { id: a, user_id: a, display_name: '阿明', role: 'MANAGER' as const, effective_from: '2026-01-01', effective_to: null },
-  { id: b, user_id: b, display_name: '阿美', role: 'PARTICIPANT' as const, effective_from: '2026-01-01', effective_to: null },
+  { id: a, user_id: a, display_name: '阿明', role: 'MANAGER' as const, effective_from: '2026-01-01', effective_to: null, avatar_class: null },
+  { id: b, user_id: b, display_name: '阿美', role: 'PARTICIPANT' as const, effective_from: '2026-01-01', effective_to: null, avatar_class: null },
 ];
 const members = [
   { user_id: a, display_name: '阿明', mimic_id: 'MIMIC-2345-6789', role: 'owner', status: 'active', avatar_class: null },
@@ -33,6 +33,23 @@ it('lets a manager add, delegate and end participants with the current space ver
   expect(screen.getByRole('button', { name: '設為管理者－阿美' })).toBeVisible();
   expect(screen.getByRole('button', { name: '結束參與－阿美' })).toBeVisible();
   expect(screen.getByRole('button', { name: '封存共同分帳寶箱' })).toBeVisible();
+});
+
+it('shows each participant portrait with the roster screen-reader text', () => {
+  const withClass = [{ ...participants[0], avatar_class: 'bard' as const }, participants[1]];
+  const { container } = render(<SharedLifecyclePanel space={space} currentUserId={a} participants={withClass} members={members} onChanged={vi.fn()} />);
+  const rows = container.querySelectorAll('.shared-participant-list > li');
+  expect(rows).toHaveLength(2);
+  const portrait = screen.getByRole('img', { name: '阿明（吟遊詩人）' });
+  expect(portrait).toHaveAttribute('data-avatar-slot', 'bard');
+  expect(portrait).toHaveAttribute('width', '48');
+  expect(rows[0].querySelector('.board-participant')?.firstElementChild).toBe(portrait);
+  const empty = rows[1].querySelector('.board-participant > [data-avatar-slot="empty"]');
+  expect(empty).toHaveAttribute('aria-hidden', 'true');
+  expect(rows[1].querySelector('.board-participant')?.firstElementChild).toBe(empty);
+  expect(screen.getByText('阿美（尚未選擇職業）')).toBeInTheDocument();
+  expect(rows[1]).toHaveTextContent(/阿美 · 參與者/);
+  expect(rows[1].lastElementChild).toContainElement(screen.getByRole('button', { name: '結束參與－阿美' }));
 });
 
 it('allows participant self-exit but hides manager and archive controls', () => {

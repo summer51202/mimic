@@ -343,3 +343,13 @@ img[src*="/pixel-ui/"] {
 .board :is(.shared-participant-list, .pooled-participants) > li:not(:last-child) {
   border-bottom: 2px dashed var(--mimic-color-board-rule);
 }
+/* Portrait and "name · role" on one line, centred; a long name wraps beside the portrait. */
+:is(.shared-participant-list, .pooled-participants) .board-participant {
+  align-items: center;
+  display: flex;
+  gap: var(--mimic-space-3);
+  min-width: 0;
+}
+:is(.shared-participant-list, .pooled-participants) .board-participant > span:last-child {
+  min-width: 0;
+}

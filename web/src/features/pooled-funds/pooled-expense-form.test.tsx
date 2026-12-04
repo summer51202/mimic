@@ -8,7 +8,7 @@ const actor = '10000000-0000-4000-8000-000000000001';
 const group = '10000000-0000-4000-8000-000000000002';
 const space = '10000000-0000-4000-8000-000000000003';
 const participants = [
-  { id: actor, user_id: actor, display_name: '阿明', role: 'MANAGER' as const, effective_from: '2026-01-01', effective_to: null },
+  { id: actor, user_id: actor, display_name: '阿明', role: 'MANAGER' as const, effective_from: '2026-01-01', effective_to: null, avatar_class: null },
 ];
 
 beforeEach(() => { localStorage.clear(); Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); });

@@ -22,8 +22,8 @@ function data(role: 'MANAGER' | 'PARTICIPANT' = 'MANAGER'): SharedWorkspaceData 
   return { space,
     group: { id: groupId, name: '旅伴', group_type: 'GROUP', default_currency: 'TWD', status: 'ACTIVE', role: 'member', current_user_id: a },
     members: [], terms: [], participants: [
-      { id: a, user_id: a, display_name: '阿明', role: 'MANAGER', effective_from: '2026-01-01', effective_to: null },
-      { id: b, user_id: b, display_name: '阿美', role: 'PARTICIPANT', effective_from: '2026-01-01', effective_to: null },
+      { id: a, user_id: a, display_name: '阿明', role: 'MANAGER', effective_from: '2026-01-01', effective_to: null, avatar_class: null },
+      { id: b, user_id: b, display_name: '阿美', role: 'PARTICIPANT', effective_from: '2026-01-01', effective_to: null, avatar_class: null },
     ], expenses: { space_id: a, space_version: 2, items: [expense], next_cursor: null },
     summary: { space_id: a, mode: 'SHARED_EXPENSES', currency: 'TWD', space_version: 2, spending_minor: '1000',
       positions: [{ user_id: a, amount_minor: '600' }, { user_id: b, amount_minor: '-600' }] },
