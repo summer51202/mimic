@@ -9,6 +9,7 @@ import { UpdateSpaceDto } from './dto/update-space.dto';
 import { ParticipantSpace, SpaceListItem } from './financial-spaces.types';
 import { requireSharedParticipantLimit } from './shared-participant-limit';
 import { requireSharedLifecycleReady } from '../shared-settlements/shared-lifecycle';
+import { toAvatarClass } from '../users/avatar-class';
 
 @Injectable()
 export class FinancialSpacesService {
@@ -118,11 +119,11 @@ export class FinancialSpacesService {
     return this.prisma.$transaction(async tx => {
       await this.requireParticipant(tx, spaceId, actorId);
       const participants = await tx.spaceParticipant.findMany({ where: { spaceId },
-        include: { user: { select: { displayName: true } } }, orderBy: [{ effectiveFrom: 'asc' }, { id: 'asc' }],
+        include: { user: { select: { displayName: true, avatarClass: true } } }, orderBy: [{ effectiveFrom: 'asc' }, { id: 'asc' }],
       });
       return participants.map(p => ({ id: p.id, user_id: p.userId, display_name: p.user.displayName,
         role: p.role, effective_from: p.effectiveFrom.toISOString().slice(0, 10),
-        effective_to: p.effectiveTo?.toISOString().slice(0, 10) ?? null }));
+        effective_to: p.effectiveTo?.toISOString().slice(0, 10) ?? null, avatar_class: toAvatarClass(p.user.avatarClass) }));
     }, { isolationLevel: 'RepeatableRead' });
   }
 

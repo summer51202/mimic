@@ -225,6 +225,24 @@ describe('financial space authenticated management', () => {
     expect(events[0].createdAt).toBeInstanceOf(Date);
   });
 
+  it('lists each participant with their avatar class, or null without one', async () => {
+    const space = await create();
+    await call('post', `/spaces/${space.id}/participants`).send({ version: 1, user_id: users[1].id }).expect(201);
+    await prisma.user.update({ where: { id: users[0].id }, data: { avatarClass: 'bard' } });
+    try {
+      for (const actor of [0, 1]) {
+        const roster = await call('get', `/spaces/${space.id}/participants`, actor).expect(200);
+        // Same-day participants are ordered by participant id, so compare by user.
+        const classes = Object.fromEntries(roster.body.data.map((p: { user_id: string; avatar_class: string | null }) => [p.user_id, p.avatar_class]));
+        expect(classes).toEqual({ [users[0].id]: 'bard', [users[1].id]: null });
+        expect(Object.keys(roster.body.data[0]).sort()).toEqual(
+          ['avatar_class', 'display_name', 'effective_from', 'effective_to', 'id', 'role', 'user_id']);
+      }
+    } finally {
+      await prisma.user.update({ where: { id: users[0].id }, data: { avatarClass: null } });
+    }
+  });
+
   it('adds participants explicitly, delegates a manager and ends participation', async () => {
     const space = await create();
     await call('post', `/spaces/${space.id}/participants`, 1).send({ version: 1, user_id: users[1].id }).expect(404);
