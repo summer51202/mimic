@@ -630,3 +630,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - 2026-12-04 check at 320 × 568: no overflow, but #49 pushed the main button 9 px below the first view (long chest name plus the "more" line) and #47 wrapped with only `ん！` on its second line. At the user's request two Japanese strings were shortened; the reviewer has not confirmed them yet:
   - #47 → `クエストボードをクリア！` (still neutral; same wording as #60);
   - #49 → `{chest} の終了手続きが完了しました。おつかれさまでした！` (keeps 終了手続き; the title already says it is archived).
+
+### Pooled correction dialog and labels tidy-up — 2026-12-04
+
+- Cause of the cut-off submit button at 320 × 568: `pooled.css` makes the whole pooled dialog (paper frame included) the scroll container with a maximum height of 552 px, and the button is the last item of a correction form that is up to about 604 px high. The shared `PixelDialog` component is not involved, so only `.pooled-correction-dialog` changes.
+- In the correction dialog only the fields scroll; the title, the error message and the submit button stay in view. The error stays next to the button so a failed submit cannot be hidden below the scroll edge. Below 30rem of viewport height the whole dialog scrolls as before, because pinning would leave too little room for the fields.
+- The scroll area has 5 px of padding with an equal negative margin, so the 3 px focus outline with its 2 px offset is not clipped and nothing moves when the dialog already fits.
+- `contribution_id` on an occurrence is now required (still nullable, only a confirmed occurrence may carry one). The "missing field = older API" reading is removed from the Web contract.
+- The correction target names now carry the due date (contributions) or the expense name (advance repayments), so the screen-reader labels of two records of the same person differ. The two Japanese strings are #64 and #65 in the review list, pending review.
+- In the dialog's first line a YYYY-MM-DD date is held together with word joiners (U+2060); without them English wrapped it after a hyphen at 320 px. The button's accessible name keeps the plain date.

@@ -2893,3 +2893,16 @@
 - web：app shell 掛載的全螢幕 `<dialog>`；Home 卡片與 Settings 的「冒險日誌 →」；`/app/adventure-log`（列表、空狀態、載入更多、能看的寶箱才有連結）。
 **Decisions:** 輔助寫入做成純函式 `recordSpaceMilestone(tx, …)`，不改既有 service 的建構子；FK 用 ON DELETE CASCADE（正式環境只軟刪除，既有測試的清理不必改）。reduced motion 依 spec §5.1 顯示最後一格（motion-timing.json 仍寫 idle frame 0，未改）。restore 驗證清單加入兩張新表（CI containers job 抓到）。
 **Known gaps / follow-ups:** 見 `.tmp/milestones/report.md` 的「待決定」。未 commit。
+
+## 2026-12-04 — 共同資金訂正：對話框按鈕、contribution_id 必填、讀屏標籤
+
+**Task:** 修 320×568 訂正對話框首屏送出按鈕被遮、occurrence 的 `contribution_id` 改必填、讓同一人多筆紀錄的訂正按鈕讀屏標籤可分辨。
+**Scope:** `web/scripts/demo-data.mjs`、`web/src/features/pooled-funds/pooled-correction.tsx`、`pooled-workspace.tsx`、`pooled.css`、`pooled-correction.test.tsx`、`pooled-workspace.test.tsx`；`web/src/shared/api/pooled-finance-contracts.ts`（＋test）；`web/src/i18n/messages/{zh-TW,en,ja}.json`；decision-log、ja-strings-for-review.md（#64–65）。
+**What changed:**
+- 原因：`pooled.css` 讓整個共同資金對話框（含紙框）在 `max-height: calc(100dvh - 1rem)` 裡捲動，訂正表單最高約 604 px，按鈕在最後。與共用 PixelDialog 無關。
+- 訂正對話框（`.pooled-correction-dialog`）改成只有欄位區捲動，標題、錯誤訊息與送出按鈕固定在框內；視窗高度 < 30rem 時維持整個對話框捲動。捲動區 5 px padding／負 margin，焦點外框不被裁切。
+- `contribution_id` 拿掉 `.optional()`（仍 nullable，CONFIRMED 才有值）；刪除「欄位缺少 = 舊 API」的測試，新增必填與 null 的契約測試。
+- `targetContribution` 加 `{date}`（該期 due_on）、`targetReimbursement` 加 `{title}`（支出名稱），三語；新測試確認同一人兩期投入、兩筆代墊的按鈕名稱都不同，對話框第一行顯示新名稱。
+- 驗證：lint（0 錯誤）、typecheck、Vitest 150 檔 810 項、production build；像素回歸 3 語 × 6 視窗：頁面 162 格零差異，對話框 360 格的對話框以外零差異；矮視窗（320×480／479／256、568×320、667×375）30 格可用；CI 五個 job 與兩個 web Dockerfile（見報告）。
+**Decisions:** 對話框第一行用 word joiner（U+2060）把 YYYY-MM-DD 日期連在一起，避免英文在連字號處換行；按鈕的 accessible name 仍是原本的日期。錯誤訊息放在固定區、和按鈕在一起，送出失敗時一定看得到。對話框內部（E）多了一層捲動區，即使版面相同也會有 ±1～18 的抗鋸齒差（只在對話框內），依標準 §4 屬 E。
+**Known gaps / follow-ups:** 使用者同意後，也刪掉 `web/scripts/demo-data.mjs` 的「API 沒送 contribution_id 就跳過」分支：改用 `step('pooled-corrections', …)`，找不到已確認的投入或沒有 contribution_id 時直接拋錯（node --check、eslint 通過；這個改動之後沒有重跑 demo 資料與 CI）。#64–65 日文待審閱。報告在 `.tmp/tidy/report.md`。未 commit。

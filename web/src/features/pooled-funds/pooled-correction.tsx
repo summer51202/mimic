@@ -48,6 +48,11 @@ export function PooledCorrectionLabel({ view, currency }: { view: PooledCorrecti
   </div></div>;
 }
 
+// Word joiners keep a YYYY-MM-DD date on one line in the dialog; the button's accessible name keeps the plain date.
+function keepDatesTogether(text: string) {
+  return text.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$1\u2060-\u2060$2\u2060-\u2060$3');
+}
+
 function parseCorrectAmount(value: string, currency: string) {
   const trimmed = value.trim();
   // majorToMinorString only accepts positive amounts; a record may be corrected to zero.
@@ -86,9 +91,10 @@ export function PooledCorrectionForm({ view, target, currency, openedOn, today, 
     setInvalid(false);
     await onSubmit({ source_kind: view.kind, source_id: view.sourceId, amount_minor: delta.amountMinor, occurred_on: date, reason: trimmed });
   }
-  return <form className="pooled-form" onSubmit={submit} noValidate>
+  return <form className="pooled-form pooled-correction-form" onSubmit={submit} noValidate>
+    <div className="pooled-correction-fields">
     <div>
-      <p>{t.rich('original', { target: () => <>{target}</>, amount: () => <>{money(view.originalMinor, currency)}</> })}</p>
+      <p>{t.rich('original', { target: () => <>{keepDatesTogether(target)}</>, amount: () => <>{money(view.originalMinor, currency)}</> })}</p>
       {view.count > 0 && <p>{t.rich('current', { amount: () => <>{money(view.currentMinor, currency)}</> })}</p>}
     </div>
     <PixelField label={t('correctAmount', { currency })} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} required disabled={busy} />
@@ -97,6 +103,7 @@ export function PooledCorrectionForm({ view, target, currency, openedOn, today, 
     {delta && <p aria-live="polite">{t.rich('difference', { amount: () => <>{signedMoney(delta.recordDifference, currency, locale, money)}</> })}</p>}
     {unchanged && <p role="status">{t('noChange')}</p>}
     <p>{t('immutable')}</p>
+    </div>
     {(invalid || error) && <p role="alert">{invalid ? t('invalid') : error}</p>}
     <PixelButton disabled={busy || unchanged}>{t('submit')}</PixelButton>
   </form>;

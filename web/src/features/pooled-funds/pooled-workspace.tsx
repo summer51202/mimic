@@ -240,7 +240,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
               {contributionView && <PooledCorrectionLabel view={contributionView} currency={space.currency} />}</div>
             <div className="notebook-amount">
               <strong>{money(item.amount_minor)}</strong>
-              {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id) }))}
+              {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: item.due_on }))}
               {active && item.status === 'EXPECTED' && <div>
                 {item.participant_user_id === currentUserId && <><PixelButton type="button" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
                   <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
@@ -284,7 +284,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
             <strong>{money(expense.record.amount_minor)}</strong>
             {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
             {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
-            {canCorrect && correctable && expenseView && correctionButton(expenseView, t('correction.targetReimbursement', { name: nameFor(reimbursement.participant_user_id) }))}
+            {canCorrect && correctable && expenseView && correctionButton(expenseView, t('correction.targetReimbursement', { name: nameFor(reimbursement.participant_user_id), title: expense.record.title }))}
           </div>
         </li>;
       })}</ul>}

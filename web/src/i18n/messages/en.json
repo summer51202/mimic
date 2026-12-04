@@ -916,8 +916,8 @@
     "correction": {
       "action": "Correct",
       "actionLabel": "Correct {target}",
-      "targetContribution": "{name}'s contribution",
-      "targetReimbursement": "Repayment to {name}",
+      "targetContribution": "{name}'s contribution on {date}",
+      "targetReimbursement": "Repayment to {name} for {title}",
       "targetReturn": "Return to {name}",
       "title": "Correct this entry",
       "original": "<target></target> · Original <amount></amount>",

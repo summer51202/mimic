@@ -1,6 +1,6 @@
 # 公會 Phase＋Avatar Phase：日文新字串審閱清單
 
-- 狀態：**審閱完成（2026-12-03）**。63 句中 52 句 OK、10 句依審閱修正（#25、31、32、48、49、50、57、59、60、63）、#47 依 Ed 決定（選項 A）改成中立的說法；下表 ja 欄已是定稿；#47、#49 於 2026-12-04 因 320 px 版面再縮短，尚未經審閱者確認。審閱表：claude.ai Sheets「MIMIC 日文審閱 63 句」。
+- 狀態：**審閱完成（2026-12-03）**。63 句中 52 句 OK、10 句依審閱修正（#25、31、32、48、49、50、57、59、60、63）、#47 依 Ed 決定（選項 A）改成中立的說法；下表 ja 欄已是定稿；#47、#49 於 2026-12-04 因 320 px 版面再縮短，尚未經審閱者確認。審閱表：claude.ai Sheets「MIMIC 日文審閱 63 句」。#64–65（2026-12-04 小修輪）**待審閱**。
 - 用語依據：`.tmp/2ib-ja-review-result.json` 的用語集（2I-b 上線後改看 `docs/i18n/glossary.md`）。
 - 一般 UI 用です・ます體；ICU 複數只用 `other`。
 - #1–3 為公會 Phase；#4–22 為 Avatar Phase（spec `docs/superpowers/specs/2026-11-25-phase-avatar-design.md` §6）；#23 為 Avatar 收尾輪（2026-11-26）。#24–44 為基金更正 Phase（spec `docs/superpowers/specs/2026-11-26-phase-pooled-correction-design.md` §5）。#45–63 為里程碑慶祝與冒險日誌 Phase（spec `docs/superpowers/specs/2026-11-30-phase-milestone-celebration-design.md` §5.3）。
@@ -32,8 +32,8 @@
 | 23 | `avatar.choose` | 設定ページのボタン。まだ職業を選んでいないとき（選択済みなら #19）。ダイアログを開く | 選擇職業 | Choose class | 職業を選ぶ | #12 と同じ文言 |
 | 24 | `pooled.correction.action` | 共同基金の各記録の右側に出るボタン（宝箱の管理者のみ） | 更正 | Correct | 訂正 | 対象は確定済みの入金・送金済み／受領済みの立替金の精算・返金 |
 | 25 | `pooled.correction.actionLabel` | 同ボタンの読み上げラベル | 更正：{target} | Correct {target} | {target}を訂正 | `{target}` は #26–28 のいずれか；審閱修正 2026-12-03 |
-| 26 | `pooled.correction.targetContribution` | 訂正の対象名。入金 | {name}的投入 | {name}'s contribution | {name}の入金 | `{name}` は表示名 |
-| 27 | `pooled.correction.targetReimbursement` | 訂正の対象名。立替金の精算 | 給{name}的代墊還款 | Repayment to {name} | {name}への立替金の精算 | `{name}` は表示名 |
+| 26 | `pooled.correction.targetContribution` | 訂正の対象名。入金 | {name}的投入 | {name}'s contribution | {name}の入金 | `{name}` は表示名；2026-12-04 に #64 へ置き換え |
+| 27 | `pooled.correction.targetReimbursement` | 訂正の対象名。立替金の精算 | 給{name}的代墊還款 | Repayment to {name} | {name}への立替金の精算 | `{name}` は表示名；2026-12-04 に #65 へ置き換え |
 | 28 | `pooled.correction.targetReturn` | 訂正の対象名。返金 | 給{name}的退回 | Return to {name} | {name}への返金 | `{name}` は表示名 |
 | 29 | `pooled.correction.title` | 訂正ダイアログの見出し | 更正這筆紀錄 | Correct this entry | この記録を訂正 |  |
 | 30 | `pooled.correction.original` | ダイアログ 1 行目。元の記録 | <target></target> · 原金額 <amount></amount> | <target></target> · Original <amount></amount> | <target></target> · 元の金額 <amount></amount> | `<target>` は #26–28、`<amount>` は元の金額 |
@@ -70,3 +70,5 @@
 | 61 | `adventureLog.row` | 冒険日誌の各行（宝箱のマイルストーン） | <kind></kind> · <chest></chest> · <date></date> | <kind></kind> · <chest></chest> · <date></date> | <kind></kind> · <chest></chest> · <date></date> | `<kind>` は種類名、`<chest>` は宝箱の名前（開ける宝箱はリンク）、`<date>` は日付（YYYY-MM-DD）。区切りは中黒 |
 | 62 | `adventureLog.rowPersonal` | 冒険日誌の各行（クエスト完了。宝箱なし） | <kind></kind> · <date></date> | <kind></kind> · <date></date> | <kind></kind> · <date></date> | `<kind>` は種類名、`<date>` は日付 |
 | 63 | `adventureLog.loadMore` | 冒険日誌ページ下部のボタン。次の20件を読み込む | 載入更多 | Load more | もっと見る | 審閱修正 2026-12-03 |
+| 64 | `pooled.correction.targetContribution` | 訂正の対象名。入金（#26 を置き換え）。ボタンの読み上げラベルと訂正ダイアログ 1 行目 | {name} {date} 的投入 | {name}'s contribution on {date} | {name}の{date}の入金 | **待審閱**；`{name}` は表示名、`{date}` はその期の予定日（YYYY-MM-DD、画面の表示と同じ形式） |
+| 65 | `pooled.correction.targetReimbursement` | 訂正の対象名。立替金の精算（#27 を置き換え）。同上 | 給{name}的代墊還款（{title}） | Repayment to {name} for {title} | {name}への立替金の精算（{title}） | **待審閱**；`{name}` は表示名、`{title}` は支出の名称（ユーザー入力、最大 200 文字） |

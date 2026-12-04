@@ -9,9 +9,7 @@
 // command works against a local `next start` and against staging. Run it again on a
 // later day to add the shared-expense corrections: a correction needs a completed
 // settlement round whose cutoff is before today, and a chest can only be backdated to
-// the day it was opened. The pooled-fund corrections need an API that sends
-// `contribution_id` on occurrences; against an older API that part is skipped with a
-// notice and retried on the next run. The milestones step (Phase milestones) completes a
+// the day it was opened. The milestones step (Phase milestones) completes a
 // settlement round in its own chest, so both demo accounts get a milestone to celebrate and
 // see in the adventure log; against an API or web without /me/milestones it is skipped with a
 // notice and retried on the next run.
@@ -232,13 +230,7 @@ async function main() {
     });
   }
 
-  if (!state.steps['pooled-corrections']) {
-    if (await pooledCorrections(pooledActive.id, pooledClosing.id, date)) {
-      state.steps['pooled-corrections'] = true;
-      save();
-      console.log('✓ pooled-corrections');
-    }
-  }
+  await step('pooled-corrections', () => pooledCorrections(pooledActive.id, pooledClosing.id, date));
 
   if (!state.steps.milestones) {
     if (await milestones(group.id, date)) {
@@ -275,21 +267,15 @@ async function correctTo(spaceId, workspace, kind, sourceId, original, target, o
   });
 }
 async function pooledCorrections(activeId, closingId, occurredOn) {
-  let complete = true;
   const active = await owner.data('GET', `/api/app/spaces/${activeId}/pooled-funds/workspace`);
   const contribution = active.commitments.flatMap(item => item.occurrences)
     .find(item => item.participant_user_id === state.owner.id && item.status === 'CONFIRMED');
-  if (!contribution || !('contribution_id' in contribution)) {
-    console.log('! pooled-corrections: this API does not send contribution_id yet; skipped the 展示：共同基金 contribution (rerun after the backend is deployed).');
-    complete = false;
-  } else {
-    await correctTo(activeId, active, 'CONTRIBUTION', contribution.contribution_id, contribution.amount_minor, '800', occurredOn, '收據金額看錯，實際投入 800');
-  }
+  if (!contribution?.contribution_id) throw new Error('Expected a confirmed contribution by the owner in 展示：共同基金');
+  await correctTo(activeId, active, 'CONTRIBUTION', contribution.contribution_id, contribution.amount_minor, '800', occurredOn, '收據金額看錯，實際投入 800');
   const closing = await owner.data('GET', `/api/app/spaces/${closingId}/pooled-funds/workspace`);
   const sent = closing.return_plan?.returns.find(item => item.recipient_user_id === state.partner.id && ['SENT', 'COMPLETED'].includes(item.status));
   if (!sent) throw new Error('Expected a sent return to the partner in 展示：結清退回');
   await correctTo(closingId, closing, 'RETURN', sent.id, sent.amount_minor, '550', occurredOn, '實際退回 550，轉帳金額記錯');
-  return complete;
 }
 
 // Phase milestones: a separate shared chest whose round the partner pays and the owner receives, so

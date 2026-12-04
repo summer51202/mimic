@@ -33,8 +33,7 @@ const occurrenceSchema = z.object({
   confirmed_by: uuid.nullable(), confirmed_at: iso.nullable(),
   skipped_by: uuid.nullable(), skipped_at: iso.nullable(),
   canceled_by: uuid.nullable(), canceled_at: iso.nullable(),
-  // Optional until every API serves it (2H): a missing field means an older API.
-  contribution_id: uuid.nullable().optional(),
+  contribution_id: uuid.nullable(),
 }).strict().superRefine((value, ctx) => {
   if (value.contribution_id && value.status !== 'CONFIRMED') ctx.addIssue({ code: 'custom', message: 'POOLED_OCCURRENCE_FACTS_INVALID' });
   const confirmed = value.confirmed_by !== null && value.confirmed_at !== null;

@@ -41,7 +41,7 @@ const initial = {
       assignments: [{ user_id: owner, amount_minor: '500' }, { user_id: member, amount_minor: '500' }],
       occurrences: [{ id: owner, commitment_id: groupId, participant_user_id: owner, due_on: '2026-10-01', amount_minor: '500',
         status: 'EXPECTED', timing: 'UPCOMING', version: 1, confirmed_by: null, confirmed_at: null,
-        skipped_by: null, skipped_at: null, canceled_by: null, canceled_at: null }] }],
+        skipped_by: null, skipped_at: null, canceled_by: null, canceled_at: null, contribution_id: null }] }],
     expenses: [{ record: { id: member, space_id: spaceId, amount_minor: '300', currency: 'TWD', occurred_on: '2026-09-12', title: '代墊', note: '聚餐收據已留存',
       category_id: owner, tag_ids: [groupId], status: 'ACTIVE', version: 1, created_by: owner, updated_by: owner, created_at: at, updated_at: at },
       payment_source: 'PARTICIPANT_ADVANCED', advanced_by_user_id: member,

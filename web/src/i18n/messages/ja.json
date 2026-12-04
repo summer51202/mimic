@@ -916,8 +916,8 @@
     "correction": {
       "action": "訂正",
       "actionLabel": "{target}を訂正",
-      "targetContribution": "{name}の入金",
-      "targetReimbursement": "{name}への立替金の精算",
+      "targetContribution": "{name}の{date}の入金",
+      "targetReimbursement": "{name}への立替金の精算（{title}）",
       "targetReturn": "{name}への返金",
       "title": "この記録を訂正",
       "original": "<target></target> · 元の金額 <amount></amount>",

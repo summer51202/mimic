@@ -916,8 +916,8 @@
     "correction": {
       "action": "更正",
       "actionLabel": "更正：{target}",
-      "targetContribution": "{name}的投入",
-      "targetReimbursement": "給{name}的代墊還款",
+      "targetContribution": "{name} {date} 的投入",
+      "targetReimbursement": "給{name}的代墊還款（{title}）",
       "targetReturn": "給{name}的退回",
       "title": "更正這筆紀錄",
       "original": "<target></target> · 原金額 <amount></amount>",

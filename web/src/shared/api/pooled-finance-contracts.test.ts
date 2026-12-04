@@ -14,7 +14,7 @@ const at = '2026-09-12T01:00:00.000Z';
 describe('pooled finance wire contracts', () => {
   const occurrence = { id: a, commitment_id: b, participant_user_id: a, due_on: '2026-09-12', amount_minor: '9007199254740993',
     status: 'CONFIRMED', timing: null, version: 2, confirmed_by: a, confirmed_at: at,
-    skipped_by: null, skipped_at: null, canceled_by: null, canceled_at: null };
+    skipped_by: null, skipped_at: null, canceled_by: null, canceled_at: null, contribution_id: b };
   const commitment = { id: b, space_id: a, name: '每月投入', cadence: 'MONTHLY', interval: 1,
     starts_on: '2026-09-12', ends_on: null, generated_through: '2027-09-12', status: 'ACTIVE', version: 1,
     assignments: [{ user_id: a, amount_minor: '9007199254740993' }], occurrences: [occurrence] };
@@ -33,6 +33,14 @@ describe('pooled finance wire contracts', () => {
   it('requires derived timing and actor facts to agree with terminal occurrence state', () => {
     expect(() => pooledCommitmentSchema.parse({ ...commitment, occurrences: [{ ...occurrence, timing: 'OVERDUE' }] })).toThrow();
     expect(() => pooledCommitmentSchema.parse({ ...commitment, occurrences: [{ ...occurrence, confirmed_by: null }] })).toThrow();
+  });
+
+  it('requires a nullable contribution id that only a confirmed occurrence may carry', () => {
+    const parse = (value: object) => pooledCommitmentSchema.parse({ ...commitment, occurrences: [value] }).occurrences[0].contribution_id;
+    expect(parse(occurrence)).toBe(b);
+    expect(parse({ ...occurrence, contribution_id: null })).toBeNull();
+    expect(() => parse({ ...occurrence, contribution_id: undefined })).toThrow();
+    expect(() => parse({ ...occurrence, status: 'EXPECTED', timing: 'DUE', confirmed_by: null, confirmed_at: null })).toThrow();
   });
 
   it('parses both pooled expense sources and reimbursement lifecycle facts', () => {

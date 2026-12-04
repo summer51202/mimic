@@ -36,6 +36,17 @@
 .pooled-form input[type='radio'] { height: 1.5rem; margin-inline-end: var(--mimic-space-2); width: 1.5rem; }
 .pooled-return-total { border-block: 2px dashed var(--mimic-color-line); font-size: 1.1rem; font-weight: 800; padding: var(--mimic-space-3); }
 
+.pooled-correction-fields { display: grid; gap: var(--mimic-space-3); min-width: 0; }
+/* Keep the error and the submit button in view: only the fields scroll. Very short viewports scroll the whole dialog instead. */
+@media (min-height: 30rem) {
+  .pooled-correction-dialog > .pixel-dialog__frame { display: flex; flex-direction: column; max-height: inherit; }
+  .pooled-correction-dialog > .pixel-dialog__frame > :not(.pixel-dialog__body) { flex: none; }
+  .pooled-correction-dialog .pixel-dialog__body, .pooled-correction-form { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+  .pooled-correction-form > :not(.pooled-correction-fields) { flex: none; }
+  /* 5px = focus outline (3px) + offset (2px), which the scroll area would otherwise clip. */
+  .pooled-correction-fields { margin: -5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px; }
+}
+
 @media (max-width: 760px) {
   .pooled-page { gap: var(--mimic-space-4); }
   .pooled-vault { grid-template-columns: minmax(0, 1fr); }
