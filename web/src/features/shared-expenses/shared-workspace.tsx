@@ -143,7 +143,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
         onReference={record => { setEditing(record); setDialog('reference'); setError(''); }} />
       {data.expenses.next_cursor && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void moreExpenses()}>{t('shared.moreExpenses')}</PixelButton>}
     </PixelNotebook>
-    <PixelDialog open={dialog === 'expense'} title={editing ? t('shared.editExpense') : t('shared.addExpense')} closeLabel={t('common.close')} onClose={closeExpense} closeDisabled={busy}>
+    <PixelDialog open={dialog === 'expense'} className="expense-dialog" title={editing ? t('shared.editExpense') : t('shared.addExpense')} closeLabel={t('common.close')} onClose={closeExpense} closeDisabled={busy}>
       {dialog === 'expense' && <SharedExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'} groupId={group.id} spaceId={space.id} spaceVersion={space.version} writable={active} currency={space.currency} timezone={space.timezone}
         currentUserId={group.current_user_id} participants={data.participants} terms={data.terms} record={editing}
         lockKind={lockKind(editing)}
@@ -167,7 +167,8 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
       <p>{t.rich('shared.deleteDescription', { title: () => <>{editing?.title}</> })}</p>
       {error && <p role="alert">{error}</p>}
       <PixelButton emphasis="danger" disabled={busy || !online} onClick={() => void remove()}>{t('common.confirmDelete')}</PixelButton>
-      <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void reload()}>{t('common.loadLatest')}</PixelButton>
+      <PixelButton type="button" emphasis="secondary" disabled={busy} onClick={() => setDialog(null)}>{t('expenseForm.cancel')}</PixelButton>
+      {error && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void reload()}>{t('common.loadLatest')}</PixelButton>}
     </PixelDialog>
     <PixelDialog open={dialog === 'correction'} title={t('shared.createCorrection')} closeLabel={t('common.close')} closeDisabled={busy} onClose={() => setDialog(null)}>
       {dialog === 'correction' && editing && <CorrectionForm spaceId={space.id} currency={space.currency} timezone={space.timezone}

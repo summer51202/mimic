@@ -32,4 +32,42 @@ describe('TaxonomyPicker', () => {
     ]} />);
     expect(await screen.findByRole('option', { name: /舊旅遊/ })).toHaveValue(id);
   });
+  describe('tag chips (V1)', () => {
+    const tag = (n: number) => { const tagId = `20000000-0000-4000-8000-${String(100 + n).padStart(12, '0')}`;
+      return { id: tagId, canonical_id: tagId, name: `標籤${n}`, kind: 'TAG' as const, scope: 'PERSONAL' as const, status: 'ACTIVE' as const, version: 1 }; };
+    function serve(tags: ReturnType<typeof tag>[]) {
+      mocks.call.mockImplementation(async (path: string) => ({ data: { terms: path.includes('kind=TAG') ? tags : [], recent_ids: [], frequent_ids: [], context_ids: [] } }));
+    }
+    it('keeps checkbox semantics and toggles from anywhere on the chip, keyboard included', async () => {
+      serve([tag(1)]);
+      const change = vi.fn();
+      const { rerender } = render(<TaxonomyPicker spaceId={id} categoryId="" tagIds={[]} onChange={change} />);
+      const box = await screen.findByRole('checkbox', { name: '標籤1' });
+      const chip = box.closest('label')!;
+      expect(chip).toHaveClass('taxonomy-tag-chip');
+      expect(chip).toHaveAttribute('data-checked', 'false');
+      await userEvent.click(screen.getByText('標籤1'));
+      expect(change).toHaveBeenLastCalledWith('', [tag(1).id]);
+      rerender(<TaxonomyPicker spaceId={id} categoryId="" tagIds={[tag(1).id]} onChange={change} />);
+      expect(box).toBeChecked();
+      expect(chip).toHaveAttribute('data-checked', 'true');
+      box.focus();
+      await userEvent.keyboard(' ');
+      expect(change).toHaveBeenLastCalledWith('', []);
+    });
+    it('keeps the 20-tag limit and historical tags', async () => {
+      const tags = Array.from({ length: 21 }, (_, index) => tag(index + 1));
+      serve(tags);
+      const historical = '20000000-0000-4000-8000-000000000999';
+      const chosen = [...tags.slice(0, 19).map(item => item.id), historical];
+      const change = vi.fn();
+      render(<TaxonomyPicker spaceId={id} categoryId="" tagIds={chosen} onChange={change} historicalTerms={[{ ...tag(999), id: historical, canonical_id: historical, name: '舊標籤', status: 'ARCHIVED' }]} />);
+      expect(await screen.findByRole('checkbox', { name: '標籤20' })).toBeDisabled();
+      expect(screen.getByRole('checkbox', { name: '標籤1' })).toBeEnabled();
+      const old = screen.getByRole('checkbox', { name: '舊標籤（歷史）' });
+      expect(old).toBeChecked();
+      await userEvent.click(old);
+      expect(change).toHaveBeenLastCalledWith('', chosen.filter(item => item !== historical));
+    });
+  });
 });

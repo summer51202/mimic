@@ -1,4 +1,5 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
+import { AppClientError } from '@/shared/api/app-fetch';
 import { render } from '@/test/render-with-intl';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -113,4 +114,43 @@ it('keeps a failed pagination read visibly stale instead of inventing a zero sum
   await userEvent.click(screen.getByRole('button', { name: '載入更多' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('無法載入更多');
   expect(screen.getByTestId('monthly-spending')).toHaveTextContent('$2.50');
+});
+
+it('closes the delete dialog with Cancel and offers "load latest" only after a failed delete (U9)', async () => {
+  calls.request.mockRejectedValue(new Error('network'));
+  render(<PersonalPage data={pageData()} />);
+  await userEvent.click(screen.getByRole('button', { name: '刪除 舊頁午餐' }));
+  const dialog = screen.getByRole('dialog', { name: '刪除此筆支出？' });
+  expect(within(dialog).getByRole('button', { name: '確認刪除' })).toHaveAttribute('data-emphasis', 'danger');
+  expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
+  expect(screen.queryByRole('dialog', { name: '刪除此筆支出？' })).not.toBeInTheDocument();
+  expect(calls.request).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('button', { name: '刪除 舊頁午餐' }));
+  await userEvent.click(screen.getByRole('button', { name: '確認刪除' }));
+  expect(await within(screen.getByRole('dialog', { name: '刪除此筆支出？' })).findByRole('alert')).toHaveTextContent('刪除尚未確認');
+  expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
+});
+
+it('closes the remove-reference dialog with Cancel and offers "load latest" only after a failure (U9)', async () => {
+  const data = pageData();
+  const referenceId = '30000000-0000-4000-8000-000000000002';
+  data.monthData!.items = [{ entry_type: 'SHARED_REFERENCE' as const, id: referenceId, space_id: data.selected!.id,
+    source_space_id: '30000000-0000-4000-8000-000000000003', source_expense_id: referenceId,
+    owner_user_id: data.selected!.owner_user_id!, amount_minor: '600', currency: 'TWD', occurred_on: '2026-01-14',
+    title: '共同晚餐', note: null, category_id: referenceId, category_name: '共同餐飲', tag_ids: [],
+    status: 'ACTIVE' as const, version: 1, source_locked: false, created_at: '2026-01-14T00:00:00.000Z',
+    updated_at: '2026-01-14T00:00:00.000Z' }];
+  calls.request.mockRejectedValue(new AppClientError(409, 'PERSONAL_REFERENCE_VERSION_CONFLICT'));
+  render(<PersonalPage data={data} />);
+  await userEvent.click(screen.getByRole('button', { name: '移除私人參照－共同晚餐' }));
+  const dialog = screen.getByRole('dialog', { name: '移除這筆私人參照？' });
+  expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
+  expect(screen.queryByRole('dialog', { name: '移除這筆私人參照？' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '移除私人參照－共同晚餐' }));
+  await userEvent.click(screen.getByRole('button', { name: '確認移除' }));
+  expect(await within(screen.getByRole('dialog', { name: '移除這筆私人參照？' })).findByRole('alert')).toHaveTextContent('移除尚未確認');
+  expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
 });

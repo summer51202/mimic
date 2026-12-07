@@ -32,3 +32,29 @@ it('posts a source-linked void in the open period and reuses its request id', as
   await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(2));
   expect(JSON.parse(mocks.request.mock.calls[1][1].body).request_id).toBe(first.request_id);
 });
+
+it('hides the payment field for a single payer and pays the corrected total; shares show the running difference', async () => {
+  mocks.request.mockRejectedValue(new Error('network'));
+  render(<CorrectionForm spaceId={b} currency="TWD" timezone="Asia/Taipei" sourceExpense={expense} sourceRevision={0} participants={participants} onSaved={vi.fn()} />);
+  expect(screen.queryByLabelText('更正後付款－阿明')).not.toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('更正原因'), '金額打錯');
+  await userEvent.clear(screen.getByLabelText('更正後總金額（TWD）'));
+  await userEvent.type(screen.getByLabelText('更正後總金額（TWD）'), '12');
+  expect(screen.getByRole('status')).toHaveTextContent('還差 $2.00');
+  await userEvent.clear(screen.getByLabelText('更正後分攤－阿美'));
+  await userEvent.click(screen.getByRole('button', { name: '把剩下的 $8.00 填給 阿美' }));
+  expect(screen.getByRole('status')).toHaveTextContent('金額剛好');
+  await userEvent.click(screen.getByRole('button', { name: '確認建立更正' }));
+  await waitFor(() => expect(mocks.request).toHaveBeenCalled());
+  expect(JSON.parse(mocks.request.mock.calls[0][1].body)).toMatchObject({ amount_minor: '1200',
+    payers: [{ user_id: a, amount_minor: '1200' }], allocations: [{ user_id: a, amount_minor: '400' }, { user_id: b, amount_minor: '800' }] });
+});
+
+it('keeps separate payment amounts and their difference when there are several payers', async () => {
+  render(<CorrectionForm spaceId={b} currency="TWD" timezone="Asia/Taipei" participants={participants} onSaved={vi.fn()} sourceRevision={0}
+    sourceExpense={{ ...expense, payers: [{ user_id: a, amount_minor: '300' }, { user_id: b, amount_minor: '700' }] }} />);
+  const payments = screen.getByRole('group', { name: '更正後付款' });
+  await userEvent.clear(screen.getByLabelText('更正後付款－阿美'));
+  await userEvent.type(screen.getByLabelText('更正後付款－阿美'), '9');
+  expect(payments.querySelector('[role="status"]')).toHaveTextContent('多了 $2.00');
+});

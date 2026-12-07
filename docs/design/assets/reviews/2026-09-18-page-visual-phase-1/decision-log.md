@@ -655,3 +655,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - The role in "name · role" sits in `.board-participant__role` with `white-space: nowrap` on both boards, so 「參與者」／「参加者」 moves to the next line whole instead of splitting. This also changes 360 px zh-TW/ja (the baseline split the role there); accepted by Ed.
 - The pooled board's rows were already a grid with the button below the name, so its layout is unchanged; only the role span was added.
 - `participants[].avatar_class` is now required in the Web contract (nullable; unknown values still read as no class). The API sends it since `fd5753e`.
+
+### Expense forms: tag chips, running balance, "More", fixed footer — 2026-12-07 (UX track 1)
+
+- Tags in the personal and shared expense forms are chips (`.taxonomy-tag-chip`): the whole chip toggles, the checkbox stays in the accessibility tree. Unselected: dark-iron border; selected: dark-iron fill, brass border and a brass tick drawn with borders. Bright gold stays for the primary CTA only. The two personal-reference forms keep their own checkboxes for now.
+- With one payer the payment amount field is hidden and the payment equals the total. With several payers, and for fixed shares, a status line shows "還差／多了 {amount}" or "金額剛好"; when exactly one field is empty, a button fills the remainder. The correction form does the same.
+- Editing a shared expense whose shares equal an equal split (the API's remainder rule: one extra minor unit to the lowest user ids) opens in "平均分攤".
+- Category, tags and note sit in "更多": collapsed for a new expense, open when a value is set (the system 「未分類」 category does not count). Only the fields scroll; errors, "load latest" and the submit button stay at the bottom when the viewport is ≥30rem tall.
+- Delete confirmations have 「取消」; 「重新讀取最新資料」 appears only after a failure or conflict.
+- Known follow-up: the dialogs size to their content, so on phones the new-expense dialog is narrower with "更多" closed (about 278 px at 390) and widens when it opens. To be fixed with a stable dialog width.

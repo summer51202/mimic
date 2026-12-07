@@ -13,7 +13,11 @@ import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { TaxonomyPicker } from '../taxonomy/taxonomy-picker';
 import { useOnline } from '../personal-expenses/use-online';
-import { equalAllocations, sumMinor } from './shared-money';
+import { equalAllocations, matchesEqualSplit, sumMinor } from './shared-money';
+import { AmountBalanceStatus } from '../expense-form/amount-balance-status';
+import { ExpenseMoreFields } from '../expense-form/expense-more-fields';
+import { hasMoreValues, isChosenCategory } from '../expense-form/more-values';
+import '../expense-form/expense-form.css';
 
 function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -43,9 +47,12 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
   const [tags, setTags] = useState(record?.tag_ids ?? []);
   const [payerIds, setPayerIds] = useState(record?.payers.map(row => row.user_id) ?? [currentUserId]);
   const [payerValues, setPayerValues] = useState(record ? valuesFrom(record.payers, currency) : {});
-  const [allocationMode, setAllocationMode] = useState<'EQUAL' | 'FIXED'>(record ? 'FIXED' : 'EQUAL');
+  // An edited expense whose shares are exactly the equal split (API remainder rule) reopens as "Split equally".
+  const [allocationMode, setAllocationMode] = useState<'EQUAL' | 'FIXED'>(() => !record || matchesEqualSplit(record.amount_minor, record.allocations) ? 'EQUAL' : 'FIXED');
   const [allocationIds, setAllocationIds] = useState(record?.allocations.map(row => row.user_id) ?? participants.map(row => row.user_id));
   const [allocationValues, setAllocationValues] = useState(record ? valuesFrom(record.allocations, currency) : {});
+  const [moreOpen, setMoreOpen] = useState(() => hasMoreValues(record));
+  const [categoryName, setCategoryName] = useState('');
   const [version, setVersion] = useState(record?.version);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -82,15 +89,18 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     draft.review(); setTitle(value.title); setAmount(value.amount); setDate(value.occurred_on); setNote(value.note);
     setCategory(value.category_id); setTags(value.tag_ids); setPayerIds(value.payer_ids); setPayerValues(value.payer_values);
     setAllocationMode(value.allocation_mode); setAllocationIds(value.allocation_ids); setAllocationValues(value.allocation_values); setDirty(true);
+    if (hasMoreValues(value)) setMoreOpen(true);
   }
+  const nameFor = (id: string) => participants.find(person => person.user_id === id)?.display_name ?? id;
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!online || busy || conflict) return;
     setError(''); setLocked(false);
     try {
       const amount_minor = majorToMinorString(amount, currency);
+      // A single payer has no amount field: they paid the total.
       const payers = [...payerIds].sort().map(user_id => ({ user_id, amount_minor: majorToMinorString(
-        payerIds.length === 1 && !payerValues[user_id] ? amount : payerValues[user_id] ?? '', currency) }));
+        payerIds.length === 1 ? amount : payerValues[user_id] ?? '', currency) }));
       const allocations = allocationMode === 'EQUAL' ? equalAllocations(amount_minor, allocationIds)
         : [...allocationIds].sort().map(user_id => ({ user_id, amount_minor: majorToMinorString(allocationValues[user_id] ?? '', currency) }));
       if (!payers.length || !allocations.length || sumMinor(payers.map(row => row.amount_minor)) !== amount_minor || sumMinor(allocations.map(row => row.amount_minor)) !== amount_minor) {
@@ -132,27 +142,37 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     catch { setError(t('shared.form.reloadFailed')); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="shared-form">
+  const disabled = busy || recoveryPending;
+  return <form onSubmit={submit} className="shared-form expense-form">
+    <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
-    <PixelField label={t('shared.form.title')} value={title} onChange={event => change(setTitle, event.target.value)} required maxLength={200} disabled={busy || recoveryPending} />
-    <PixelField label={t('shared.form.total', { currency })} inputMode="decimal" value={amount} onChange={event => change(setAmount, event.target.value)} required disabled={busy || recoveryPending} />
-    <PixelField label={t('shared.form.date')} type="date" value={date} max={today(timezone)} onChange={event => change(setDate, event.target.value)} required disabled={busy || recoveryPending} />
+    <PixelField label={t('shared.form.title')} value={title} onChange={event => change(setTitle, event.target.value)} required maxLength={200} disabled={disabled} />
+    <PixelField label={t('shared.form.total', { currency })} inputMode="decimal" value={amount} onChange={event => change(setAmount, event.target.value)} required disabled={disabled} />
+    <PixelField label={t('shared.form.date')} type="date" value={date} max={today(timezone)} onChange={event => change(setDate, event.target.value)} required disabled={disabled} />
     <fieldset><legend>{t('shared.form.payers')}</legend>{eligible.map(person => <div className="shared-amount-row" key={person.user_id}>
-      <label><input disabled={busy || recoveryPending} type="checkbox" aria-label={t('shared.form.payerName', { name: person.display_name })} checked={payerIds.includes(person.user_id)} onChange={() => toggle(person.user_id, payerIds, setPayerIds)} />{person.display_name}</label>
-      {payerIds.includes(person.user_id) && <PixelField label={t('shared.form.payerAmount', { name: person.display_name })} inputMode="decimal" value={payerValues[person.user_id] ?? ''}
-        placeholder={payerIds.length === 1 ? amount : ''} disabled={busy || recoveryPending} onChange={event => change(setPayerValues, { ...payerValues, [person.user_id]: event.target.value })} />}
-    </div>)}</fieldset>
-    <fieldset><legend>{t('shared.form.split')}</legend><label className="pixel-field">{t('shared.form.splitMethod')}<select disabled={busy || recoveryPending} aria-label={t('shared.form.splitMethod')} className="pixel-field__input" value={allocationMode} onChange={event => change(setAllocationMode, event.target.value as 'EQUAL' | 'FIXED')}>
+      <label><input disabled={disabled} type="checkbox" aria-label={t('shared.form.payerName', { name: person.display_name })} checked={payerIds.includes(person.user_id)} onChange={() => toggle(person.user_id, payerIds, setPayerIds)} />{person.display_name}</label>
+      {payerIds.length > 1 && payerIds.includes(person.user_id) && <PixelField label={t('shared.form.payerAmount', { name: person.display_name })} inputMode="decimal" value={payerValues[person.user_id] ?? ''}
+        disabled={disabled} onChange={event => change(setPayerValues, { ...payerValues, [person.user_id]: event.target.value })} />}
+    </div>)}
+      {payerIds.length > 1 && <AmountBalanceStatus total={amount} values={payerValues} ids={payerIds} currency={currency} nameFor={nameFor} disabled={disabled}
+        onFill={(id, value) => change(setPayerValues, { ...payerValues, [id]: value })} />}
+    </fieldset>
+    <fieldset><legend>{t('shared.form.split')}</legend><label className="pixel-field">{t('shared.form.splitMethod')}<select disabled={disabled} aria-label={t('shared.form.splitMethod')} className="pixel-field__input" value={allocationMode} onChange={event => change(setAllocationMode, event.target.value as 'EQUAL' | 'FIXED')}>
       <option value="EQUAL">{t('shared.form.equal')}</option><option value="FIXED">{t('shared.form.fixed')}</option></select></label>
       {eligible.map(person => <div className="shared-amount-row" key={person.user_id}>
-        <label><input disabled={busy || recoveryPending} type="checkbox" aria-label={t('shared.form.shareName', { name: person.display_name })} checked={allocationIds.includes(person.user_id)} onChange={() => toggle(person.user_id, allocationIds, setAllocationIds)} />{person.display_name}</label>
+        <label><input disabled={disabled} type="checkbox" aria-label={t('shared.form.shareName', { name: person.display_name })} checked={allocationIds.includes(person.user_id)} onChange={() => toggle(person.user_id, allocationIds, setAllocationIds)} />{person.display_name}</label>
         {allocationMode === 'FIXED' && allocationIds.includes(person.user_id) && <PixelField label={t('shared.form.shareAmount', { name: person.display_name })} inputMode="decimal" value={allocationValues[person.user_id] ?? ''}
-          disabled={busy || recoveryPending} onChange={event => change(setAllocationValues, { ...allocationValues, [person.user_id]: event.target.value })} />}
+          disabled={disabled} onChange={event => change(setAllocationValues, { ...allocationValues, [person.user_id]: event.target.value })} />}
       </div>)}
+      {allocationMode === 'FIXED' && allocationIds.length > 0 && <AmountBalanceStatus total={amount} values={allocationValues} ids={allocationIds} currency={currency} nameFor={nameFor} disabled={disabled}
+        onFill={(id, value) => change(setAllocationValues, { ...allocationValues, [id]: value })} />}
     </fieldset>
-    <TaxonomyPicker spaceId={spaceId} categoryId={category} tagIds={tags} historicalTerms={terms} onChange={(id, ids) => { setDirty(true); setCategory(id); setTags(ids); }} disabled={busy || recoveryPending} />
-    <PixelField label={t('shared.form.note')} value={note} onChange={event => change(setNote, event.target.value)} maxLength={2000} disabled={busy || recoveryPending} />
+    <ExpenseMoreFields open={moreOpen} onOpenChange={setMoreOpen} categoryName={isChosenCategory(category) ? categoryName : undefined} tagCount={tags.length} hasNote={Boolean(note.trim())}>
+      <TaxonomyPicker spaceId={spaceId} categoryId={category} tagIds={tags} historicalTerms={terms} onCategoryNameChange={setCategoryName} onChange={(id, ids) => { setDirty(true); setCategory(id); setTags(ids); }} disabled={disabled} />
+      <PixelField label={t('shared.form.note')} value={note} onChange={event => change(setNote, event.target.value)} maxLength={2000} disabled={disabled} />
+    </ExpenseMoreFields>
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('shared.form.offline')}</p>}
+    </div>
     {draft.storageError && <p role="alert">{t('shared.form.storageError')}</p>}
     {error && <p role="alert" className={locked ? "ledger-with-icon" : undefined}>{locked && <LedgerIcon name="status-lock" size={32} />}{error}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void refreshVersion()} disabled={busy || !online}>{t('common.loadLatest')}</PixelButton>}

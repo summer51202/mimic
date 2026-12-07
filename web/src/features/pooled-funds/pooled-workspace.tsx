@@ -338,7 +338,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
           finally { setBusy(false); }
         }} />}
     </PixelDialog>
-    <PixelDialog open={dialog === 'expense'} title={t('addExpense')} closeLabel={common('close')} closeDisabled={busy} onClose={closeExpense}>
+    <PixelDialog open={dialog === 'expense'} className="expense-dialog" title={t('addExpense')} closeLabel={common('close')} closeDisabled={busy} onClose={closeExpense}>
       {dialog === 'expense' && <PooledExpenseForm actorUserId={currentUserId} groupId={group.id} spaceId={space.id} spaceVersion={space.version} writable={active}
         currency={space.currency} openedOn={space.opened_on} participants={data.participants} busy={busy}
         onSubmit={async (payload, durableRequestId) => {

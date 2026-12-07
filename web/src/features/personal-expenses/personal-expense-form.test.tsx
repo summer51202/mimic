@@ -115,3 +115,42 @@ describe('PersonalExpenseForm', () => {
     expect(screen.queryByText(/未提交草稿/)).not.toBeInTheDocument();
   });
 });
+
+describe('PersonalExpenseForm "More" (U18)', () => {
+  afterEach(cleanup);
+  beforeEach(() => { mocks.write.mockReset(); window.localStorage.clear(); Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); });
+  const base: PersonalExpense = { id: spaceId, space_id: spaceId, title: '午餐', amount_minor: '12000', currency: 'TWD', occurred_on: '2026-01-15',
+    note: null, category_id: '20000000-0000-4000-8000-000000000016', tag_ids: [], version: 1, status: 'ACTIVE', created_by: spaceId, updated_by: spaceId,
+    created_at: '2026-01-15T00:00:00.000Z', updated_at: '2026-01-15T00:00:00.000Z' };
+  const more = () => screen.getByText('更多').closest('details')!;
+  it('starts closed for a new expense', () => {
+    render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
+    expect(more()).not.toHaveAttribute('open');
+    expect(screen.getByLabelText('備註')).not.toBeVisible();
+  });
+  it('starts open when the edited expense has a note', () => {
+    render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" record={{ ...base, note: '加蛋' }} onSaved={vi.fn()} />);
+    expect(more()).toHaveAttribute('open');
+    expect(screen.getByLabelText('備註')).toHaveValue('加蛋');
+  });
+  it('starts open when the edited expense has a category', () => {
+    render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" record={{ ...base, category_id: spaceId }} onSaved={vi.fn()} />);
+    expect(more()).toHaveAttribute('open');
+  });
+  it('stays closed when the edited expense has none of them', () => {
+    render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" record={base} onSaved={vi.fn()} />);
+    expect(more()).not.toHaveAttribute('open');
+  });
+  it('opens when a recovered draft has tags', async () => {
+    saveExpenseDraft({
+      actorUserId: spaceId, groupId: null, spaceId, mode: 'PERSONAL_EXPENSES', operation: 'CREATE',
+      resourceId: null, spaceVersion: 2, recordVersion: null, writable: true,
+    }, { title: '草稿', amount: '88', occurred_on: '2026-09-12', note: '', category_id: '', tag_ids: [spaceId] });
+    render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
+    await screen.findByText(/找到這個寶箱的未提交草稿/);
+    expect(more()).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByRole('button', { name: '檢視草稿' }));
+    expect(more()).toHaveAttribute('open');
+    expect(screen.getByText('1 個標籤')).toBeVisible();
+  });
+});

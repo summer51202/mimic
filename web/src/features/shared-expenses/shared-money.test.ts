@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyExpenseCorrections, equalAllocations, sumMinor } from './shared-money';
+import { applyExpenseCorrections, equalAllocations, matchesEqualSplit, sumMinor } from './shared-money';
 
 describe('exact shared money helpers', () => {
   it('sums beyond Number safe range without precision loss', () => {
@@ -29,5 +29,19 @@ describe('exact shared money helpers', () => {
     expect(target).toMatchObject({ amount_minor: '9007199254740850',
       payers: [{ user_id: 'a', amount_minor: '9007199254740850' }],
       allocations: [{ user_id: 'a', amount_minor: '340' }, { user_id: 'b', amount_minor: '9007199254740510' }] });
+  });
+});
+
+describe('matchesEqualSplit (U2)', () => {
+  const [a, b, c] = ['10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003'];
+  it('recognizes an equal split, including the API remainder rule (lowest user ids first)', () => {
+    expect(matchesEqualSplit('1000', [{ user_id: b, amount_minor: '500' }, { user_id: a, amount_minor: '500' }])).toBe(true);
+    expect(matchesEqualSplit('1001', [{ user_id: c, amount_minor: '333' }, { user_id: a, amount_minor: '334' }, { user_id: b, amount_minor: '334' }])).toBe(true);
+  });
+  it('rejects shares that are not the equal split', () => {
+    expect(matchesEqualSplit('1000', [{ user_id: a, amount_minor: '400' }, { user_id: b, amount_minor: '600' }])).toBe(false);
+    // Same totals, remainder on the wrong person.
+    expect(matchesEqualSplit('1001', [{ user_id: a, amount_minor: '333' }, { user_id: b, amount_minor: '334' }, { user_id: c, amount_minor: '334' }])).toBe(false);
+    expect(matchesEqualSplit('1000', [])).toBe(false);
   });
 });

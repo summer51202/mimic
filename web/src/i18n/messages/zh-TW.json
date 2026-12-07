@@ -989,5 +989,17 @@
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
     "loadMore": "載入更多"
+  },
+  "expenseForm": {
+    "more": "更多",
+    "moreEmpty": "類別、標籤、備註",
+    "moreCategory": "類別：{name}",
+    "moreTags": "{count, plural, other {# 個標籤}}",
+    "moreNote": "有備註",
+    "balanceShort": "還差 {amount}",
+    "balanceOver": "多了 {amount}",
+    "balanceExact": "金額剛好",
+    "fillRemaining": "把剩下的 {amount} 填給 {name}",
+    "cancel": "取消"
   }
 }

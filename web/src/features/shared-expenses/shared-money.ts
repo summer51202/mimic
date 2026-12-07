@@ -43,3 +43,15 @@ export function applyExpenseCorrections<T extends ExpenseTarget>(source: T, corr
   return { ...source, amount_minor: applied.at(-1)?.target_amount_minor ?? source.amount_minor,
     payers: rows(source.payers, 'payers'), allocations: rows(source.allocations, 'allocations') };
 }
+
+/**
+ * True when the rows are exactly what an equal split of the total produces. equalAllocations uses the API's
+ * remainder rule (shared-allocation.ts: one extra minor unit each to the lowest user ids in code-unit order).
+ */
+export function matchesEqualSplit(total: string, rows: readonly AmountRow[]): boolean {
+  if (!rows.length) return false;
+  let expected: AmountRow[];
+  try { expected = equalAllocations(total, rows.map(row => row.user_id)); } catch { return false; }
+  const actual = new Map(rows.map(row => [row.user_id, row.amount_minor]));
+  return expected.length === actual.size && expected.every(row => actual.get(row.user_id) === row.amount_minor);
+}

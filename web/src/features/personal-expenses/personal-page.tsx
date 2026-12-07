@@ -24,6 +24,7 @@ import { useOnline } from './use-online';
 export function PersonalPage({ data, quick = false }: { data: PersonalPageData; quick?: boolean }) {
   const t = useTranslations('personal');
   const common = useTranslations('common');
+  const form = useTranslations('expenseForm');
   const nav = useTranslations('nav');
   const formatMoney = useFormatMoney();
   const router = useRouter();
@@ -178,7 +179,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     <PixelDialog open={dialog === 'box'} title={t('addPersonalChest')} onClose={() => setDialog(null)} closeLabel={common('close')}>
       {dialog === 'box' && <PersonalBoxForm onCreated={created => { setDialog(null); router.push(`/app/personal?space=${created.id}`); }} />}
     </PixelDialog>
-    <PixelDialog open={dialog === 'expense'} title={editing ? t('editExpense') : t('record')} onClose={closeExpense} closeLabel={common('close')}>
+    <PixelDialog open={dialog === 'expense'} className="expense-dialog" title={editing ? t('editExpense') : t('record')} onClose={closeExpense} closeLabel={common('close')}>
       {dialog === 'expense' && space && <PersonalExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'}
         actorUserId={space.owner_user_id!} spaceId={space.id} spaceVersion={monthData?.space_version ?? space.version}
         writable={space.status === 'ACTIVE'} currency={space.currency} timezone={space.timezone}
@@ -198,13 +199,15 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
       })}</p>
       {error && <p role="alert">{error}</p>}
       <PixelButton emphasis="danger" onClick={() => void remove()} disabled={busy || !online}>{t('confirmDelete')}</PixelButton>
-      <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>
+      <PixelButton type="button" emphasis="secondary" onClick={() => setDialog(null)} disabled={busy}>{form('cancel')}</PixelButton>
+      {error && <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>}
     </PixelDialog>
     <PixelDialog open={dialog === 'remove-reference'} title={t('removeTitle')} onClose={() => setDialog(null)} closeDisabled={busy} closeLabel={common('close')}>
       <p>{t.rich('removeDescription', { title: () => <>{editing?.title}</> })}</p>
       {error && <p role="alert">{error}</p>}
       <PixelButton emphasis="danger" onClick={() => void removeReference()} disabled={busy || !online}>{t('confirmRemove')}</PixelButton>
-      <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>
+      <PixelButton type="button" emphasis="secondary" onClick={() => setDialog(null)} disabled={busy}>{form('cancel')}</PixelButton>
+      {error && <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>}
     </PixelDialog>
     {companion}
   </div>;

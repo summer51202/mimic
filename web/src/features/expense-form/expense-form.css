@@ -1,0 +1,108 @@
+/* Expense form pieces shared by the personal, shared and pooled chests.
+   Selection uses brass (#b79556) on dark iron (#3a2c24); the bright coin gold stays reserved for the primary CTA. */
+
+/* Tag chips: the whole chip toggles; the checkbox stays in the accessibility tree and the tab order. */
+.taxonomy-tags { display: flex; flex-wrap: wrap; gap: var(--mimic-space-2); min-width: 0; }
+.taxonomy-tag-chip {
+  align-items: center;
+  background: transparent;
+  border: 2px solid var(--mimic-color-hud-raised);
+  color: var(--mimic-color-notebook-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  gap: var(--mimic-space-2);
+  line-height: 1.3;
+  max-width: 100%;
+  min-height: 2.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.35rem 0.75rem;
+  position: relative;
+}
+.taxonomy-tags .taxonomy-tag-chip > input[type='checkbox'] {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.taxonomy-tag-chip__mark {
+  border: 2px solid var(--mimic-color-hud-raised);
+  flex: none;
+  height: 1rem;
+  position: relative;
+  width: 1rem;
+}
+.taxonomy-tag-chip[data-checked='true'] {
+  background: var(--mimic-color-hud-raised);
+  border-color: var(--mimic-color-dialogue-edge);
+  color: var(--mimic-color-dialogue-text);
+}
+.taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark {
+  background: var(--mimic-color-dialogue-edge);
+  border-color: var(--mimic-color-dialogue-edge);
+}
+/* A square tick drawn with borders; no text is drawn into pixel art. */
+.taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark::after {
+  border: solid var(--mimic-color-hud-dark);
+  border-width: 0 3px 3px 0;
+  content: '';
+  height: 0.55rem;
+  left: 0.2rem;
+  position: absolute;
+  top: 0;
+  transform: rotate(45deg);
+  width: 0.3rem;
+}
+.taxonomy-tag-chip:has(> input:focus-visible) {
+  box-shadow: 0 0 0 2px var(--mimic-color-notebook-text);
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 2px;
+}
+.taxonomy-tag-chip:has(> input:disabled) {
+  background: var(--mimic-color-disabled-surface);
+  border-style: dashed;
+  border-color: var(--mimic-color-disabled-edge);
+  color: var(--mimic-color-disabled-text);
+  cursor: not-allowed;
+}
+.taxonomy-tag-chip:has(> input:disabled) .taxonomy-tag-chip__mark { border-color: var(--mimic-color-disabled-edge); }
+
+/* "More": category, tags and note. */
+.expense-more { border: 2px solid var(--mimic-color-line); min-width: 0; }
+.expense-more__summary {
+  color: var(--mimic-color-hud-dark);
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 2.75rem;
+  padding: var(--mimic-space-2) var(--mimic-space-3);
+}
+.expense-more__summary:focus-visible {
+  box-shadow: 0 0 0 2px var(--mimic-color-notebook-text);
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 2px;
+}
+.expense-more__current { color: var(--mimic-color-notebook-text-soft); display: block; font-weight: 400; overflow-wrap: anywhere; }
+.expense-more__body { display: grid; gap: var(--mimic-space-3); min-width: 0; padding: 0 var(--mimic-space-3) var(--mimic-space-3); }
+
+/* Running difference under payment and share blocks. */
+.expense-balance { display: grid; gap: var(--mimic-space-2); min-width: 0; }
+.expense-balance__status { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+.expense-form__fields { display: grid; gap: inherit; min-width: 0; }
+/* Keep errors, "load latest" and the submit button in view: only the fields scroll (the pooled correction
+   dialog pattern). Very short viewports scroll the whole dialog instead. */
+@media (min-height: 30rem) {
+  .expense-dialog > .pixel-dialog__frame { display: flex; flex-direction: column; max-height: inherit; }
+  .expense-dialog > .pixel-dialog__frame > :not(.pixel-dialog__body) { flex: none; }
+  .expense-dialog .pixel-dialog__body, .expense-dialog .expense-form { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+  .expense-dialog .expense-form > :not(.expense-form__fields) { flex: none; }
+  /* 5px = focus outline (3px) + offset (2px), which the scroll area would otherwise clip. */
+  .expense-form__fields { margin: -5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px; }
+}

@@ -989,5 +989,17 @@
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
     "loadMore": "Load more"
+  },
+  "expenseForm": {
+    "more": "More",
+    "moreEmpty": "Category, tags, note",
+    "moreCategory": "Category: {name}",
+    "moreTags": "{count, plural, one {# tag} other {# tags}}",
+    "moreNote": "Note added",
+    "balanceShort": "{amount} still to assign",
+    "balanceOver": "{amount} over the total",
+    "balanceExact": "Amounts match the total",
+    "fillRemaining": "Give the remaining {amount} to {name}",
+    "cancel": "Cancel"
   }
 }

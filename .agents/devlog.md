@@ -2928,3 +2928,17 @@
 - Role labels are wrapped in `.board-participant__role` (`white-space: nowrap`) so they never break mid-word.  
 **Decisions:** Threshold 800px: the list is 628px at 1024 (stacks) and 868px at 1280 (stays inline); the longest measured row was 610px. Container is the list, not the shared `.board`. Pooled rows are already a grid with the action below, so pooled CSS is unchanged; only its role label gets the span.  
 **Known gaps / follow-ups:** The role fix also changes shared 360px zh-TW/ja (the baseline split the role there); accepted by Ed on 2026-12-07. The pooled board split the role at 360px zh-TW/ja in its first row; the same role span was applied in `pooled-workspace.tsx` (agreed with Ed on 2026-12-07). Report: `.tmp/tidy2/report.md`.
+
+## 2026-12-07 — UX track 1: expense forms (tag chips, split amounts, More, sticky footer, delete cancel)
+
+**Task:** UX track 1 on the web expense forms (V1, U1+V5, U2, V4, U18, U9), based on 5608384, in parallel with track 2.  
+**Scope:** new `web/src/features/expense-form/` (amount-balance, amount-balance-status, expense-more-fields, more-values, expense-form.css + tests), `taxonomy/taxonomy-picker.tsx`, `personal-expenses/personal-expense-form.tsx`, `personal-page.tsx`, `personal.css`, `shared-expenses/shared-expense-form.tsx`, `shared-money.ts`, `shared-workspace.tsx`, `shared-settlements/correction-form.tsx`, `pooled-funds/pooled-expense-form.tsx`, `pooled-workspace.tsx`, `web/src/app/layout.tsx` (client namespace allow-list), i18n `expenseForm` namespace (zh-TW/en/ja), tests.  
+**What changed:**
+- V1: tags are whole-chip toggles (`.taxonomy-tag-chip`) with a visually hidden checkbox; dark iron outline, selected = dark iron fill + brass edge + brass tick drawn with borders. Old `.personal-tags` rules removed; the chip CSS now loads with the picker, so shared chests get styled tags too.
+- U1/V5: one payer → no payment field, payment = total (shared form and correction form). Several payers and "fixed amounts" shares show a live `role=status aria-live=polite` line (short / over / exact) and a "give the remaining X to Y" button when exactly one field is empty. Submit-time unbalanced check unchanged.
+- U2: `matchesEqualSplit` in `shared-money.ts` (same remainder rule as `backend/.../shared-allocation.ts`) picks "split equally" for edited expenses whose shares are exactly the equal split.
+- V4: personal/shared/pooled expense dialogs (`.expense-dialog`) scroll only the fields; errors, "load latest" and submit stay at the bottom when the viewport is ≥30rem tall (pooled correction pattern).
+- U18: category/tags/note behind `<details>` "More"; closed for new records; opens for edits or recovered drafts with a chosen category (not the system Uncategorized id), tags or a note; the summary names the current choice.
+- U9: personal delete, personal remove-reference and shared delete dialogs gain Cancel; "load latest" only appears after an error.  
+**Decisions:** Records always carry a category, so "has a category" excludes the API's Uncategorized id (`20000000-…-0016`, pinned to the backend source by a test). Pooled expense form has no taxonomy/note/delete, so only V4 applies there; the two personal-reference forms do not use TaxonomyPicker and were left unchanged.  
+**Known gaps / follow-ups:** Shared delete keeps the stale `editing.version` after "load latest" (pre-existing). Japanese strings for `expenseForm.*` await review. Report: `.tmp/ux1/report.md`. Not committed.

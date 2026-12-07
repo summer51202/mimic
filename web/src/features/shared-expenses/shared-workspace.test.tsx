@@ -127,3 +127,27 @@ it('discards a paged read from a stale space version and refreshes authoritative
   expect(screen.queryByRole('heading', { name: '住宿' })).not.toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('已重新載入');
 });
+
+it('closes the shared delete dialog with Cancel and offers "load latest" only after a failed delete (U9)', async () => {
+  mocks.request.mockRejectedValue(new Error('network'));
+  render(<SharedWorkspace initial={data()} />);
+  await userEvent.click(screen.getByRole('button', { name: '刪除 住宿' }));
+  const dialog = screen.getByRole('dialog', { name: '刪除此筆共同支出？' });
+  expect(within(dialog).getByRole('button', { name: '確認刪除' })).toHaveAttribute('data-emphasis', 'danger');
+  expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
+  expect(screen.queryByRole('dialog', { name: '刪除此筆共同支出？' })).not.toBeInTheDocument();
+  expect(mocks.request).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: '刪除 住宿' }));
+  await userEvent.click(screen.getByRole('button', { name: '確認刪除' }));
+  expect(await within(screen.getByRole('dialog', { name: '刪除此筆共同支出？' })).findByRole('alert')).toHaveTextContent('刪除尚未確認');
+  expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
+});
+
+it('reopens an equal-split expense as "split equally" when editing (U2)', async () => {
+  const initial = data();
+  initial.expenses.items[0] = { ...initial.expenses.items[0], allocations: [{ user_id: a, amount_minor: '500' }, { user_id: b, amount_minor: '500' }] };
+  render(<SharedWorkspace initial={initial} />);
+  await userEvent.click(screen.getByRole('button', { name: '編輯 住宿' }));
+  expect(within(screen.getByRole('dialog', { name: '編輯共同支出' })).getByLabelText('分攤方式')).toHaveValue('EQUAL');
+});

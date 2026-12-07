@@ -9,6 +9,7 @@ import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { useOnline } from '../personal-expenses/use-online';
+import '../expense-form/expense-form.css';
 
 export function PooledExpenseForm({ actorUserId, groupId, spaceId, spaceVersion, writable, currency, openedOn, participants, busy, onSubmit }: {
   actorUserId: string; groupId: string; spaceId: string; spaceVersion: number; writable: boolean;
@@ -60,7 +61,8 @@ export function PooledExpenseForm({ actorUserId, groupId, spaceId, spaceVersion,
     } catch { setError(t('invalidExpense')); }
   }
   const disabled = busy || recoveryPending;
-  return <form className="pooled-form" onSubmit={submit}>
+  return <form className="pooled-form expense-form" onSubmit={submit}>
+    <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
     <PixelField label={t('expenseName')} value={title} onChange={(event) => change(setTitle, event.target.value)} required disabled={disabled} />
     <PixelField label={t('amount')} inputMode="decimal" value={amount} onChange={(event) => change(setAmount, event.target.value)} required disabled={disabled} />
@@ -70,6 +72,7 @@ export function PooledExpenseForm({ actorUserId, groupId, spaceId, spaceVersion,
     {source === 'PARTICIPANT_ADVANCED' && <label className="pixel-field">{t('frontedBy')}<select disabled={disabled} aria-label={t('frontedBy')} required className="pixel-field__input" value={advancedBy} onChange={(event) => change(setAdvancedBy, event.target.value)}>
       <option value="">{t('chooseParticipant')}</option>{participants.filter((person) => person.effective_to === null).map((person) => <option key={person.user_id} value={person.user_id}>{person.display_name}</option>)}</select></label>}
     {!online && <p role="status">{t('expenseOffline')}</p>}
+    </div>
     {draft.storageError && <p role="alert">{t('draftStorageAlert')}</p>}
     {error && <p role="alert">{error}</p>}
     <PixelButton disabled={!online || disabled || !writable || !title.trim() || !amount || (source === 'PARTICIPANT_ADVANCED' && !advancedBy)}>

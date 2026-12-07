@@ -14,6 +14,9 @@ import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { TaxonomyPicker } from '../taxonomy/taxonomy-picker';
+import { ExpenseMoreFields } from '../expense-form/expense-more-fields';
+import { hasMoreValues, isChosenCategory } from '../expense-form/more-values';
+import '../expense-form/expense-form.css';
 import { useOnline } from './use-online';
 
 function editAmount(record: PersonalExpense | undefined, currency: string) {
@@ -42,6 +45,8 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
   const [note, setNote] = useState(record?.note ?? '');
   const [category, setCategory] = useState(record?.category_id ?? '');
   const [tags, setTags] = useState(record?.tag_ids ?? []);
+  const [moreOpen, setMoreOpen] = useState(() => hasMoreValues(record));
+  const [categoryName, setCategoryName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
@@ -72,6 +77,7 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     if (!value || !('category_id' in value)) return;
     setTitle(value.title); setAmount(value.amount); setDate(value.occurred_on); setNote(value.note);
     setCategory(value.category_id); setTags(value.tag_ids); setDirty(true);
+    if (hasMoreValues(value)) setMoreOpen(true);
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -112,14 +118,18 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     } catch { setError(t('reloadFailed')); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="personal-form">
+  return <form onSubmit={submit} className="personal-form expense-form">
+    <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
     <PixelField label={t('title')} value={title} onChange={e => change(setTitle, e.target.value)} required maxLength={200} disabled={busy || recoveryPending} />
     <PixelField label={t('amount', { currency })} inputMode="decimal" value={amount} onChange={e => change(setAmount, e.target.value)} required disabled={busy || recoveryPending} />
     <PixelField label={t('date')} type="date" value={date} max={today(timezone)} onChange={e => change(setDate, e.target.value)} required disabled={busy || recoveryPending} />
-    <TaxonomyPicker spaceId={spaceId} categoryId={category} tagIds={tags} historicalTerms={terms} onChange={(id, ids) => { setDirty(true); setCategory(id); setTags(ids); }} disabled={busy || recoveryPending} />
-    <PixelField label={t('note')} value={note} onChange={e => change(setNote, e.target.value)} maxLength={2000} disabled={busy || recoveryPending} />
+    <ExpenseMoreFields open={moreOpen} onOpenChange={setMoreOpen} categoryName={isChosenCategory(category) ? categoryName : undefined} tagCount={tags.length} hasNote={Boolean(note.trim())}>
+      <TaxonomyPicker spaceId={spaceId} categoryId={category} tagIds={tags} historicalTerms={terms} onCategoryNameChange={setCategoryName} onChange={(id, ids) => { setDirty(true); setCategory(id); setTags(ids); }} disabled={busy || recoveryPending} />
+      <PixelField label={t('note')} value={note} onChange={e => change(setNote, e.target.value)} maxLength={2000} disabled={busy || recoveryPending} />
+    </ExpenseMoreFields>
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}
+    </div>
     {draft.storageError && <p role="alert">{t('storageError')}</p>}
     {error && <p role="alert">{error}</p>}
     {latest && <p role="status">{t.rich('latest', {

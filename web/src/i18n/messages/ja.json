@@ -989,5 +989,17 @@
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
     "loadMore": "もっと見る"
+  },
+  "expenseForm": {
+    "more": "その他",
+    "moreEmpty": "カテゴリ・タグ・メモ",
+    "moreCategory": "カテゴリ：{name}",
+    "moreTags": "{count, plural, other {タグ # 件}}",
+    "moreNote": "メモあり",
+    "balanceShort": "あと {amount} 足りません",
+    "balanceOver": "{amount} 多すぎます",
+    "balanceExact": "合計と一致しています",
+    "fillRemaining": "残りの {amount} を {name} に入力",
+    "cancel": "キャンセル"
   }
 }

@@ -26,9 +26,6 @@
 .personal-reference-tags input { width: 1.5rem; height: 1.5rem; accent-color: var(--mimic-color-ink); }
 .personal-reference-tags input:focus-visible { outline: 3px solid var(--mimic-color-focus); outline-offset: 2px; }
 .personal-taxonomy { border: 0; padding: 0; display: grid; gap: .75rem; min-width: 0; }
-.personal-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
-.personal-tags label { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .35rem .6rem; background: var(--mimic-color-surface-raised); border: 1px solid var(--mimic-color-line); }
-.personal-tags input { width: 1rem; height: 1rem; }
 .personal-page select, .personal-page input { min-width: 0; max-width: 100%; }
 .personal-page .pixel-dialog { margin: auto; max-height: calc(100dvh - 2rem); overflow: auto; }
 .personal-notice { border-left: 4px solid var(--mimic-color-ink); padding: .75rem; background: var(--mimic-color-surface-raised); }
