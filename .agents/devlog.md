@@ -2942,3 +2942,18 @@
 - U9: personal delete, personal remove-reference and shared delete dialogs gain Cancel; "load latest" only appears after an error.  
 **Decisions:** Records always carry a category, so "has a category" excludes the API's Uncategorized id (`20000000-…-0016`, pinned to the backend source by a test). Pooled expense form has no taxonomy/note/delete, so only V4 applies there; the two personal-reference forms do not use TaxonomyPicker and were left unchanged.  
 **Known gaps / follow-ups:** Shared delete keeps the stale `editing.version` after "load latest" (pre-existing). Japanese strings for `expenseForm.*` await review. Report: `.tmp/ux1/report.md`. Not committed.
+
+## 2026-12-07 — UX track 2: Home context memory, chest order, dates, adventure log links
+
+**Task:** UX track 2 (V2, V3, V7, V8, V10, U13, U15, V16) on Home, tasks and the adventure log; web only, base 5608384.  
+**Scope:** `web/src/app/app/page.tsx`, `web/src/features/home/` (`home-page.tsx`, `home.css`, new `home-context.ts`, `home-order.ts`), `web/src/features/tasks/task-center.tsx`, `web/src/features/milestones/` (`adventure-log.*`, `milestone-celebration.tsx`, `milestone-signal.ts`), new `web/src/shared/i18n/format-date.ts`, `use-browser-clock.ts`, `web/src/shared/ui/generated-at.tsx`, removed `shared/ui/format-generated-at.*`, messages (home/adventureLog).  
+**What changed:**
+- V2: new cookie `mimic_home_context` (`personal` or a group id) written on every Home render and on tab click; `/app` without `?group` returns to it; unknown/inactive group or first use → personal. `?quick=1` still reads only `mimic_group`. Context tabs moved above the scene.
+- V3: participant cards ordered attention-first (owe > 0, shortfall, next contribution `OVERDUE`, pending settlement batch), then latest activity (`latest_recorded.recorded_at`, else latest `occurred_on`) newest first, ties keep server order.
+- V7: `deferCelebrationUntilNavigation()` sets `<html data-celebration-deferred="<pathname>">` while Home shows the class picker; the celebration store skips checks until the pathname differs.
+- V8/U13: dates via `Intl` in the page language (month+day, year outside this year, relative today/yesterday/tomorrow); the browser timezone is read after mount (`useSyncExternalStore`, server snapshot null), so no hydration mismatch; as-of is laid out invisibly until then.
+- V10: `next_occurrence.timing === 'OVERDUE'` (computed by the API in the chest timezone) → `home.overdueContribution` + `space-card--overdue` (task overdue colours).
+- U15: GOVERNANCE cards collapse into one `home.governanceCollapsed` row linking to `/app/groups/:groupId`.
+- V16: each log entry with an accessible chest is one link; `adventureLog.backHome` link at the top.  
+**Decisions:** Separate cookie instead of reusing `mimic_group` so quick expense behaviour cannot change. Relative words come from `Intl.RelativeTimeFormat` (no new strings). Mount-after formatting chosen over a timezone cookie (no first-visit mismatch).  
+**Known gaps / follow-ups:** Report and pixel evidence: `.tmp/ux2/report.md`. Deferral ends on a pathname change only (a `?group=` switch on Home keeps it).

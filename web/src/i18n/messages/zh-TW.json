@@ -341,7 +341,9 @@
       "pickChest": "要記在哪個寶箱？",
       "close": "關閉快速記帳",
       "description": "已優先排列最近成功使用的寶箱。每種寶箱會開啟自己的記帳規則。"
-    }
+    },
+    "overdueContribution": "投入已逾期 <date></date> · <amount></amount>",
+    "governanceCollapsed": "{count, plural, other {還有 {count} 個你沒參與的寶箱 →}}"
   },
   "tasks": {
     "POOLED_CONTRIBUTION": {
@@ -988,7 +990,8 @@
     },
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
-    "loadMore": "載入更多"
+    "loadMore": "載入更多",
+    "backHome": "← 返回首頁"
   },
   "expenseForm": {
     "more": "更多",

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appFetch } from '@/shared/api/app-fetch';
 import { IntlTestProvider, render } from '@/test/render-with-intl';
 import { AdventureLog, milestoneDate } from './adventure-log';
@@ -10,7 +10,9 @@ vi.mock('@/shared/api/app-fetch', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/app-fetch')>()),
   appFetch: vi.fn(),
 }));
-afterEach(() => { cleanup(); vi.mocked(appFetch).mockReset(); });
+afterEach(() => { cleanup(); vi.mocked(appFetch).mockReset(); vi.useRealTimers(); });
+// U13: dates are relative to the browser's today; pin it (midday in UTC+8 and UTC).
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-07T04:00:00.000Z')); });
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const space = '00000000-0000-4000-8000-0000000000ff';
@@ -21,13 +23,16 @@ const rows = [
 ];
 
 describe('adventure log page', () => {
-  it('lists each milestone with its 32 px icon, kind, chest and date, linking only chests that can still be opened', () => {
+  it('lists each milestone with its 32 px icon, kind, chest and date, linking whole entries only to chests that can still be opened', () => {
     render(<AdventureLog initial={{ items: rows, next_cursor: null }} timeZone="Asia/Taipei" />);
     expect(screen.getByRole('heading', { level: 1, name: '冒險日誌' })).toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
-      '結算完成 · 週末露營 · 2026-12-01', '基金封存 · 舊基金 · 2026-11-20', '任務板清空 · 2026-11-10']);
-    expect(within(items[0]).getByRole('link', { name: '週末露營' })).toHaveAttribute('href', `/app/spaces/${space}`);
+      '結算完成 · 週末露營 · 12月1日', '基金封存 · 舊基金 · 11月20日', '任務板清空 · 11月10日']);
+    // V16: the whole entry is the link to its chest.
+    const link = within(items[0]).getByRole('link');
+    expect(link).toHaveAttribute('href', `/app/spaces/${space}`);
+    expect(link).toHaveTextContent('結算完成 · 週末露營 · 12月1日');
     expect(within(items[1]).queryByRole('link')).not.toBeInTheDocument();
     expect(within(items[2]).queryByRole('link')).not.toBeInTheDocument();
     expect(items.map((item) => new URL(item.querySelector('img')!.getAttribute('src')!, 'http://localhost').pathname)).toEqual([
@@ -35,6 +40,25 @@ describe('adventure log page', () => {
       '/pixel-ui/v1/icons/ui/milestone-quest-board-cleared.png']);
     expect(items[0].querySelector('img')).toHaveAttribute('width', '32');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('starts with a link back to Home (V16)', () => {
+    render(<AdventureLog initial={{ items: rows, next_cursor: null }} timeZone="UTC" />);
+    const back = screen.getByRole('link', { name: '← 返回首頁' });
+    expect(back).toHaveAttribute('href', '/app');
+    expect(back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('uses relative words for today and yesterday and keeps the year for other years (U13)', () => {
+    const recent = [
+      { ...rows[2], id: id(7), occurred_at: '2026-12-07T01:00:00.000Z' },
+      { ...rows[2], id: id(8), occurred_at: '2026-12-06T01:00:00.000Z' },
+      { ...rows[2], id: id(9), occurred_at: '2025-12-03T01:00:00.000Z' },
+    ];
+    render(<AdventureLog initial={{ items: recent, next_cursor: null }} timeZone="UTC" />);
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '任務板清空 · 今天', '任務板清空 · 昨天', '任務板清空 · 2025年12月3日']);
+    for (const date of document.querySelectorAll('time')) expect(date.closest('[data-iso-nowrap]')).not.toBeNull();
   });
 
   it('shows a single line without Mimiku when there are no milestones', () => {
@@ -68,7 +92,7 @@ describe('adventure log page', () => {
     expect(milestoneDate('2026-11-30T16:30:00.000Z', 'Not/AZone')).toBe('2026-11-30');
   });
 
-  it.each([['en', 'Quest board cleared · 2026-11-10', 'Adventure log'], ['ja', 'クエストボードをクリア · 2026-11-10', '冒険日誌']] as const)(
+  it.each([['en', 'Quest board cleared · Nov 10', 'Adventure log'], ['ja', 'クエストボードをクリア · 11月10日', '冒険日誌']] as const)(
     'renders the %s catalog strings', (locale, row, title) => {
       const wrapper = ({ children }: { children: ReactNode }) => <IntlTestProvider locale={locale}>{children}</IntlTestProvider>;
       render(<AdventureLog initial={{ items: rows.slice(2), next_cursor: null }} timeZone="UTC" />, { wrapper });

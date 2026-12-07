@@ -5,7 +5,8 @@ import { appFetch } from '@/shared/api/app-fetch';
 import { render } from '@/test/render-with-intl';
 import timing from '../../../public/pixel-ui/v1/motion/motion-timing.json';
 import { MilestoneCelebration } from './milestone-celebration';
-import { celebrationAttribute, celebrationEvent, homePrimaryEndEvent, requestMilestoneCheck } from './milestone-signal';
+import { HomePage } from '../home/home-page';
+import { celebrationAttribute, celebrationDeferredAttribute, celebrationEvent, homePrimaryEndEvent, requestMilestoneCheck } from './milestone-signal';
 
 let pathname = '/app';
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
@@ -270,5 +271,47 @@ describe('milestone celebration overlay', () => {
     expect(events).toEqual([true, false]);
     window.removeEventListener(celebrationEvent, listener);
     scene.remove();
+  });
+});
+
+describe('V7: the class picker goes first, the celebration waits for the next page change', () => {
+  const home = { context: { kind: 'PERSONAL' as const }, generated_at: '2026-12-01T00:00:00.000Z', task_count: 0, cards: [] };
+  const go = (path: string) => { pathname = path; window.history.pushState(null, '', path); };
+  beforeEach(() => go('/app'));
+  afterEach(() => { document.documentElement.removeAttribute(celebrationDeferredAttribute); window.history.pushState(null, '', '/'); });
+
+  it('waits while the picker is open and after it closes on this page, then plays after a page change', async () => {
+    const user = userEvent.setup();
+    pending([settlement()]);
+    vi.mocked(appFetch).mockResolvedValueOnce({ data: { avatar_class: null, avatar_prompt_dismissed: true } });
+    // One profile object: the page change below keeps Home's local choice (the picker stays closed).
+    const avatar = { avatarClass: null, prompt: true };
+    const view = render(<><MilestoneCelebration /><HomePage avatar={avatar} data={home} groups={[]} openQuick={false} /></>);
+    expect(screen.getByRole('dialog', { name: '選擇你的職業' })).toBeInTheDocument();
+    expect(document.documentElement.getAttribute(celebrationDeferredAttribute)).toBe('/app');
+    act(() => requestMilestoneCheck());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.queryByRole('dialog', { name: '結算完成！' })).not.toBeInTheDocument();
+
+    // Closing the picker does not release it on this page.
+    await user.click(screen.getByRole('button', { name: '之後再說' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    act(() => requestMilestoneCheck());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // The next page change plays it.
+    go('/app/tasks');
+    view.rerender(<><MilestoneCelebration /><HomePage avatar={avatar} data={home} groups={[]} openQuick={false} /></>);
+    expect(await screen.findByRole('dialog', { name: '結算完成！' })).toBeInTheDocument();
+    expect(document.documentElement.hasAttribute(celebrationDeferredAttribute)).toBe(false);
+  });
+
+  it('keeps the usual timing without the picker', async () => {
+    pending([settlement()]);
+    render(<><MilestoneCelebration /><HomePage avatar={{ avatarClass: 'bard', prompt: false }} data={home} groups={[]} openQuick={false} /></>);
+    expect(await screen.findByRole('dialog', { name: '結算完成！' })).toBeInTheDocument();
+    expect(document.documentElement.hasAttribute(celebrationDeferredAttribute)).toBe(false);
   });
 });

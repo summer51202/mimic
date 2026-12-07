@@ -7,6 +7,7 @@ import { useState } from "react";
 import { appFetch } from "@/shared/api/app-fetch";
 import { milestonePageSchema, type MilestoneItem, type MilestonePage } from "@/shared/api/milestone-contracts";
 import { nowrapDate } from "@/shared/i18n/nowrap-date";
+import { useFormatDay } from "@/shared/i18n/use-browser-clock";
 import { NavigationIcon } from "@/shared/navigation/navigation-icon";
 import { PixelButton } from "@/shared/ui/pixel-button";
 
@@ -26,17 +27,23 @@ export function milestoneDate(occurredAt: string, timeZone: string) {
 function Row({ item, timeZone }: { item: MilestoneItem; timeZone: string }) {
   const t = useTranslations("adventureLog");
   const view = milestoneKindView[item.kind];
-  const date = milestoneDate(item.occurred_at, timeZone);
+  const formatDay = useFormatDay();
+  const date = formatDay(milestoneDate(item.occurred_at, timeZone));
   const parts = {
     kind: () => <strong>{t(`kind.${view.key}`)}</strong>,
     date: () => nowrapDate(<time dateTime={item.occurred_at}>{date}</time>),
   };
-  return <li className={styles.row} data-milestone-kind={item.kind}>
+  const content = <>
     <span className={styles.icon}><NavigationIcon name={view.icon} size={32} /></span>
     <p>{item.space_name === null ? t.rich("rowPersonal", parts) : t.rich("row", {
       ...parts,
-      chest: () => item.space_id ? <Link href={`/app/spaces/${item.space_id}`}>{item.space_name}</Link> : <span>{item.space_name}</span>,
+      chest: () => <span className={item.space_id ? styles.chest : undefined}>{item.space_name}</span>,
     })}</p>
+  </>;
+  // V16: the whole entry opens its chest; a chest the reader can no longer open (no `space_id`) is plain text.
+  return <li data-milestone-kind={item.kind}>
+    {item.space_id ? <Link className={`${styles.row} ${styles.rowLink}`} href={`/app/spaces/${item.space_id}`}>{content}</Link>
+      : <div className={styles.row}>{content}</div>}
   </li>;
 }
 
@@ -67,6 +74,7 @@ export function AdventureLog({ initial, timeZone }: { initial: MilestonePage; ti
   }
 
   return <section aria-labelledby="adventure-log-title" className={styles.page}>
+    <Link className={styles.back} href="/app">{t("backHome")}</Link>
     <h1 className={styles.title} id="adventure-log-title">{t("title")}</h1>
     {items.length === 0 ? <p className={styles.empty}>{t("empty")}</p>
       : <ol className={styles.list}>{items.map((item) => <Row item={item} key={item.id} timeZone={timeZone} />)}</ol>}

@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
 
-import { selectGroupId } from "@/features/groups/group-selection";
 import { listGroups } from "@/features/groups/group-queries";
 import { loadHome, loadHomeAvatar } from "@/features/home/home-queries";
 import { HomePage } from "@/features/home/home-page";
+import { homeContextCookie, resolveHomeGroup } from "@/features/home/home-context";
 import { AppReadFailure } from "@/shared/ui/app-read-failure";
 import '@/features/home/home.css';
 
@@ -28,8 +28,11 @@ export default async function AppPage({ searchParams }: AppPageProps) {
   }
   const urlGroup = Array.isArray(params.group) ? params.group[0] : params.group;
   const quick = (Array.isArray(params.quick) ? params.quick[0] : params.quick) === '1';
-  const selectedGroupId = urlGroup ? selectGroupId(urlGroup, undefined, groups)
-    : quick ? selectGroupId(undefined, cookieStore.get(groupPreferenceCookie)?.value, groups) : null;
+  const selectedGroupId = resolveHomeGroup({
+    urlGroup, quick, groups,
+    quickGroup: cookieStore.get(groupPreferenceCookie)?.value,
+    homeContext: cookieStore.get(homeContextCookie)?.value,
+  });
   let home, avatar;
   try { [home, avatar] = await Promise.all([loadHome(selectedGroupId ?? undefined), loadHomeAvatar()]); }
   catch (error) { return <AppReadFailure error={error} />; }

@@ -8,7 +8,8 @@ import { useEffect } from 'react';
 import type { TaskCenter as TaskCenterData } from '@/shared/api/home-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
-import { formatGeneratedAt } from '@/shared/ui/format-generated-at';
+import { GeneratedAt } from '@/shared/ui/generated-at';
+import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { useOnline } from '../personal-expenses/use-online';
 import { requestMilestoneCheck } from '../milestones/milestone-signal';
 
@@ -25,6 +26,7 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
   const t = useTranslations('tasks');
   const common = useTranslations('common');
   const money = useFormatMoney();
+  const formatDay = useFormatDay();
   const online = useOnline();
   // Phase milestones §5.1: every task read may have cleared the quest board.
   useEffect(() => { requestMilestoneCheck(); }, [data.generated_at]);
@@ -34,7 +36,7 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
     {!data.items.length ? <PixelPanel><h2>{t('empty')}</h2><p>{t('emptyDescription')}</p></PixelPanel>
       : <section aria-label={t('list')} className="task-center__list">{data.items.map((task) => {
         const urgency = task.urgency === 'ATTENTION' ? t('attention')
-          : task.due_on ? t.rich(task.urgency === 'OVERDUE' ? 'overdueDated' : 'todoDated', { date: task.due_on, nowrap: nowrapDate })
+          : task.due_on ? t.rich(task.urgency === 'OVERDUE' ? 'overdueDated' : 'todoDated', { date: formatDay(task.due_on), nowrap: nowrapDate })
             : t(task.urgency === 'OVERDUE' ? 'overdue' : 'todo');
         return <Link className={`task-card task-card--${task.urgency.toLowerCase()}`} href={task.href} key={task.id}>
           <div className="task-card__icon"><LedgerIcon name={taskIcons[task.kind]} /></div>
@@ -46,6 +48,6 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
           <strong>{money(task.amount_minor, task.space.currency)}</strong><span aria-hidden="true">{t('openChest')}</span>
         </Link>;
       })}</section>}
-    <small className="task-center__generated">{common.rich('asOf', { nowrap: nowrapDate, date: () => <>{formatGeneratedAt(data.generated_at)}</> })}</small>
+    <small className="task-center__generated">{common.rich('asOf', { nowrap: nowrapDate, date: () => <GeneratedAt value={data.generated_at} /> })}</small>
   </main>;
 }

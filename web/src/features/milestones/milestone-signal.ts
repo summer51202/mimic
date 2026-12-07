@@ -28,3 +28,24 @@ export function setCelebrationActive(active: boolean) {
   document.documentElement.toggleAttribute(celebrationAttribute, active);
   window.dispatchEvent(new CustomEvent(celebrationEvent, { detail: { active } }));
 }
+
+/**
+ * V7: while set on `<html>`, celebrations wait. The value is the page they wait out: the next page
+ * change (a different pathname) clears it and the overlay reads `pending` as usual.
+ */
+export const celebrationDeferredAttribute = 'data-celebration-deferred';
+
+/** Used by Home while the class picker is (or was, during this page view) shown. */
+export function deferCelebrationUntilNavigation() {
+  if (typeof document !== 'undefined') document.documentElement.setAttribute(celebrationDeferredAttribute, window.location.pathname);
+}
+
+/** True while a deferral holds for the current page; a deferral from an earlier page is cleared. */
+export function celebrationDeferred() {
+  if (typeof document === 'undefined') return false;
+  const page = document.documentElement.getAttribute(celebrationDeferredAttribute);
+  if (page === null) return false;
+  if (page === window.location.pathname) return true;
+  document.documentElement.removeAttribute(celebrationDeferredAttribute);
+  return false;
+}

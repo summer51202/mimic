@@ -2,8 +2,10 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { appFetch } from '@/shared/api/app-fetch';
 import { render } from '@/test/render-with-intl';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './home-page';
+import { homeContextCookie } from './home-context';
+import { celebrationDeferredAttribute } from '../milestones/milestone-signal';
 
 vi.mock('@/shared/api/app-fetch', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/app-fetch')>()),
@@ -141,3 +143,91 @@ describe('Phase Avatar motion on Home', () => {
     expect(frames(container, 30_000)).toEqual(new Set(['0']));
   });
 });
+
+describe('UX track 2 on Home', () => {
+  const group = { id: '00000000-0000-4000-8000-0000000000a1', name: '室友', group_type: 'FRIENDS', default_currency: 'TWD', status: 'active' };
+  const pooled = (n: number, timing: 'UPCOMING' | 'DUE' | 'OVERDUE') => ({ access: 'PARTICIPANT' as const, id: `00000000-0000-4000-8000-00000000010${n}`,
+    name: `基金${n}`, mode: 'POOLED_FUND' as const, currency: 'TWD' as const, status: 'ACTIVE' as const, recent_activity: [], latest_recorded: null,
+    book_balance_minor: '1000', pending_reimbursement_minor: '0', available_balance_minor: '1000', shortfall_minor: '0',
+    next_occurrence: { id: `00000000-0000-4000-8000-00000000020${n}`, due_on: timing === 'OVERDUE' ? '2026-12-01' : '2026-12-07', amount_minor: '500', timing } });
+  const governance = (n: number) => ({ access: 'GOVERNANCE' as const, id: `00000000-0000-4000-8000-00000000030${n}`, name: `別人的${n}`,
+    mode: 'SHARED_EXPENSES' as const, status: 'ACTIVE' as const });
+  const groupHome = (cards: object[]) => ({ ...response, context: { kind: 'GROUP' as const, id: group.id, name: group.name }, cards }) as never;
+  const cookie = () => document.cookie.split(';').map((entry) => entry.trim()).find((entry) => entry.startsWith(`${homeContextCookie}=`))?.split('=')[1];
+
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-07T04:00:00.000Z')); });
+  afterEach(() => {
+    vi.useRealTimers();
+    document.cookie = `${homeContextCookie}=; Max-Age=0; Path=/`;
+    document.documentElement.removeAttribute(celebrationDeferredAttribute);
+  });
+
+  it('puts the context tabs above the scene (V2)', () => {
+    const { container } = render(<HomePage data={response} groups={[group]} openQuick={false} />);
+    const tabs = screen.getByRole('navigation', { name: '切換財務情境' });
+    expect(tabs).toHaveClass('space-home-contexts');
+    expect(tabs.compareDocumentPosition(container.querySelector('[data-home-content]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('.space-home')!.firstElementChild).toBe(tabs);
+  });
+
+  it('remembers the context shown and the one chosen, personal included (V2)', async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined });
+    const view = render(<HomePage data={groupHome([])} groups={[group]} openQuick={false} />);
+    expect(cookie()).toBe(group.id);
+    view.unmount();
+    render(<HomePage data={response} groups={[group]} openQuick={false} />);
+    expect(cookie()).toBe('personal');
+    document.cookie = `${homeContextCookie}=x; Path=/`;
+    await user.click(screen.getByRole('link', { name: '我的寶箱' }));
+    expect(cookie()).toBe('personal');
+    await user.click(screen.getByRole('link', { name: '室友' }));
+    expect(cookie()).toBe(group.id);
+  });
+
+  it('marks an overdue next contribution with the overdue sentence and style (V10)', () => {
+    render(<HomePage data={groupHome([pooled(1, 'OVERDUE'), pooled(2, 'DUE')])} groups={[group]} openQuick={false} />);
+    const overdue = screen.getByRole('link', { name: /基金1/ });
+    expect(overdue).toHaveClass('space-card--overdue');
+    const sentence = overdue.querySelector('.space-card__overdue')!;
+    expect(sentence.textContent).toMatch(/^投入已逾期 12月1日 · /);
+    expect(overdue).not.toHaveTextContent('下次投入');
+    const due = screen.getByRole('link', { name: /基金2/ });
+    expect(due).not.toHaveClass('space-card--overdue');
+    expect(due.textContent).toMatch(/下次投入 今天 · /);
+  });
+
+  it('collapses chests the reader only governs into one row to the party page (U15)', () => {
+    render(<HomePage data={groupHome([governance(1), pooled(1, 'DUE'), governance(2)])} groups={[group]} openQuick={false} />);
+    expect(screen.queryByText('別人的1')).not.toBeInTheDocument();
+    expect(screen.queryByText(/僅群組治理資訊/)).not.toBeInTheDocument();
+    const row = screen.getByRole('link', { name: '還有 2 個你沒參與的寶箱 →' });
+    expect(row).toHaveAttribute('href', `/app/groups/${group.id}`);
+    expect(screen.getAllByRole('link').filter((link) => link.classList.contains('space-home-governance'))).toHaveLength(1);
+    // After the participant cards.
+    expect(screen.getByRole('link', { name: /基金1/ }).compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('orders the chest cards with the ones needing attention first (V3)', () => {
+    render(<HomePage data={groupHome([pooled(2, 'DUE'), pooled(1, 'OVERDUE')])} groups={[group]} openQuick={false} />);
+    expect([...document.querySelectorAll('.space-card h2')].map((heading) => heading.textContent)).toEqual(['基金1', '基金2']);
+  });
+
+  it('shows the as-of time in the browser timezone, without UTC (V8)', () => {
+    render(<HomePage data={response} groups={[]} openQuick={false} />);
+    const asOf = document.querySelector('.space-home-generated time')!;
+    expect(asOf).toHaveAttribute('dateTime', response.generated_at);
+    expect(asOf.textContent).not.toMatch(/UTC/);
+    expect(asOf.textContent).toMatch(/^9月1[12]日 \d{2}:\d{2}$/);
+  });
+
+  it('holds celebrations while the class picker is shown (V7)', () => {
+    render(<HomePage avatar={{ avatarClass: null, prompt: true }} data={response} groups={[]} openQuick={false} />);
+    expect(document.documentElement.hasAttribute(celebrationDeferredAttribute)).toBe(true);
+  });
+
+  it('does not hold celebrations without the class picker (V7)', () => {
+    render(<HomePage avatar={{ avatarClass: 'bard', prompt: false }} data={response} groups={[]} openQuick={false} />);
+    expect(document.documentElement.hasAttribute(celebrationDeferredAttribute)).toBe(false);
+  });
+});
+

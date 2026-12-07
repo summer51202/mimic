@@ -12,7 +12,7 @@ import { drawFrame, loadSheet, playSceneFrames } from "@/shared/scene/sprite";
 import { PixelButton } from "@/shared/ui/pixel-button";
 
 import { milestoneKindView } from "./milestone-kinds";
-import { homePrimaryEndEvent, milestoneCheckEvent, setCelebrationActive } from "./milestone-signal";
+import { celebrationDeferred, homePrimaryEndEvent, milestoneCheckEvent, setCelebrationActive } from "./milestone-signal";
 import styles from "./milestone-celebration.module.css";
 
 type Shown = { items: MilestoneItem[]; total: number };
@@ -65,6 +65,8 @@ export function createCelebrationStore() {
 
   async function check(): Promise<void> {
     if (current) return;
+    // V7: the class picker is (or was, on this page) shown; wait for the next page change.
+    if (celebrationDeferred()) return;
     if (inFlight) {
       again = true;
       return;
@@ -84,7 +86,7 @@ export function createCelebrationStore() {
       const fresh = parsed.data.items.filter((item) => !seen!.has(item.id));
       if (!fresh.length || navigator.onLine === false || current) return;
       // One screen at a time: another modal (for example the class picker) goes first.
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]") || celebrationDeferred()) return;
       set({ items: fresh, total: parsed.data.total - (parsed.data.items.length - fresh.length) });
     } catch {
       // Silent by design (spec §4.3).

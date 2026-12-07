@@ -341,7 +341,9 @@
       "pickChest": "Which chest is this for?",
       "close": "Close quick expense",
       "description": "Your last used chest comes first. Each chest opens its own expense form."
-    }
+    },
+    "overdueContribution": "Contribution overdue <nowrap><date></date></nowrap> · <amount></amount>",
+    "governanceCollapsed": "{count, plural, one {# more chest you're not part of →} other {# more chests you're not part of →}}"
   },
   "tasks": {
     "POOLED_CONTRIBUTION": {
@@ -988,7 +990,8 @@
     },
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "backHome": "← Back to home"
   },
   "expenseForm": {
     "more": "More",

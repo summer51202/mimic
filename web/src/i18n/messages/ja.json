@@ -341,7 +341,9 @@
       "pickChest": "どの宝箱に記録しますか？",
       "close": "クイック記録を閉じる",
       "description": "最近使った宝箱を先頭に表示しています。宝箱ごとに専用の記録フォームが開きます。"
-    }
+    },
+    "overdueContribution": "入金期限超過 <nowrap><date></date></nowrap> · <amount></amount>",
+    "governanceCollapsed": "{count, plural, other {参加していない宝箱があと {count} 個あります →}}"
   },
   "tasks": {
     "POOLED_CONTRIBUTION": {
@@ -988,7 +990,8 @@
     },
     "row": "<kind></kind> · <chest></chest> · <date></date>",
     "rowPersonal": "<kind></kind> · <date></date>",
-    "loadMore": "もっと見る"
+    "loadMore": "もっと見る",
+    "backHome": "← ホームに戻る"
   },
   "expenseForm": {
     "more": "その他",
