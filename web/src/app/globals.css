@@ -353,3 +353,7 @@ img[src*="/pixel-ui/"] {
 :is(.shared-participant-list, .pooled-participants) .board-participant > span:last-child {
   min-width: 0;
 }
+/* A participant's role label moves to the next line whole; it never breaks inside. */
+.board-participant__role {
+  white-space: nowrap;
+}

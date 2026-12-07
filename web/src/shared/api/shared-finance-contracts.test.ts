@@ -19,13 +19,13 @@ const expense = {
 };
 
 describe('shared finance wire contracts', () => {
-  it('reads a participant avatar class, treating a missing, null or unknown one as no class', () => {
+  it('requires the participant avatar class field, treating null or an unknown class as no class', () => {
     const row = { id: a, user_id: b, display_name: '阿美', role: 'PARTICIPANT', effective_from: '2026-01-01', effective_to: null };
     expect(sharedParticipantSchema.parse({ ...row, avatar_class: 'bard' }).avatar_class).toBe('bard');
     expect(sharedParticipantSchema.parse({ ...row, avatar_class: null }).avatar_class).toBeNull();
     expect(sharedParticipantSchema.parse({ ...row, avatar_class: 'knight' }).avatar_class).toBeNull();
-    const older = sharedParticipantSchema.parse(row);
-    expect(older).toHaveProperty('avatar_class', null);
+    expect(() => sharedParticipantSchema.parse(row)).toThrow();
+    expect(() => sharedParticipantSchema.parse({ ...row, avatar_class: undefined })).toThrow();
     expect(() => sharedParticipantSchema.parse({ ...row, avatar_class: 3 })).toThrow();
     expect(() => sharedParticipantSchema.parse({ ...row, avatar_class: null, extra: true })).toThrow();
   });

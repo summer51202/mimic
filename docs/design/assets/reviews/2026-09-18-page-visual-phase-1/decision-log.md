@@ -648,3 +648,10 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Web ships first: the Web contract reads `avatar_class` as nullable and optional, and a missing, null or unknown value all mean "no class yet". Deploy order: Web, then API.
 - Demo data is unchanged: demo accounts without a class show the empty slot, which is a valid state.
 - The row layout rules of both boards are unchanged, so the portrait's 60 px (48 px + gap) shows up in the existing rules: on the pooled board the end-participation button already took the width of the widest line in the row (grid with `justify-content: space-between`), so it widens by up to 60 px when the name line is the widest; on the shared board at 768 and 1024 px the row is narrow (the desktop navigation takes width), so where a short name and both role buttons just fitted on one line, the name now wraps and the two buttons stack. Left edges and order of the buttons are unchanged on the pooled board; nothing is truncated or pushed out. Reviewed on 2026-12-04: kept as is.
+
+### Participant boards: stacked rows on narrow boards, whole role labels — 2026-12-07
+
+- The shared-expense board's list (`.shared-participant-list`) is an inline-size container. Below 50rem (800 px) of list width its rows stack as on phones: portrait, name and role on the first line, the role buttons below. The list is 628 px at 1024 (beside the desktop rail) and 868 px at 1280, so 1024 and narrower stack and 1280/1440 are unchanged. The container is the list, not the shared `.board` notebook.
+- The role in "name · role" sits in `.board-participant__role` with `white-space: nowrap` on both boards, so 「參與者」／「参加者」 moves to the next line whole instead of splitting. This also changes 360 px zh-TW/ja (the baseline split the role there); accepted by Ed.
+- The pooled board's rows were already a grid with the button below the name, so its layout is unchanged; only the role span was added.
+- `participants[].avatar_class` is now required in the Web contract (nullable; unknown values still read as no class). The API sends it since `fd5753e`.

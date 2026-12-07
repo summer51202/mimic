@@ -2917,3 +2917,14 @@
 - `ParticipantPortrait`：照 `member-roster.tsx` 的頭像與讀屏文字（`avatar.rosterAlt`／空格＋visually-hidden `avatar.rosterAltNone`）。兩塊公告板把頭像和「名字・角色」包進 `.board-participant`（flex、置中、名字 `min-width: 0` 可換行），按鈕位置不變。
 **Decisions:** 包一層 `<span class="board-participant">`，不改 li 本身的版面，所以兩塊公告板原本的按鈕排列（寬版靠右、窄版換到下一行）完全照舊；用 span 而不是 div，避開 `.shared-participant-list > li > div`（按鈕群組）的規則。CSS 放在 globals.css 原本的公告板規則旁邊，兩個頁面共用。
 **Known gaps / follow-ups:** 版面規則沒改，所以頭像多出的 60px 會反映在既有規則上：共同資金的「結束參與」按鈕本來就跟著該列最寬的一行變寬（最多 +60px）；共同分帳在 768／1024 列寬較窄，原本剛好一行放得下的短名稱＋兩個按鈕，現在名稱換行、按鈕疊成兩行。沒有截斷或擠出；2026-12-04 審閱後決定維持現狀（見 decision-log）。部署順序：先上 web，再上 api。驗證與報告見 `.tmp/board-avatar/report.md`。未 commit。
+
+## 2026-12-07 — Tidy 2: required participant avatar_class, stacked shared board on narrow widths
+
+**Task:** make `participants[].avatar_class` required in the web contract and stop the shared-expense participant board from squeezing rows at 768/1024.  
+**Scope:** `web/src/shared/api/shared-finance-contracts.ts` (+test), participant fixtures in pooled/shared query and correction tests, `web/src/features/shared-expenses/shared.css`, `web/src/features/shared-settlements/shared-lifecycle-panel.tsx`, `web/src/features/pooled-funds/pooled-workspace.tsx`, `web/src/app/globals.css`  
+**What changed:**
+- `sharedParticipantSchema.avatar_class` is now required (nullable, unknown → null); a missing field fails parsing. Pooled uses the same schema and the same `/spaces/:id/participants` endpoint, which returns the field since fd5753e.
+- `.shared-participant-list` is an inline-size container; at `max-width: 50rem` its rows stack like the ≤640px layout.
+- Role labels are wrapped in `.board-participant__role` (`white-space: nowrap`) so they never break mid-word.  
+**Decisions:** Threshold 800px: the list is 628px at 1024 (stacks) and 868px at 1280 (stays inline); the longest measured row was 610px. Container is the list, not the shared `.board`. Pooled rows are already a grid with the action below, so pooled CSS is unchanged; only its role label gets the span.  
+**Known gaps / follow-ups:** The role fix also changes shared 360px zh-TW/ja (the baseline split the role there); accepted by Ed on 2026-12-07. The pooled board split the role at 360px zh-TW/ja in its first row; the same role span was applied in `pooled-workspace.tsx` (agreed with Ed on 2026-12-07). Report: `.tmp/tidy2/report.md`.

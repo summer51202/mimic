@@ -15,8 +15,8 @@ const signedAmountRowSchema = z.object({ user_id: uuid, amount_minor: canonicalS
 export const sharedParticipantSchema = z.object({
   id: uuid, user_id: uuid, display_name: z.string().min(1), role: z.enum(['MANAGER', 'PARTICIPANT']),
   effective_from: z.iso.date(), effective_to: z.iso.date().nullable(),
-  // Optional until the API sends it (web ships first); a missing field means no class chosen.
-  avatar_class: avatarClassFieldSchema.optional().transform(value => value ?? null),
+  // Required: the field must be present (fd5753e); null or an unknown class means no class chosen.
+  avatar_class: avatarClassFieldSchema,
 }).strict();
 
 export const sharedExpenseSchema = expenseRecordSchema.extend({

@@ -80,8 +80,8 @@ function fixture({ role = 'MANAGER', status = 'ACTIVE', viewer = owner }: {
       { user_id: member, display_name: '小美', mimic_id: 'MIMIC-CCCC-DDDD', role: 'member', status: 'active', avatar_class: null },
     ],
     participants: [
-      { id: owner, user_id: owner, display_name: '小明', role: 'MANAGER', effective_from: '2026-09-01', effective_to: null },
-      { id: member, user_id: member, display_name: '小美', role: 'PARTICIPANT', effective_from: '2026-09-01', effective_to: null },
+      { id: owner, user_id: owner, display_name: '小明', role: 'MANAGER', effective_from: '2026-09-01', effective_to: null, avatar_class: null },
+      { id: member, user_id: member, display_name: '小美', role: 'PARTICIPANT', effective_from: '2026-09-01', effective_to: null, avatar_class: null },
     ],
     terms: [{ id: owner, canonical_id: owner, kind: 'CATEGORY', scope: 'SYSTEM', name: '餐飲', status: 'ACTIVE', version: 1 }],
     workspace: pooledWorkspaceSchema.parse(workspace),

@@ -62,7 +62,7 @@ export function SharedLifecyclePanel({ space, currentUserId, participants, membe
     {error && <p role="alert">{error}</p>}
     <ul className="shared-participant-list">{participants.filter(person => person.effective_to === null).map(person => <li key={person.id}>
       <span className="board-participant"><ParticipantPortrait name={person.display_name} avatarClass={person.avatar_class} /><span>{t.rich('participantWithRole', {
-        name: () => <>{person.display_name}</>, role: () => <>{person.role === 'MANAGER' ? t('keeper') : t('participant')}</>,
+        name: () => <>{person.display_name}</>, role: () => <span className="board-participant__role">{person.role === 'MANAGER' ? t('keeper') : t('participant')}</span>,
       })}</span></span>
       {active && manager && person.user_id !== currentUserId && <div>
         <PixelButton emphasis="ghost" aria-label={t(person.role === 'MANAGER' ? 'makeParticipantFor' : 'makeKeeperFor', { name: person.display_name })} disabled={busy || !online}

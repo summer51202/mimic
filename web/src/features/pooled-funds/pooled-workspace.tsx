@@ -293,7 +293,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
 
     <PixelNotebook variant="wood" className="pooled-participants-board" titleId="pooled-participants-title"><div className="pooled-section-heading"><div><p>{t('participantsEyebrow')}</p><h2 id="pooled-participants-title">{t('participantsHeading')}</h2></div></div>
       <ul className="pooled-participants">{data.participants.filter((person) => person.effective_to === null).map((person) => <li key={person.id}><span className="board-participant"><ParticipantPortrait name={person.display_name} avatarClass={person.avatar_class} /><span>{t.rich('participantWithRole', {
-        name: () => <>{person.display_name}</>, role: () => <>{person.role === 'MANAGER' ? t('keeper') : t('participant')}</>,
+        name: () => <>{person.display_name}</>, role: () => <span className="board-participant__role">{person.role === 'MANAGER' ? t('keeper') : t('participant')}</span>,
       })}</span></span>
         {manager && person.user_id !== currentUserId && <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void participantMutation(`/api/app/spaces/${space.id}/participants/${person.id}/end`, { version: space.version }, t('participantEnded', { name: person.display_name }))}>{t('endParticipation')}</PixelButton>}</li>)}</ul>
       {active && manager && candidates.length > 0 && <div className="pooled-add"><label className="pixel-field">{t('addParticipant')}<select aria-label={t('addParticipant')} className="pixel-field__input" value={selectedParticipant} onChange={(event) => setSelectedParticipant(event.target.value)}>

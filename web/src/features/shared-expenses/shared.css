@@ -105,6 +105,19 @@
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(max-content, 1fr)) auto;
 }
 
+/* The board is narrow beside the desktop rail (1024px) as well as on phones, so its rows
+   stack by the list's own width, as they do in the max-width: 640px block below. */
+.shared-participant-list {
+  container-type: inline-size;
+}
+
+@container (max-width: 50rem) {
+  .shared-participant-list > li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .shared-participant-list > li > div,
 .shared-expense-actions > div {
   display: flex;
