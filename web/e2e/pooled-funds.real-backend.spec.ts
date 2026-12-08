@@ -207,12 +207,12 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await page.reload();
     await settleHydration(page);
     await page.getByRole('button', { name: '新增基金支出' }).click();
-    await expect(page.getByText(/未提交草稿/)).toBeVisible();
+    await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
     await expect(page.getByLabel('支出名稱')).toBeDisabled();
-    await page.getByRole('button', { name: '檢視草稿' }).click();
+    await page.getByRole('button', { name: '檢查草稿' }).click();
     await expect(page.getByLabel('支出名稱')).toHaveValue('離線基金草稿');
     await page.getByRole('button', { name: '丟棄草稿' }).click();
-    await expect(page.getByText(/未提交草稿/)).toHaveCount(0);
+    await expect(page.getByText(/還沒送出的草稿/)).toHaveCount(0);
     await page.getByRole('button', { name: '關閉', exact: true }).click();
     await expect(page.getByTestId('pooled-book')).toHaveText('$1.00');
 

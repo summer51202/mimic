@@ -23,7 +23,7 @@ it('updates only versioned private metadata and keeps the same UUID on retry', a
   await userEvent.clear(screen.getByRole('textbox', { name: '私人備註' }));
   await userEvent.type(screen.getByRole('textbox', { name: '私人備註' }), '新備註');
   await userEvent.click(screen.getByRole('button', { name: '儲存私人資訊' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('相同內容重試');
+  expect(await screen.findByRole('alert')).toHaveTextContent('用相同內容再試一次');
   await userEvent.click(screen.getByRole('button', { name: '儲存私人資訊' }));
   await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(2));
   const first = JSON.parse(mocks.request.mock.calls[0][1].body);
@@ -42,7 +42,7 @@ it('keeps input on a stale version and reloads before retrying', async () => {
   await userEvent.clear(screen.getByRole('textbox', { name: '私人備註' }));
   await userEvent.type(screen.getByRole('textbox', { name: '私人備註' }), '我的修改');
   await userEvent.click(screen.getByRole('button', { name: '儲存私人資訊' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('資料版本已變更');
+  expect(await screen.findByRole('alert')).toHaveTextContent('這筆紀錄已被修改過');
   await userEvent.click(screen.getByRole('button', { name: '重新讀取最新資料' }));
   expect(reload).toHaveBeenCalledOnce();
   expect(screen.getByText(/另一視窗/)).toBeVisible();

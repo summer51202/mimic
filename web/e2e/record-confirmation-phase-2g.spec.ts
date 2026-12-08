@@ -125,13 +125,13 @@ test("private references, settlement and contributions leave the companion hidde
   await page.getByRole("button", { name: "儲存私人資訊" }).click();
   await expect(page.getByText("更新私人備註")).toBeVisible();
   await expect(companion(page)).toBeHidden();
-  await page.getByRole("button", { name: "移除私人參照－可參照的共同支出" }).click();
+  await page.getByRole("button", { name: "移除帳本連結－可參照的共同支出" }).click();
   await page.getByRole("button", { name: "確認移除" }).click();
-  await expect(page.getByRole("status")).toContainText("已移除私人參照");
+  await expect(page.getByRole("status")).toContainText("已移除帳本連結");
   await expect(companion(page)).toBeHidden();
   await page.goto(urlFor("shared", shared));
-  await page.getByRole("button", { name: "開始結算批次" }).click();
-  await page.getByRole("button", { name: "建立批次並鎖定期間" }).click();
+  await page.getByRole("button", { name: "開始結算", exact: true }).click();
+  await page.getByRole("button", { name: "開始結算並鎖定期間" }).click();
   await expect(page.getByText("已完成", { exact: true })).toBeVisible();
   await expect(companion(page)).toBeHidden();
   await page.goto(urlFor("pooled", pooled));

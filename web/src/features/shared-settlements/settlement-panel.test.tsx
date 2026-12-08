@@ -27,7 +27,7 @@ it('defaults the settlement cutoff to today in the financial-space timezone', as
   vi.setSystemTime(new Date('2026-09-11T00:30:00.000Z'));
   render(<SettlementPanel spaceId={a} spaceVersion={2} currency="TWD" timezone="America/Los_Angeles" currentUserId={a} manager batches={[]} nameFor={() => '阿明'} onChanged={vi.fn()} />);
 
-  fireEvent.click(screen.getByRole('button', { name: '開始結算批次' }));
+  fireEvent.click(screen.getByRole('button', { name: '開始結算' }));
 
   expect(screen.getByLabelText('結算截止日')).toHaveValue('2026-09-10');
 });
@@ -35,11 +35,11 @@ it('defaults the settlement cutoff to today in the financial-space timezone', as
 it('shows manager batch controls and payer-owned sent confirmation', async () => {
   mocks.request.mockResolvedValue({ data: batch() });
   render(<SettlementPanel spaceId={a} spaceVersion={2} currency="TWD" timezone="Asia/Taipei" currentUserId={b} manager batches={[batch()]} nameFor={id => id === a ? '阿明' : '阿美'} onChanged={vi.fn()} />);
-  expect(screen.getByText(/使用者自行確認/)).toBeVisible();
+  expect(screen.getByText(/由大家自己確認/)).toBeVisible();
   expect(screen.getByText('進行中', { exact: true })).toBeVisible();
   expect(screen.getByText('待付款', { exact: true })).toBeVisible();
-  expect(screen.getByRole('button', { name: '開始結算批次' })).toBeVisible();
-  expect(screen.getByRole('button', { name: '取消批次' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '開始結算' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '取消這次結算' })).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: '確認已付款' }));
   await waitFor(() => expect(mocks.request).toHaveBeenCalled());
   const [path, options] = mocks.request.mock.calls[0];
@@ -52,8 +52,8 @@ it('shows received only to the recipient after sent and hides manager actions fr
   expect(screen.getByRole('button', { name: '確認已收款' })).toBeVisible();
   expect(screen.getByText('已付款，待收款', { exact: true })).toBeVisible();
   expect(screen.queryByRole('button', { name: '確認已付款' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: '開始結算批次' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: '取消批次' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '開始結算' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '取消這次結算' })).not.toBeInTheDocument();
 });
 
 it('labels completed and canceled batches and received transfers', () => {

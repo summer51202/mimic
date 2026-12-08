@@ -162,7 +162,7 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
           await expect(page.locator("header").first()).toHaveCSS("height", "64px");
           if (mode === "personal") {
-            await icon(page.getByText("來源已鎖定").locator("img"), "status-lock", 32, dpr);
+            await icon(page.getByText("原始紀錄已鎖定").locator("img"), "status-lock", 32, dpr);
           } else {
             await expect(page.getByRole("link", { name: "共同群組", exact: true }).filter({ visible: true })).toHaveAttribute("aria-current", "page");
           }

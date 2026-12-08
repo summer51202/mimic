@@ -133,6 +133,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Non-participant row: Chinese wraps only at the spaces around the dots, so the last phrase stays whole. */
+.shared-space-list > li > div > span:lang(zh) {
+  word-break: keep-all;
+}
+
 .shared-space-list a:focus-visible {
   outline: 3px solid var(--mimic-color-focus);
   outline-offset: 3px;

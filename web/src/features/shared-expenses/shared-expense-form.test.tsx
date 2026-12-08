@@ -49,9 +49,9 @@ describe('SharedExpenseForm', () => {
     await userEvent.clear(screen.getByLabelText('支出名稱'));
     await userEvent.type(screen.getByLabelText('支出名稱'), '車票');
     await userEvent.click(screen.getByRole('button', { name: '儲存修改' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('期間已永久鎖定');
+    expect(await screen.findByRole('alert')).toHaveTextContent('已結算完成並永久鎖定');
     expect(screen.getByLabelText('支出名稱')).toHaveValue('車票');
-    await userEvent.click(screen.getByRole('button', { name: '建立不可變更的更正' }));
+    await userEvent.click(screen.getByRole('button', { name: '新增更正（新增後不能修改）' }));
     expect(correction).toHaveBeenCalled();
   });
 
@@ -63,8 +63,8 @@ describe('SharedExpenseForm', () => {
       payers: [{ user_id: a, amount_minor: '100' }], allocations: [{ user_id: a, amount_minor: '50' }, { user_id: b, amount_minor: '50' }] };
     render(<SharedExpenseForm groupId={b} spaceId={a} spaceVersion={2} writable currency="TWD" timezone="Asia/Taipei" currentUserId={a} participants={participants} terms={[]} record={record} lockKind="PENDING" onSaved={vi.fn()} onCorrection={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: '儲存修改' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('結算批次暫時鎖定');
-    expect(screen.queryByRole('button', { name: '建立不可變更的更正' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('這段期間正在結算，暫時不能修改');
+    expect(screen.queryByRole('button', { name: '新增更正（新增後不能修改）' })).not.toBeInTheDocument();
   });
 
   it('never posts while offline', async () => {
@@ -92,10 +92,10 @@ describe('SharedExpenseForm', () => {
     first.unmount();
 
     render(<SharedExpenseForm groupId={b} spaceId={a} spaceVersion={2} writable currency="TWD" timezone="Asia/Taipei" currentUserId={a} participants={participants} terms={[]} onSaved={vi.fn()} />);
-    expect(await screen.findByText(/找到這個寶箱的未提交草稿/)).toBeVisible();
+    expect(await screen.findByText(/這個寶箱有一份還沒送出的草稿/)).toBeVisible();
     expect(screen.getByLabelText('支出名稱')).toBeDisabled();
     expect(mocks.request).toHaveBeenCalledTimes(1);
-    await userEvent.click(await screen.findByRole('button', { name: '檢視草稿' }));
+    await userEvent.click(await screen.findByRole('button', { name: '檢查草稿' }));
     expect(screen.getByLabelText('支出名稱')).toHaveValue('晚餐');
     await userEvent.click(screen.getByRole('button', { name: '重新送出草稿' }));
     await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(2));
@@ -110,8 +110,8 @@ describe('SharedExpenseForm', () => {
     });
     render(<SharedExpenseForm groupId={b} spaceId={a} spaceVersion={2} writable currency="TWD" timezone="Asia/Taipei" currentUserId={a}
       participants={[participants[0], { ...participants[1], effective_to: '2026-09-13' }]} terms={[]} onSaved={vi.fn()} />);
-    await userEvent.click(await screen.findByRole('button', { name: '檢視草稿' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('參與權限已變更');
+    await userEvent.click(await screen.findByRole('button', { name: '檢查草稿' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('參與者已變更');
     expect(screen.getByRole('button', { name: '確認記帳' })).toBeDisabled();
     expect(screen.getByLabelText('支出名稱')).toHaveValue('');
   });

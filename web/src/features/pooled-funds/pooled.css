@@ -26,6 +26,8 @@
 .pooled-occurrences { margin-inline-start: var(--mimic-space-3); }
 .pooled-occurrences > li { align-items: center; grid-template-columns: minmax(0, 1fr) auto; }
 .pooled-row-heading > div, .pooled-occurrences > li > div:first-child, .pooled-ledger > li > div:first-child, .pooled-space-list :where(a, div) { display: grid; gap: var(--mimic-space-1); min-width: 0; }
+/* Non-participant row: Chinese wraps only at the spaces around the dots, so the last phrase stays whole. */
+.pooled-space-list > li > div > span:lang(zh) { word-break: keep-all; }
 .pooled-space-list a { min-height: 2.75rem; }
 .pooled-space-list a:focus-visible { outline: 3px solid var(--mimic-color-focus); outline-offset: 3px; }
 .pooled-status { border: 2px solid var(--mimic-color-line); padding: var(--mimic-space-1) var(--mimic-space-2); }

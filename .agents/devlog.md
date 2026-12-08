@@ -2972,3 +2972,14 @@
 - Nav and task-card icons `loading="eager"`; loading screen drops the recovery-log kicker; PWA update notice only under `/app`; pooled close-out block hidden for non-managers until there is a return plan.  
 **Decisions:** 40rem = the width the dialog already had with "More" open. The reference forms now also lock unchosen tags at 20 (the API limit). The clearance at default text was already 48+offset+16 px; it failed only when the button grew taller (larger text), hence measuring it. Home now reads `/home` once per active group for the quick menu.  
 **Known gaps / follow-ups:** Report and pixel evidence: `.tmp/ux3/report.md`. `shell.returnToLanding` is now unused (kept, strings unchanged). Not committed.
+
+## 2026-12-08 — UX track 4: plain-language copy (U6)
+
+**Task:** apply Ed's approved U6 copy (66 zh-TW + 12 en strings from `.tmp/ux4/u6-copy.json`) on base 9be12be; web only, ja unchanged.  
+**Scope:** `web/src/i18n/messages/zh-TW.json`, `en.json` (values only); `shared-expenses/shared.css`, `pooled-funds/pooled.css` (one rule each); tests that hard-coded old copy: `home-page`, `personal-expense-form`, `personal-page`, both `personal-reference-form`, `pooled-expense-form`, `shared-expense-form`, `shared-workspace`, `correction-form`, `settlement-panel`, `blocked-expense-drafts`, `use-expense-draft` (`.test.tsx`); e2e `ledger-notebook-phase-2f`, `personal-expenses.runtime`, `pooled-funds.real-backend`, `real-backend-personal-references`, `record-confirmation-phase-2g`, `shared-expenses.runtime`.  
+**What changed:**
+- 78 message values replaced verbatim; no keys added, removed or reordered (JSON re-serialised byte-identical apart from those lines; placeholders and rich tags checked equal to the old ones).
+- Test and e2e assertions now use the new wording (role names, alert/status fragments). e2e "開始結算" uses `exact: true` because "開始結算並鎖定期間" now shares the prefix.
+- One minimal CSS fix: the zh-TW non-participant label on the group page (`共同分帳／共同基金 · 使用中 · 你不是參與者`) left a lone "者" on its last line at 320/768/1024; `word-break: keep-all` under `:lang(zh)` on those row spans (`shared.css`, `pooled.css`) makes it wrap only at the spaces around "·". en/ja unaffected.  
+**Decisions:** `home.governanceOnly` has had no reference since U15 (collapsed row); its value is updated but it cannot appear on screen. Dialogs that size to their text (delete, start round, quick menu) change width with the new copy; in those cells the dialog box is E and everything else is compared at 0.  
+**Known gaps / follow-ups:** e2e specs were updated but not run (they need the full stack per spec). Report: `.tmp/ux4/report.md`. Not committed.

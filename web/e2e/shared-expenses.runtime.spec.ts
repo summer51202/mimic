@@ -185,11 +185,11 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     }) });
     await page.getByLabel('支出名稱').fill('住宿（已檢視）');
     await page.getByRole('button', { name: '儲存修改' }).click();
-    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('資料版本已變更');
+    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('這筆支出已被修改過');
     await expect(page.getByLabel('支出名稱')).toHaveValue('住宿（已檢視）');
     await page.getByRole('button', { name: '重新讀取最新資料' }).click();
-    await expect(page.getByText(/伺服器狀態已有變更/)).toBeVisible();
-    await page.getByRole('button', { name: '檢視草稿' }).click();
+    await expect(page.getByText(/寶箱的內容已有變動/)).toBeVisible();
+    await page.getByRole('button', { name: '檢查草稿' }).click();
     await page.getByRole('button', { name: '重新送出草稿' }).click();
     await expect(page.getByRole('heading', { name: '住宿（已檢視）' })).toBeVisible();
 
@@ -214,10 +214,10 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await context.setOffline(false);
     await page.reload();
     await page.getByRole('button', { name: '新增共同支出' }).click();
-    await expect(page.getByText(/未提交草稿/)).toBeVisible();
+    await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
     await expect(page.getByLabel('支出名稱')).toBeDisabled();
     expect((await data<ExpensePage>(ownerSession, `/spaces/${spaceId}/shared-expenses`)).items.some(item => item.title === '離線晚餐')).toBe(false);
-    await page.getByRole('button', { name: '檢視草稿', exact: true }).click();
+    await page.getByRole('button', { name: '檢查草稿', exact: true }).click();
     await expect(page.getByLabel('支出名稱')).toHaveValue('離線晚餐');
     await page.getByRole('button', { name: '重新送出草稿', exact: true }).click();
     await expect(page.getByRole('heading', { name: '離線晚餐' })).toBeVisible();
@@ -243,9 +243,9 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
       expect(await oldBff.text()).not.toContain('旅行分帳');
     }
 
-    await page.getByRole('button', { name: '開始結算批次' }).click();
+    await page.getByRole('button', { name: '開始結算', exact: true }).click();
     await page.getByLabel('結算截止日').fill(yesterday);
-    await page.getByRole('button', { name: '建立批次並鎖定期間' }).click();
+    await page.getByRole('button', { name: '開始結算並鎖定期間' }).click();
     await expect(page.getByText(`${yesterday} → ${yesterday}`)).toBeVisible();
     const batches = await data<BatchPage>(ownerSession, `/spaces/${spaceId}/shared-settlements`);
     expect(batches.items[0].snapshot.expenses.map(item => item.title)).toEqual(expect.arrayContaining(['住宿（已檢視）', '冪等收據', '離線晚餐']));
@@ -253,7 +253,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.getByRole('button', { name: '編輯 住宿（已檢視）' }).click();
     await page.getByLabel('支出名稱').fill('暫存標題');
     await page.getByRole('button', { name: '儲存修改' }).click();
-    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('結算批次暫時鎖定');
+    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('這段期間正在結算，暫時不能修改');
     await expect(page.getByLabel('支出名稱')).toHaveValue('暫存標題');
     await page.getByRole('button', { name: '關閉', exact: true }).click();
 
@@ -269,12 +269,12 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
 
     source = expenseNamed(await data<ExpensePage>(ownerSession, `/spaces/${spaceId}/shared-expenses`), '住宿（已檢視）');
     await page.getByRole('button', { name: '編輯 住宿（已檢視）' }).click();
-    await expect(page.getByText(/伺服器狀態已有變更/)).toBeVisible();
-    await page.getByRole('button', { name: '檢視草稿' }).click();
+    await expect(page.getByText(/寶箱的內容已有變動/)).toBeVisible();
+    await page.getByRole('button', { name: '檢查草稿' }).click();
     await page.getByRole('button', { name: '重新送出草稿' }).click();
-    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('期間已永久鎖定');
-    await page.getByRole('button', { name: '建立不可變更的更正' }).click();
-    await expect(page.getByRole('dialog', { name: '建立不可變更的更正' })).toContainText('原始紀錄');
+    await expect(page.getByRole('dialog', { name: '編輯共同支出' }).getByRole('alert')).toContainText('已結算完成並永久鎖定');
+    await page.getByRole('button', { name: '新增更正（新增後不能修改）' }).click();
+    await expect(page.getByRole('dialog', { name: '新增更正（新增後不能修改）' })).toContainText('原始紀錄');
     await page.getByLabel('更正原因').fill('實際住宿金額較低');
     await page.getByLabel('更正後總金額（TWD）').fill('8.00');
     await page.getByLabel(`更正後付款－${accounts.owner.displayName}`).fill('8.00');
@@ -286,9 +286,9 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await expect(page.getByText(new RegExp(`${accounts.partner.displayName}.*應收.*1.2`))).toBeVisible();
     expect((await data<SharedExpense>(ownerSession, `/spaces/${spaceId}/shared-expenses/${source.id}`)).title).toBe('住宿（已檢視）');
 
-    await page.getByRole('button', { name: '開始結算批次' }).click();
+    await page.getByRole('button', { name: '開始結算', exact: true }).click();
     const today = await page.getByLabel('結算截止日').inputValue();
-    await page.getByRole('button', { name: '建立批次並鎖定期間' }).click();
+    await page.getByRole('button', { name: '開始結算並鎖定期間' }).click();
     await expect(page.getByText(`${today} → ${today}`)).toBeVisible();
     await clickHydrated(page.getByRole('button', { name: '確認已付款' }));
     await expect(page.getByText('已付款，待收款', { exact: true })).toBeVisible();

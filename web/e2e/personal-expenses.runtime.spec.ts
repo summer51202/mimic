@@ -97,12 +97,12 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await context.setOffline(false);
   await page.reload();
   await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
-  await expect(page.getByText(/未提交草稿/)).toBeVisible();
+  await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
   await expect(page.getByLabel('支出名稱')).toBeDisabled();
   const month = await page.getByLabel('查看月份').inputValue();
   const unchanged = await fetch(`${base}/spaces/${spaceId}/personal-expenses?month=${month}`, { headers: { authorization: `Bearer ${session.access_token}` } });
   expect((await unchanged.json()).data.spending_minor).toBe('200');
-  await page.getByRole('button', { name: '檢視草稿', exact: true }).click();
+  await page.getByRole('button', { name: '檢查草稿', exact: true }).click();
   await expect(page.getByLabel('支出名稱')).toHaveValue('離線咖啡');
   const occurredOn = await page.getByLabel('支出日期').inputValue();
   const requestId = await page.evaluate(() => {
@@ -127,7 +127,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await page.getByRole('button', { name: '關閉', exact: true }).click();
   await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByRole('button', { name: '丟棄草稿', exact: true }).click();
-  await expect(page.getByText(/未提交草稿/)).toHaveCount(0);
+  await expect(page.getByText(/還沒送出的草稿/)).toHaveCount(0);
   await page.getByRole('button', { name: '關閉', exact: true }).click();
   await page.getByRole('button', { name: '新增寶箱', exact: true }).click();
   await page.getByLabel('寶箱名稱').fill('美元生活');

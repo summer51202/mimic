@@ -57,7 +57,7 @@ describe('expense draft recovery', () => {
     saveExpenseDraft(context, payload);
     const review = vi.fn();
     render(<Harness onReview={review} />);
-    fireEvent.click(await screen.findByRole('button', { name: '檢視草稿' }));
+    fireEvent.click(await screen.findByRole('button', { name: '檢查草稿' }));
     expect(review).toHaveBeenCalledWith(payload);
     expect(screen.getByText('READY:ok:reviewed')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '丟棄草稿' }));
@@ -74,15 +74,15 @@ describe('expense draft recovery', () => {
       return <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={draft.review} onDiscard={draft.discard} />;
     }
     const view = render(<Stale />);
-    expect(await screen.findByText(/伺服器狀態已有變更/)).toBeInTheDocument();
+    expect(await screen.findByText(/寶箱的內容已有變動/)).toBeInTheDocument();
     view.unmount();
     function Blocked() {
       const draft = useExpenseDraft({ ...context, writable: false });
       return <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={draft.review} onDiscard={draft.discard} />;
     }
     render(<Blocked />);
-    expect(await screen.findByText(/目前不可寫入/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '檢視草稿' })).not.toBeInTheDocument();
+    expect(await screen.findByText(/目前不能新增或修改紀錄/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '檢查草稿' })).not.toBeInTheDocument();
   });
 
   it('reports storage failures instead of promising a durable save', () => {

@@ -199,7 +199,7 @@ describe('UX track 2 on Home', () => {
   it('collapses chests the reader only governs into one row to the party page (U15)', () => {
     render(<HomePage data={groupHome([governance(1), pooled(1, 'DUE'), governance(2)])} groups={[group]} openQuick={false} />);
     expect(screen.queryByText('別人的1')).not.toBeInTheDocument();
-    expect(screen.queryByText(/僅群組治理資訊/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/你不是這個寶箱的參與者/)).not.toBeInTheDocument();
     const row = screen.getByRole('link', { name: '還有 2 個你沒參與的寶箱 →' });
     expect(row).toHaveAttribute('href', `/app/groups/${group.id}`);
     expect(screen.getAllByRole('link').filter((link) => link.classList.contains('space-home-governance'))).toHaveLength(1);

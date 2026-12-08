@@ -22,7 +22,7 @@ it('posts a source-linked void in the open period and reuses its request id', as
   mocks.request.mockRejectedValue(new Error('network'));
   render(<CorrectionForm spaceId={b} currency="TWD" timezone="Asia/Taipei" sourceExpense={expense} sourceRevision={0} participants={participants} onSaved={vi.fn()} />);
   expect(screen.getByText(/原始紀錄.*住宿/)).toBeVisible();
-  await userEvent.click(screen.getByLabelText('將這筆支出更正為作廢'));
+  await userEvent.click(screen.getByLabelText('將這筆支出作廢'));
   await userEvent.type(screen.getByLabelText('更正原因'), '重複記錄');
   await userEvent.click(screen.getByRole('button', { name: '確認建立更正' }));
   await screen.findByRole('alert');

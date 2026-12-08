@@ -72,7 +72,7 @@ it('distinguishes a shared reference and exposes only private metadata actions',
     updated_at: '2026-01-14T00:00:00.000Z' });
   render(<PersonalPage data={data} />);
   expect(screen.getByText('來自共同分帳')).toBeVisible();
-  expect(screen.getByText('來源已鎖定')).toBeVisible();
+  expect(screen.getByText('原始紀錄已鎖定')).toBeVisible();
   expect(screen.getByText('共同餐飲')).toBeVisible();
   expect(screen.queryByRole('button', { name: '編輯 共同晚餐' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: '編輯私人資訊－共同晚餐' }));
@@ -100,7 +100,7 @@ it('soft-removes a reference and refreshes authoritative personal consumption', 
     return { data: refreshed };
   });
   render(<PersonalPage data={data} />);
-  await userEvent.click(screen.getByRole('button', { name: '移除私人參照－共同晚餐' }));
+  await userEvent.click(screen.getByRole('button', { name: '移除帳本連結－共同晚餐' }));
   await userEvent.click(screen.getByRole('button', { name: '確認移除' }));
   expect(await screen.findByTestId('monthly-spending')).toHaveTextContent('$0.00');
   expect(screen.queryByRole('heading', { name: '共同晚餐' })).not.toBeInTheDocument();
@@ -144,13 +144,13 @@ it('closes the remove-reference dialog with Cancel and offers "load latest" only
     updated_at: '2026-01-14T00:00:00.000Z' }];
   calls.request.mockRejectedValue(new AppClientError(409, 'PERSONAL_REFERENCE_VERSION_CONFLICT'));
   render(<PersonalPage data={data} />);
-  await userEvent.click(screen.getByRole('button', { name: '移除私人參照－共同晚餐' }));
-  const dialog = screen.getByRole('dialog', { name: '移除這筆私人參照？' });
+  await userEvent.click(screen.getByRole('button', { name: '移除帳本連結－共同晚餐' }));
+  const dialog = screen.getByRole('dialog', { name: '移除這個帳本連結？' });
   expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
-  expect(screen.queryByRole('dialog', { name: '移除這筆私人參照？' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: '移除私人參照－共同晚餐' }));
+  expect(screen.queryByRole('dialog', { name: '移除這個帳本連結？' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '移除帳本連結－共同晚餐' }));
   await userEvent.click(screen.getByRole('button', { name: '確認移除' }));
-  expect(await within(screen.getByRole('dialog', { name: '移除這筆私人參照？' })).findByRole('alert')).toHaveTextContent('移除尚未確認');
+  expect(await within(screen.getByRole('dialog', { name: '移除這個帳本連結？' })).findByRole('alert')).toHaveTextContent('移除尚未確認');
   expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
 });

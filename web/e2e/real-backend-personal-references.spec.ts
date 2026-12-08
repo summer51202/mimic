@@ -134,8 +134,8 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await page.getByLabel('私人備註').fill('個人帳本新備註');
     await page.getByRole('button', { name: '儲存私人資訊' }).click();
     await expect(page.getByText('個人帳本新備註')).toBeVisible();
-    await page.getByRole('button', { name: '移除私人參照－共同晚餐（更新）' }).click();
-    await assertDialog(page, '移除這筆私人參照？');
+    await page.getByRole('button', { name: '移除帳本連結－共同晚餐（更新）' }).click();
+    await assertDialog(page, '移除這個帳本連結？');
     await page.getByRole('button', { name: '確認移除' }).click();
     await expect(page.getByTestId('monthly-spending')).toHaveText('$0.00');
     await page.goto(`/app/spaces/${shared.id}`);
@@ -151,7 +151,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await data(partnerSession, `/spaces/${shared.id}/shared-settlements/${batch.id}/transfers/${transfer.id}/sent`, { method: 'POST', body: JSON.stringify({ request_id: crypto.randomUUID(), version: transfer.version }) });
     await data(ownerSession, `/spaces/${shared.id}/shared-settlements/${batch.id}/transfers/${transfer.id}/received`, { method: 'POST', body: JSON.stringify({ request_id: crypto.randomUUID(), version: transfer.version + 1 }) });
     await page.goto(`/app/personal?space=${personal.id}&month=${month}`);
-    await expect(page.getByText('來源已鎖定')).toBeVisible();
+    await expect(page.getByText('原始紀錄已鎖定')).toBeVisible();
     await expect(page.getByTestId('monthly-spending')).toHaveText('$5.00');
     await expect(page.getByRole('heading', { name: '共同晚餐（更新）' })).toHaveCount(1);
 

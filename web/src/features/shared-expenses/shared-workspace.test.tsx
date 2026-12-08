@@ -88,8 +88,8 @@ it('shows an actionable empty state without a fabricated balance', () => {
 
 it('integrates manager settlement controls with the authoritative workspace version', () => {
   render(<SharedWorkspace initial={data()} />);
-  expect(screen.getByRole('heading', { name: '結算批次' })).toBeVisible();
-  expect(screen.getByRole('button', { name: '開始結算批次' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: '結算' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '開始結算' })).toBeVisible();
 });
 
 it('integrates settled lifecycle controls while the space remains active', () => {
@@ -105,7 +105,7 @@ it('labels an archived shared box and removes every financial write action', () 
   expect(screen.queryByRole('button', { name: '新增共同支出' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '編輯 住宿' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '刪除 住宿' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: '開始結算批次' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '開始結算' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: '加入我的帳本－住宿' })).toBeVisible();
 });
 
@@ -140,7 +140,7 @@ it('closes the shared delete dialog with Cancel and offers "load latest" only af
   expect(mocks.request).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: '刪除 住宿' }));
   await userEvent.click(screen.getByRole('button', { name: '確認刪除' }));
-  expect(await within(screen.getByRole('dialog', { name: '刪除此筆共同支出？' })).findByRole('alert')).toHaveTextContent('刪除尚未確認');
+  expect(await within(screen.getByRole('dialog', { name: '刪除此筆共同支出？' })).findByRole('alert')).toHaveTextContent('還沒確認是否刪除成功');
   expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
 });
 

@@ -44,7 +44,7 @@ it('reuses the same request UUID for an unchanged retry and offers authoritative
   render(<PersonalReferenceForm sourceExpenseId={sourceId} sourceLocked={false} personalSpaces={spaces}
     personalTags={[]} onSaved={vi.fn()} onReload={reload} />);
   await userEvent.click(screen.getByRole('button', { name: '加入我的帳本' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('相同內容重試');
+  expect(await screen.findByRole('alert')).toHaveTextContent('用相同內容再試一次');
   await userEvent.click(screen.getByRole('button', { name: '加入我的帳本' }));
   const bodies = mocks.request.mock.calls.map(call => JSON.parse(call[1].body));
   expect(bodies[1].request_id).toBe(bodies[0].request_id);
@@ -60,7 +60,7 @@ it('explains missing destinations and permanent source locks', () => {
   expect(screen.getByRole('link', { name: '建立個人寶箱' })).toHaveAttribute('href', '/app/personal');
   view.rerender(<PersonalReferenceForm sourceExpenseId={sourceId} sourceLocked personalSpaces={spaces}
     personalTags={[]} onSaved={vi.fn()} />);
-  expect(screen.getByText(/來源期間已永久鎖定/)).toBeVisible();
+  expect(screen.getByText(/原始期間已永久鎖定/)).toBeVisible();
 });
 
 it('shows private tags as the shared tag chips', async () => {

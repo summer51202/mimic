@@ -674,3 +674,11 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Signed-in logo goes to `/app` (「回到首頁」); chest pages link the group name to the group page; the app navigation's accessible name uses `nav.header.label`.
 - Pages reserve room under the floating 「記一筆支出」 button (measured height + shadow + gap), so it never covers the last content.
 - Navigation and quest-card icons load eagerly; the loading state drops the 「MIMIC 復原紀錄」 kicker; the update notice shows only inside `/app`; non-keepers no longer see an empty 「準備結清」 block.
+
+### Plain-language copy (U6) — 2026-12-08 (UX track 4)
+
+- Ed approved 66 rewritten zh-TW sentences (review sheet "U6 白話文案對照"); this is the one exception to "existing Chinese strings stay word for word". en changes 12 strings to match; ja is untouched until the Japanese review returns.
+- Internal words leave the UI: 快照、批次、位置、治理資訊 and similar become 保存、結算、應收應付、你不是參與者.
+- Group lists keep the last phrase of a non-participant row whole in Chinese (`word-break: keep-all` on that row only).
+- Pixel regression: 180 cells pass with no new expected-difference regions; ja shows 0 diff.
+- Known follow-ups: two zh orphans at 320 px (刪／除, 鎖／定) are accepted; `home.governanceOnly` is now unused; the six edited e2e specs were not run in this round.

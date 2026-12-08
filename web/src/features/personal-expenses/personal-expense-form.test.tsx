@@ -78,9 +78,9 @@ describe('PersonalExpenseForm', () => {
     first.unmount();
 
     render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
-    expect(await screen.findByText(/找到這個寶箱的未提交草稿/)).toBeVisible();
+    expect(await screen.findByText(/這個寶箱有一份還沒送出的草稿/)).toBeVisible();
     expect(screen.getByLabelText('支出名稱')).toHaveValue('');
-    await user.click(screen.getByRole('button', { name: '檢視草稿' }));
+    await user.click(screen.getByRole('button', { name: '檢查草稿' }));
     expect(screen.getByLabelText('支出名稱')).toHaveValue('離線保留午餐');
     expect(screen.getByLabelText('金額（TWD）')).toHaveValue('123.45');
     await user.click(screen.getByRole('button', { name: '重新送出草稿' }));
@@ -94,7 +94,7 @@ describe('PersonalExpenseForm', () => {
       resourceId: null, spaceVersion: 2, recordVersion: null, writable: true,
     }, { title: '不可覆寫', amount: '88', occurred_on: '2026-09-12', note: '', category_id: '', tag_ids: [] });
     render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
-    await screen.findByText(/找到這個寶箱的未提交草稿/);
+    await screen.findByText(/這個寶箱有一份還沒送出的草稿/);
     expect(screen.getByLabelText('支出名稱')).toBeDisabled();
     expect(screen.getByRole('button', { name: '確認記帳' })).toBeDisabled();
   });
@@ -112,7 +112,7 @@ describe('PersonalExpenseForm', () => {
     await waitFor(() => expect(mocks.write).toHaveBeenCalledTimes(1));
     view.unmount();
     render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
-    expect(screen.queryByText(/未提交草稿/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/還沒送出的草稿/)).not.toBeInTheDocument();
   });
 });
 
@@ -147,9 +147,9 @@ describe('PersonalExpenseForm "More" (U18)', () => {
       resourceId: null, spaceVersion: 2, recordVersion: null, writable: true,
     }, { title: '草稿', amount: '88', occurred_on: '2026-09-12', note: '', category_id: '', tag_ids: [spaceId] });
     render(<PersonalExpenseForm {...draftProps} spaceId={spaceId} currency="TWD" timezone="Asia/Taipei" onSaved={vi.fn()} />);
-    await screen.findByText(/找到這個寶箱的未提交草稿/);
+    await screen.findByText(/這個寶箱有一份還沒送出的草稿/);
     expect(more()).not.toHaveAttribute('open');
-    await userEvent.click(screen.getByRole('button', { name: '檢視草稿' }));
+    await userEvent.click(screen.getByRole('button', { name: '檢查草稿' }));
     expect(more()).toHaveAttribute('open');
     expect(screen.getByText('1 個標籤')).toBeVisible();
   });
