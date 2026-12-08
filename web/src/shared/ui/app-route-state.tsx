@@ -40,7 +40,8 @@ export function AppRouteState({
           state="serious"
         />
         <div className={styles.copy}>
-          <p className={styles.kicker}>{t("kicker")}</p>
+          {/* The recovery-log kicker belongs to failures; a route that is still loading has nothing to recover. */}
+          {variant === "loading" ? null : <p className={styles.kicker}>{t("kicker")}</p>}
           <h1 id="app-route-state-title">{t(`${variant}.title`)}</h1>
           <p>{t(`${variant}.message`)}</p>
           {onRetry || returnHref ? (

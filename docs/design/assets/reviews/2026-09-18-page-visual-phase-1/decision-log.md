@@ -664,3 +664,13 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Category, tags and note sit in "更多": collapsed for a new expense, open when a value is set (the system 「未分類」 category does not count). Only the fields scroll; errors, "load latest" and the submit button stay at the bottom when the viewport is ≥30rem tall.
 - Delete confirmations have 「取消」; 「重新讀取最新資料」 appears only after a failure or conflict.
 - Known follow-up: the dialogs size to their content, so on phones the new-expense dialog is narrower with "更多" closed (about 278 px at 390) and widens when it opens. To be fixed with a stable dialog width.
+
+### Shell, navigation and shared tag chips — 2026-12-08 (UX track 3)
+
+- One `TagChip` component (`features/expense-form/tag-chips.tsx`) now serves the expense forms and both personal-reference forms; the references also stop at 20 tags, as the API already did.
+- Expense dialogs are 40rem wide on desktop and use the available width on phones, so opening "更多" no longer changes the width.
+- A chosen-by-Ed placeholder portrait (review `2026-12-07-avatar-placeholder`, candidate C) replaces the dashed empty slot wherever no class is chosen; it is promoted as `avatars/placeholder-portrait.png` and never offered in the class picker.
+- Quick expense lists every chest that can take an expense, grouped as 「我的寶箱」 and each group, most recently used first. Home reads `/home` once per other context for this (no new endpoint); a later backend summary endpoint or loading on open would cut that.
+- Signed-in logo goes to `/app` (「回到首頁」); chest pages link the group name to the group page; the app navigation's accessible name uses `nav.header.label`.
+- Pages reserve room under the floating 「記一筆支出」 button (measured height + shadow + gap), so it never covers the last content.
+- Navigation and quest-card icons load eagerly; the loading state drops the 「MIMIC 復原紀錄」 kicker; the update notice shows only inside `/app`; non-keepers no longer see an empty 「準備結清」 block.

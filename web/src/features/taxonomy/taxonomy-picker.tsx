@@ -1,20 +1,12 @@
 "use client";
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
 import { taxonomyPickerSchema, taxonomyTermSchema, type TaxonomyPickerResult, type TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { useOnline } from '../personal-expenses/use-online';
-import '../expense-form/expense-form.css';
-
-function TagChip({ checked, disabled, onChange, children }: { checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
-  return <label className="taxonomy-tag-chip" data-checked={checked}>
-    <input type="checkbox" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)} />
-    <span className="taxonomy-tag-chip__mark" aria-hidden="true" />
-    <span>{children}</span>
-  </label>;
-}
+import { maxTagSelections, TagChip, TagChips, tagLimitReached } from '../expense-form/tag-chips';
 
 export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCategoryNameChange, disabled = false, historicalTerms = [] }: {
   spaceId: string; categoryId: string; tagIds: string[]; disabled?: boolean;
@@ -83,14 +75,14 @@ export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCatego
       name: () => <>{categorySearch.trim()}</>,
     })}</PixelButton>}
     <PixelField label={t('taxonomy.searchTags')} maxLength={60} value={search} onChange={e => setSearch(e.target.value)} />
-    <div className="taxonomy-tags">
-      {visibleTags?.map(term => <TagChip key={term.id} checked={tagIds.includes(term.id)} disabled={!tagIds.includes(term.id) && tagIds.length >= 20}
+    <TagChips>
+      {visibleTags?.map(term => <TagChip key={term.id} checked={tagIds.includes(term.id)} disabled={tagLimitReached(tagIds, term.id)}
         onChange={checked => onChange(categoryId, checked ? [...tagIds, term.id] : tagIds.filter(id => id !== term.id))}>{label(term.id, term.name, tagResult!)}</TagChip>)}
       {tagIds.filter(id => !tagResult?.terms.some(term => term.id === id)).map((id, index) => <TagChip key={id} checked onChange={() => onChange(categoryId, tagIds.filter(tag => tag !== id))}>{t.rich('taxonomy.historicalTag', {
         name: () => <>{historicalTerms.find(term => term.id === id)?.name ?? t('taxonomy.originalTag', { number: index + 1 })}</>,
       })}</TagChip>)}
-    </div>
-    {search.trim() && visibleTags?.length === 0 && <PixelButton type="button" emphasis="secondary" disabled={!online || creating || tagIds.length >= 20} onClick={() => void create('TAG', search)}>{t.rich('taxonomy.createNamedTag', {
+    </TagChips>
+    {search.trim() && visibleTags?.length === 0 && <PixelButton type="button" emphasis="secondary" disabled={!online || creating || tagIds.length >= maxTagSelections} onClick={() => void create('TAG', search)}>{t.rich('taxonomy.createNamedTag', {
       name: () => <>{search.trim()}</>,
     })}</PixelButton>}
     {error && <p role="alert">{error}</p>}

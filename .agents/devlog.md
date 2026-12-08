@@ -2957,3 +2957,18 @@
 - V16: each log entry with an accessible chest is one link; `adventureLog.backHome` link at the top.  
 **Decisions:** Separate cookie instead of reusing `mimic_group` so quick expense behaviour cannot change. Relative words come from `Intl.RelativeTimeFormat` (no new strings). Mount-after formatting chosen over a timezone cookie (no first-visit mismatch).  
 **Known gaps / follow-ups:** Report and pixel evidence: `.tmp/ux2/report.md`. Deferral ends on a pathname change only (a `?group=` switch on Home keeps it).
+
+## 2026-12-08 — UX track 3: shell, navigation and shared components
+
+**Task:** UX track 3 (12 items) on the web shell, navigation and shared form pieces; web only, base a3ddbd8.  
+**Scope:** new `web/src/features/expense-form/tag-chips.tsx` (+test), `expense-dialog-width.test.ts`, `expense-form.css`, `taxonomy/taxonomy-picker.tsx`, both `personal-reference-form.tsx` (+tests), `personal.css`, `shared.css`, `avatar/avatar-portrait.tsx` (+test), `avatar-slot.module.css`, `shared/avatar/avatar-classes.ts`, new `quick-expense/quick-expense-sections.ts` (+test), `quick-expense.tsx`, `home/home-page.tsx`, `home-scene.tsx`, `home.css`, `app/app/page.tsx`, `shared/navigation/pixel-app-shell.tsx`/`.module.css`, `app-navigation.tsx`, `navigation-icon.tsx`, `shared/ui/pixel-notebook.tsx`, `tasks/task-center.tsx`, `shared/ui/app-route-state.tsx`, `shared/pwa/register-service-worker.tsx` (+render test), `pooled-funds/pooled-workspace.tsx`, `shared-expenses/shared-workspace.tsx`, `app/layout.tsx`, messages (`shell.returnHome`), e2e nav locators, `scripts/promote-page-visual-assets.mjs`, approved `avatars/placeholder-portrait.png` + manifest, `public/pixel-ui/v1/avatars/placeholder-portrait.png`, asset tests.  
+**What changed:**
+- One tag chip component (`TagChip`, `TagChips`, `TagChipFieldset`, `tagLimitReached`) for the taxonomy picker and both personal reference forms; old `.personal-reference-tags` rules removed.
+- `.expense-dialog { width: 40rem }`: page max-widths clamp it on phones (358/374 px at 390), 640 px on desktop, unchanged when "More" opens.
+- No-class portrait: Ed's candidate C promoted by `--phase-avatar-placeholder`; `AvatarPortrait` draws it (aria-hidden, `data-avatar-slot="empty"`); the class picker never shows it.
+- Quick expense lists every recordable chest from `/home` of each context (personal + active groups, read on the server; failing contexts left out), grouped "My chests"/group name, most-recent-first (new localStorage list, old single key still read).
+- Logo → `/app` with `shell.returnHome`; chest titles link the group name to `/app/groups/<id>`; nav aria-label = `nav.header.label` with a `data-app-navigation` hook for e2e.
+- Bottom clearance = measured quick-action height (ResizeObserver) + 4px shadow + offset + 16px gap.
+- Nav and task-card icons `loading="eager"`; loading screen drops the recovery-log kicker; PWA update notice only under `/app`; pooled close-out block hidden for non-managers until there is a return plan.  
+**Decisions:** 40rem = the width the dialog already had with "More" open. The reference forms now also lock unchosen tags at 20 (the API limit). The clearance at default text was already 48+offset+16 px; it failed only when the button grew taller (larger text), hence measuring it. Home now reads `/home` once per active group for the quick menu.  
+**Known gaps / follow-ups:** Report and pixel evidence: `.tmp/ux3/report.md`. `shell.returnToLanding` is now unused (kept, strings unchanged). Not committed.

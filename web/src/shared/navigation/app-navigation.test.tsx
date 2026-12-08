@@ -34,11 +34,13 @@ describe("AppNavigation", () => {
     render(<AppNavigation currentSection="/app" variant="mobile" />);
 
     const navigation = screen.getByRole("navigation", {
-      name: "Primary app sections",
+      name: "主要導覽",
     });
 
     expect(navigation).toHaveAttribute("data-variant", "mobile");
-    expect(navigation).toHaveAttribute("aria-label", "Primary app sections");
+    // The shared nav.header.label string, not hard-coded English.
+    expect(navigation).toHaveAttribute("aria-label", "主要導覽");
+    expect(navigation).toHaveAttribute("data-app-navigation");
     expect(screen.getByRole("link", { name: /首頁/ })).toHaveAttribute(
       "href",
       "/app",
@@ -49,7 +51,7 @@ describe("AppNavigation", () => {
     render(<AppNavigation currentSection="/app" variant="desktop" />);
 
     const navigation = screen.getByRole("navigation", {
-      name: "Primary app sections",
+      name: "主要導覽",
     });
 
     expect(navigation).toHaveAttribute("data-variant", "desktop");

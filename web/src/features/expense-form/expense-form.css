@@ -74,6 +74,10 @@
 }
 .taxonomy-tag-chip:has(> input:disabled) .taxonomy-tag-chip__mark { border-color: var(--mimic-color-disabled-edge); }
 
+/* A labelled chip group outside the taxonomy picker (personal references). */
+.tag-chip-fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+.tag-chip-fieldset > legend { font-weight: 800; margin-bottom: var(--mimic-space-2); padding: 0; }
+
 /* "More": category, tags and note. */
 .expense-more { border: 2px solid var(--mimic-color-line); min-width: 0; }
 .expense-more__summary {
@@ -94,6 +98,11 @@
 /* Running difference under payment and share blocks. */
 .expense-balance { display: grid; gap: var(--mimic-space-2); min-width: 0; }
 .expense-balance__status { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Fixed dialog width: content (or opening "More") never resizes it. 40rem is the width the dialog
+   already reached with "More" open on desktop (the 40rem cap of .pixel-dialog). Narrower screens are
+   clamped by each page's existing max-width, so phones use the full width minus the current margins. */
+.expense-dialog { width: 40rem; }
 
 .expense-form__fields { display: grid; gap: inherit; min-width: 0; }
 /* Keep errors, "load latest" and the submit button in view: only the fields scroll (the pooled correction

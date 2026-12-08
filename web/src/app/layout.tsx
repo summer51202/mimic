@@ -35,7 +35,7 @@ export default async function RootLayout({
           adventureLog, auth, avatar, brand, celebration, common, drafts, expenseForm, groups, home, invite, language, personal, pooled,
           pwa, routeState, settings, settlement, shared, shell, tasks, taxonomy,
           nav: { home: nav.home, chests: nav.chests, parties: nav.parties, quests: nav.quests,
-            settings: nav.settings, comingSoon: nav.comingSoon },
+            settings: nav.settings, comingSoon: nav.comingSoon, header: { label: nav.header.label } },
           landing: {
             base: landing.base, start: landing.start, exploreLeft: landing.exploreLeft,
             exploreRight: landing.exploreRight, props: landing.props, lines: landing.lines, scene: landing.scene,

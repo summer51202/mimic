@@ -5,7 +5,7 @@ type AppSectionName = "Funds" | "Groups" | "Overview";
 const routeCommitTimeout = 30_000;
 
 export function visibleNavigation(page: Page) {
-  return page.locator('nav[aria-label="Primary app sections"]:visible');
+  return page.locator('nav[data-app-navigation]:visible');
 }
 
 export async function expectRouteCommit(

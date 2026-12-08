@@ -1,22 +1,4 @@
-/* Phase Avatar: the neutral slot shown before a class is chosen. It never pretends to be a class. */
-.empty {
-  display: block;
-  flex: none;
-  box-sizing: border-box;
-  border: 2px dashed var(--mimic-color-disabled-edge);
-  background: transparent;
-}
-
-.size48 {
-  width: 48px;
-  height: 48px;
-}
-
-.size96 {
-  width: 96px;
-  height: 96px;
-}
-
+/* Class portraits and the no-class placeholder share one box: 48 or 96 CSS px, drawn pixelated. */
 .portrait {
   display: block;
   flex: none;

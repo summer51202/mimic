@@ -86,6 +86,13 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   const avatars = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-avatar");
   expect(avatars.map(({ path }) => path).sort()).toEqual(phaseAvatar.sort());
   for (const asset of avatars) expect(asset.consumer).toBe("Class picker and party roster");
+  // UX track 3: the no-class portrait (review 2026-12-07-avatar-placeholder, Ed chose candidate C).
+  const placeholderAvatar = "avatars/placeholder-portrait.png";
+  const placeholder = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-avatar-placeholder");
+  expect(placeholder.map(({ path }) => path)).toEqual([placeholderAvatar]);
+  expect(placeholder[0]).toMatchObject({ width: 96, height: 96, frames: 1, alpha: true, runtime_target: `${runtime}/${placeholderAvatar}` });
+  expect(placeholder[0].sources).toEqual([{ path: "docs/design/assets/reviews/2026-12-07-avatar-placeholder/candidate-c.png", sha256: placeholder[0].sha256 }]);
+  expect(createHash("sha256").update(await readFile(path.join(directory, placeholderAvatar))).digest("hex")).toBe(placeholder[0].sha256);
   // The 192 masters stay approved as source art; nothing serves them since Home uses the motion sheets.
   const retiredFull = manifest.assets.filter(({ disposition }) => disposition === "retired-phase-mimiku-states");
   expect(retiredFull.map(({ path }) => path).sort()).toEqual(avatarNames.map((name) => `avatars/${name}-full.png`).sort());
@@ -154,7 +161,7 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
     .filter((entry) => !entry.isDirectory())
     .map((entry) => path.relative(directory, path.join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
   expect(files.sort()).toEqual([
-    ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar,
+    ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar, placeholderAvatar,
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
     ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips,
   ].sort());

@@ -1,6 +1,7 @@
 "use client";
 
 import { Serwist } from "@serwist/window";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { UpdateNotice } from "./update-notice";
@@ -12,6 +13,14 @@ declare global {
 }
 
 const isProduction = process.env.NODE_ENV === "production";
+
+/**
+ * The "new version" notice belongs to the signed-in app only. Public pages (landing, sign-in,
+ * register, features, invites…) never show it; a waiting worker there takes over on a later full load.
+ */
+export function showsUpdateNotice(pathname: string | null) {
+  return pathname === "/app" || Boolean(pathname?.startsWith("/app/"));
+}
 
 export function shouldReloadForControllerChange(wasControlled: boolean, dirty: boolean) {
   return wasControlled && !dirty;
@@ -59,6 +68,7 @@ function isFormDirty() {
 }
 
 export function RegisterServiceWorker() {
+  const pathname = usePathname();
   const [isUpdateWaiting, setIsUpdateWaiting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
 
@@ -131,7 +141,7 @@ export function RegisterServiceWorker() {
   return (
     <UpdateNotice
       isDirty={isDirty}
-      isVisible={isUpdateWaiting}
+      isVisible={isUpdateWaiting && showsUpdateNotice(pathname)}
       onUpdate={activateWaitingWorker}
     />
   );

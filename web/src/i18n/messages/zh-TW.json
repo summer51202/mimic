@@ -183,6 +183,7 @@
   "shell": {
     "record": "記一筆支出",
     "returnToLanding": "回到 mimic 入口頁",
+    "returnHome": "回到首頁",
     "play": "播放動畫",
     "pause": "暫停動畫"
   },

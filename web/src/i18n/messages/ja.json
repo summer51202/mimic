@@ -183,6 +183,7 @@
   "shell": {
     "record": "支出を記録",
     "returnToLanding": "mimic のトップページに戻る",
+    "returnHome": "ホームに戻る",
     "play": "アニメーションを再生",
     "pause": "アニメーションを一時停止"
   },

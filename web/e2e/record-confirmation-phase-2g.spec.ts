@@ -214,7 +214,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1440, 900]]
         expect(box.x + box.width).toBeLessThanOrEqual(width);
         expect(box.y + box.height).toBeLessThanOrEqual(height);
         expect(overlaps(box, button)).toBe(false);
-        const nav = desktop ? null : await page.getByRole("navigation", { name: "Primary app sections" }).boundingBox();
+        const nav = desktop ? null : await page.locator("nav[data-app-navigation]:visible").boundingBox();
         if (nav) expect(overlaps(box, nav)).toBe(false);
         await expect(trigger).toBeFocused();
         const settledScroll = await page.evaluate(() => window.scrollY);

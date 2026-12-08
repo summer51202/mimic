@@ -32,12 +32,10 @@ it("keeps hardcoded user-facing copy out of src", () => {
     }
     if (!path.endsWith(".tsx")) continue;
     const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    function check(node: ts.Node, value: string, attribute?: string) {
+    function check(node: ts.Node, value: string) {
       const copy = value.trim();
       const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
       if (!/\p{Script=Latin}/u.test(copy) || invariantCopy.has(copy) || exempt(lines[line])) return;
-      // The app navigation locator is a stable e2e contract.
-      if (attribute === "aria-label" && copy === "Primary app sections") return;
       found.push(`${path}:${line + 1} [English] ${copy}`);
     }
     function visit(node: ts.Node) {
@@ -46,7 +44,7 @@ it("keeps hardcoded user-facing copy out of src", () => {
         const initializer = node.initializer;
         const value = initializer && ts.isJsxExpression(initializer) ? initializer.expression : initializer;
         if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
-          check(value, value.text, node.name.getText(ast));
+          check(value, value.text);
         }
       }
       ts.forEachChild(node, visit);

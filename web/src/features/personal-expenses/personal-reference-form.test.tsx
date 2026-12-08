@@ -48,3 +48,15 @@ it('keeps input on a stale version and reloads before retrying', async () => {
   expect(screen.getByText(/另一視窗/)).toBeVisible();
   expect(screen.getByRole('textbox', { name: '私人備註' })).toHaveValue('我的修改');
 });
+
+it('shows private tags as the shared tag chips with the current tags chosen', async () => {
+  const tag = { id, canonical_id: id, kind: 'TAG' as const, scope: 'PERSONAL' as const, name: '旅行回憶', status: 'ACTIVE' as const, version: 1 };
+  render(<PersonalReferenceForm spaceId={id} reference={{ ...entry, tag_ids: [id] }} terms={[tag]} onSaved={vi.fn()} />);
+  const box = screen.getByRole('checkbox', { name: '旅行回憶' });
+  expect(box).toBeChecked();
+  expect(box.closest('label')).toHaveClass('taxonomy-tag-chip');
+  expect(box.closest('label')).toHaveAttribute('data-checked', 'true');
+  box.focus();
+  await userEvent.keyboard(' ');
+  expect(box).not.toBeChecked();
+});

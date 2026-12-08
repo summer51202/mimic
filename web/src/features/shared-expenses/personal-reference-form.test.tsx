@@ -62,3 +62,13 @@ it('explains missing destinations and permanent source locks', () => {
     personalTags={[]} onSaved={vi.fn()} />);
   expect(screen.getByText(/來源期間已永久鎖定/)).toBeVisible();
 });
+
+it('shows private tags as the shared tag chips', async () => {
+  render(<PersonalReferenceForm sourceExpenseId={sourceId} sourceLocked={false} personalSpaces={spaces}
+    personalTags={tags} onSaved={vi.fn()} />);
+  const box = screen.getByRole('checkbox', { name: '旅行回憶' });
+  expect(box.closest('label')).toHaveClass('taxonomy-tag-chip');
+  expect(screen.getByRole('group', { name: '私人標籤' })).toHaveClass('tag-chip-fieldset');
+  await userEvent.click(screen.getByText('旅行回憶'));
+  expect(box.closest('label')).toHaveAttribute('data-checked', 'true');
+});

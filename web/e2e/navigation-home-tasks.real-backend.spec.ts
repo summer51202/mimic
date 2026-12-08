@@ -53,8 +53,8 @@ test('navigates treasure modes, quick entry, and actor tasks against the real ba
   await expect(page.getByRole('heading', { name: '我的寶箱' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '日常寶箱' })).toBeVisible();
   await expect(page.getByRole('link', { name: /日常寶箱/ })).toHaveAttribute('href', `/app/personal?space=${personal.id}`);
-  await expect(page.getByRole('navigation', { name: 'Primary app sections' }).first()).toContainText('任務');
-  await expect(page.getByRole('navigation', { name: 'Primary app sections' }).first()).not.toContainText(/Funds|Activity/);
+  await expect(page.locator('nav[data-app-navigation]').first()).toContainText('任務');
+  await expect(page.locator('nav[data-app-navigation]').first()).not.toContainText(/Funds|Activity/);
   await assertNoHorizontalOverflow(page);
 
   await page.goto(`/app?group=${group.id}`);

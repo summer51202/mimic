@@ -153,7 +153,7 @@ async function capture(page: Page, expected: Locator, name: string) {
     await document.fonts.ready;
     const documentWidth = document.documentElement.clientWidth;
     const scrollWidth = document.documentElement.scrollWidth;
-    const nav = [...document.querySelectorAll<HTMLElement>('[aria-label="Primary app sections"] [class*="label"]')]
+    const nav = [...document.querySelectorAll<HTMLElement>('nav[data-app-navigation] [class*="label"]')]
       .filter(node => node.getClientRects().length && node.textContent?.trim() && !node.closest('[aria-hidden="true"]'))
       .map(node => ({ text: node.textContent, width: node.clientWidth, scrollWidth: node.scrollWidth }));
     const activeDialog = document.querySelector("dialog[open]");

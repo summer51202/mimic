@@ -2,6 +2,7 @@
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
@@ -198,7 +199,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
   return <main className="pooled-page">
     <header className="pooled-hero"><div><p className="pooled-eyebrow ledger-with-icon"><LedgerIcon name="mode-pooled" />{t('fundEyebrow')}</p><h1>{space.name}</h1>
       <p>{t.rich('chestDetails', {
-        party: () => <>{group.name}</>, currency: () => <>{space.currency}</>,
+        party: () => <Link className="pixel-link chest-group-link" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
         role: () => <>{manager ? t('chestKeeper') : t('participant')}</>,
       })}</p></div>
     </header>
@@ -304,7 +305,8 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       {current && <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void leave()}>{t('leaveChest')}</PixelButton>}
     </PixelNotebook>
 
-    <PixelNotebook variant="wood" className="pooled-closing" titleId="pooled-closing-title"><div className="pooled-section-heading"><div><p>{t('closingEyebrow')}</p><h2 id="pooled-closing-title">{active ? t('readyToClose') : closing ? t('fundReturn') : t('archived')}</h2></div></div>
+    {/* Managers always get the close-out controls; others only see it once there is a return plan to follow. */}
+    {(manager || Boolean(workspace.return_plan?.returns.length)) && <PixelNotebook variant="wood" className="pooled-closing" titleId="pooled-closing-title"><div className="pooled-section-heading"><div><p>{t('closingEyebrow')}</p><h2 id="pooled-closing-title">{active ? t('readyToClose') : closing ? t('fundReturn') : t('archived')}</h2></div></div>
       {active && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/closing`, { version: space.version },
         `closing:${space.version}`, pooledLifecycleMutationSchema.parse, t('closingStarted'))}>{t('startClosing')}</PixelButton>}
       {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
@@ -319,7 +321,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       })}</ul>}
       {closing && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/archive`, { version: space.version },
         `archive:${space.version}`, pooledLifecycleMutationSchema.parse, t('fundArchived')).then((archived) => { if (archived) requestMilestoneCheck(); })}>{t('archiveFund')}</PixelButton>}
-    </PixelNotebook>
+    </PixelNotebook>}
 
     <PixelDialog open={dialog === 'commitment'} title={editingCommitment ? t('editSchedule') : t('createSchedule')} closeLabel={common('close')} closeDisabled={busy} onClose={() => setDialog(null)}>
       {dialog === 'commitment' && <CommitmentForm space={space} participants={data.participants} commitment={editingCommitment} busy={busy || !online}

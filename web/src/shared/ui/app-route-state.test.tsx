@@ -46,6 +46,15 @@ describe("AppRouteState", () => {
     );
   });
 
+  it("shows the recovery-log kicker on failures only, not while loading", () => {
+    render(<AppRouteState variant="loading" />);
+    expect(screen.queryByText("mimic 復原紀錄")).not.toBeInTheDocument();
+    cleanup();
+
+    render(<AppRouteState variant="unknown" />);
+    expect(screen.getByText("mimic 復原紀錄")).toBeInTheDocument();
+  });
+
   it("does not disclose private identifiers in not-found copy", () => {
     const privateGroupId = "group-private-123";
     const privateFundId = "fund-private-456";

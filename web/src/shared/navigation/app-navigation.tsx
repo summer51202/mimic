@@ -45,7 +45,8 @@ export function AppNavigation({ currentSection, variant }: AppNavigationProps) {
   const t = useTranslations("nav");
   return (
     <nav
-      aria-label="Primary app sections"
+      aria-label={t("header.label")}
+      data-app-navigation
       className={styles.navigation}
       data-variant={variant}
     >
@@ -59,7 +60,7 @@ export function AppNavigation({ currentSection, variant }: AppNavigationProps) {
                 data-current={currentSection === item.href ? "true" : undefined}
                 href={item.href}
               >
-                <NavigationIcon name={item.icon} size={variant === "desktop" ? 48 : 32} />
+                <NavigationIcon eager name={item.icon} size={variant === "desktop" ? 48 : 32} />
                 <span className={styles.label}>{t(item.label)}</span>
               </Link>
             ) : (
@@ -70,7 +71,7 @@ export function AppNavigation({ currentSection, variant }: AppNavigationProps) {
                 disabled
                 type="button"
               >
-                <NavigationIcon name={item.icon} size={variant === "desktop" ? 48 : 32} />
+                <NavigationIcon eager name={item.icon} size={variant === "desktop" ? 48 : 32} />
                 <span className={styles.label}>{t(item.label)}</span>
               </button>
             )}

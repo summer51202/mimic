@@ -6,6 +6,7 @@ import { personalReferenceMutationSchema, type PersonalReferenceMutation } from 
 import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
+import { TagChipFieldset } from '../expense-form/tag-chips';
 import { useOnline } from '../personal-expenses/use-online';
 
 interface PersonalDestination { id: string; name: string; currency: string }
@@ -73,10 +74,8 @@ export function PersonalReferenceForm({ sourceExpenseId, sourceLocked, personalS
           name: () => <>{space.name}</>, currency: () => <>{space.currency}</>,
         })}</option>)}
       </select></label>
-    {availableTags.length > 0 && <fieldset className="personal-reference-tags"><legend>{t('common.privateTags')}</legend>
-      {availableTags.map(tag => <label key={tag.id}><input type="checkbox" checked={tags.includes(tag.id)}
-        onChange={() => toggle(tag.id)} disabled={busy} />{tag.name}</label>)}
-    </fieldset>}
+    {availableTags.length > 0 && <TagChipFieldset legend={t('common.privateTags')} tags={availableTags} selected={tags}
+      onToggle={toggle} disabled={busy} />}
     <PixelField label={t('common.privateNote')} value={note} onChange={event => { setNote(event.target.value); setConflict(false); }} maxLength={2000}
       description={t('shared.reference.privateDescription')} disabled={busy} />
     {!online && <p role="status">{t('shared.reference.offline')}</p>}

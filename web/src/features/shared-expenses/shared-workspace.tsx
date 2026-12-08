@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
@@ -116,7 +117,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
   }
   return <main className="shared-page">
     <header className="shared-hero"><div><p className="shared-eyebrow ledger-with-icon"><LedgerIcon name="mode-shared" />{t('shared.eyebrow')}</p><h1>{space.name}</h1><p>{t.rich('shared.chestDetails', {
-      group: () => <>{group.name}</>, currency: () => <>{space.currency}</>,
+      group: () => <Link className="pixel-link chest-group-link" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
       role: () => <>{t(manager ? 'shared.chestKeeper' : 'common.participant')}</>,
     })}</p>
       {!active && <p className="shared-archive-state">{t('shared.archived')}</p>}</div></header>

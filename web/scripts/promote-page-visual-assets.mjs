@@ -71,6 +71,8 @@ const phaseGuild = [
 
 const avatarClasses = ["warrior", "mage", "ranger", "rogue", "alchemist", "bard", "cartographer", "physician"];
 const phaseAvatar = avatarClasses.map((name) => `avatars/${name}-portrait.png`);
+// UX track 3: the portrait shown before a class is chosen (review 2026-12-07-avatar-placeholder, candidate C).
+const phaseAvatarPlaceholder = ["avatars/placeholder-portrait.png"];
 // The 192 `-full` masters stay approved as source art; Home uses the motion sheets instead.
 const retiredAvatarFull = avatarClasses.map((name) => `avatars/${name}-full.png`);
 // Approved as `avatar-motion/avatar-<class>-<variant>-sheet.png`, served as `motion/avatar-<class>-<variant>.png`.
@@ -99,6 +101,7 @@ const dispositions = new Map([
   ...phaseMilestones.map((path) => [path, "promoted-phase-milestones"]),
   ...phaseMimikuStates.map((path) => [path, "promoted-phase-mimiku-states"]),
   ...phaseAvatarMotion.map((path) => [path, "promoted-phase-avatar-motion"]),
+  ...phaseAvatarPlaceholder.map((path) => [path, "promoted-phase-avatar-placeholder"]),
   ...phaseAvatar.map((path) => [path, "promoted-phase-avatar"]),
   ...phaseGuild.map((path) => [path, "promoted-phase-guild"]),
   ...phase2f.map((path) => [path, "promoted-phase-2f"]),
@@ -113,6 +116,7 @@ const selections = new Map([
   ["--phase-milestones", { paths: phaseMilestones, label: "Phase milestones" }],
   ["--phase-mimiku-states", { paths: phaseMimikuStates, label: "Phase Mimiku states" }],
   ["--phase-avatar-motion", { paths: phaseAvatarMotion, label: "Phase Avatar motion" }],
+  ["--phase-avatar-placeholder", { paths: phaseAvatarPlaceholder, label: "Avatar placeholder" }],
   ["--phase-avatar", { paths: phaseAvatar, label: "Phase Avatar" }],
   ["--phase-guild", { paths: phaseGuild, label: "Phase Guild" }],
   ["--phase-2f", { paths: [...phase2f, ledgerTiming], label: "Phase 2F" }],
@@ -126,7 +130,7 @@ const selection = args.length ? selections.get(args[0]) : {
   label: "Phase 2A–milestones",
 };
 if (args.length > 1 || !selection) {
-  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones]");
+  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones]");
 }
 
 const manifestText = await readFile(manifestPath, "utf8");

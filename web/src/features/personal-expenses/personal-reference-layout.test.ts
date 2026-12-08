@@ -8,7 +8,10 @@ it('keeps private reference tickets and controls usable at narrow widths', () =>
   const source = css();
   expect(source).toContain('.personal-source-badge');
   expect(source).toMatch(/\.personal-source-badge[^}]*border[^}]*dashed/);
-  expect(source).toMatch(/\.personal-reference-tags input[^}]*width:\s*1\.5rem[^}]*height:\s*1\.5rem/);
+  // Private tags use the shared tag chips (expense-form.css); the old checkbox rows are gone.
+  expect(source).not.toContain('.personal-reference-tags');
+  expect(readFileSync(resolve(process.cwd(), 'src/features/expense-form/expense-form.css'), 'utf8'))
+    .toMatch(/\.taxonomy-tag-chip \{[^}]*min-height:\s*2\.75rem/);
 
   expect(source).toMatch(/\.personal-reference-form[^}]*min-width:\s*0/);
 });

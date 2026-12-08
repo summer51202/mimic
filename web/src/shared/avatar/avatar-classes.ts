@@ -29,5 +29,8 @@ export const avatarClassFieldSchema = z
   .nullable()
   .transform((value): AvatarClass | null => (isAvatarClass(value) ? value : null));
 
+/** Shown before a class is chosen. Not a class: the class picker never offers it. */
+export const avatarPlaceholderSrc = `${sceneAssetRoot}/avatars/placeholder-portrait.png`;
+
 export const avatarPortraitSrc = (avatarClass: AvatarClass) =>
   `${sceneAssetRoot}/avatars/${avatarClass}-portrait.png`;

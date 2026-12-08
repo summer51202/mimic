@@ -28,10 +28,10 @@ export function PixelNotebook({ titleId, children, className, variant = "noteboo
   );
 }
 
-export function LedgerIcon({ name, size }: { name: string; size?: 32 }) {
+export function LedgerIcon({ name, size, eager }: { name: string; size?: 32; eager?: boolean }) {
   return (
     <span className={size ? styles.fixedIcon : styles.icon}>
-      <NavigationIcon name={name} size={size ?? 48} />
+      <NavigationIcon eager={eager} name={name} size={size ?? 48} />
     </span>
   );
 }

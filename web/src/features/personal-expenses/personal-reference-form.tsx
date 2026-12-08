@@ -11,6 +11,7 @@ import {
 import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
+import { TagChipFieldset } from '../expense-form/tag-chips';
 import { useOnline } from './use-online';
 
 export function PersonalReferenceForm({ spaceId, reference, terms, onSaved, onReload }: {
@@ -77,9 +78,8 @@ export function PersonalReferenceForm({ spaceId, reference, terms, onSaved, onRe
   return <form className="personal-reference-form" onSubmit={submit}>
     <p className="personal-reference-ticket">{t('sharedReadOnly')}</p>
     {reference.source_locked && <p className="personal-reference-lock">{t('locked')}</p>}
-    {availableTags.length > 0 && <fieldset className="personal-reference-tags"><legend>{t('tags')}</legend>
-      {availableTags.map(tag => <label key={tag.id}><input type="checkbox" checked={tags.includes(tag.id)} onChange={() => toggle(tag.id)} disabled={busy} />{tag.name}</label>)}
-    </fieldset>}
+    {availableTags.length > 0 && <TagChipFieldset legend={t('tags')} tags={availableTags} selected={tags}
+      onToggle={toggle} disabled={busy} />}
     <PixelField label={t('note')} value={note} onChange={event => { setNote(event.target.value); setConflict(false); }} maxLength={2000} disabled={busy}
       description={t('privacy')} />
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}

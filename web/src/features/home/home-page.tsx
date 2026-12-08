@@ -16,6 +16,7 @@ import { AvatarPicker } from '../avatar/avatar-picker';
 import { deferCelebrationUntilNavigation, requestMilestoneCheck } from '../milestones/milestone-signal';
 import type { HomeAvatar } from './home-queries';
 import { HomeScene } from './home-scene';
+import type { QuickExpenseSection } from '../quick-expense/quick-expense-sections';
 import { personalHomeContext, rememberHomeContext } from './home-context';
 import { orderHomeCards } from './home-order';
 
@@ -85,8 +86,8 @@ function CardSummary({ card }: { card: Extract<HomeCard, { access: 'PARTICIPANT'
 
 const noAvatar: HomeAvatar = { avatarClass: null, prompt: false };
 
-export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
-  avatar?: HomeAvatar; data: HomeResponse; groups: Group[]; openQuick: boolean;
+export function HomePage({ avatar = noAvatar, data, groups, openQuick, quickSections }: {
+  avatar?: HomeAvatar; data: HomeResponse; groups: Group[]; openQuick: boolean; quickSections?: QuickExpenseSection[];
 }) {
   const t = useTranslations();
   const formatDay = useFormatDay();
@@ -120,7 +121,7 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
     {contexts}
     <HomeScene
       avatarClass={local.avatarClass}
-      cards={data.cards} openQuick={openQuick} online={online} taskCount={data.task_count}
+      cards={data.cards} quickSections={quickSections} openQuick={openQuick} online={online} taskCount={data.task_count}
       context={data.context.kind === 'PERSONAL' ? 'personal' : data.context.id}
       activityKey={latestRecordedKey(data.cards)}
       adventure={<PixelPanel className="home-adventure">

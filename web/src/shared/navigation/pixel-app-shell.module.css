@@ -1,8 +1,16 @@
 .shell {
   --mimic-app-top-bar-height: 4rem;
   --mimic-quick-action-height: 48px;
+  --mimic-quick-action-shadow: 4px;
+  --mimic-quick-action-gap: 16px;
   --mimic-quick-action-bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
-  --mimic-quick-action-clearance: calc(var(--mimic-quick-action-height) + var(--mimic-quick-action-bottom) + 16px);
+  /* Room under the last content for the floating quick action: its rendered height (measured by the
+     shell; larger text or a wrapped label makes it taller than 48px), its shadow and a gap, above its
+     offset from the viewport bottom. At max scroll nothing in <main> sits under it. */
+  --mimic-quick-action-clearance: calc(
+    max(var(--mimic-quick-action-height), var(--mimic-quick-action-measured, 0px)) + var(--mimic-quick-action-shadow)
+    + var(--mimic-quick-action-bottom) + var(--mimic-quick-action-gap)
+  );
   min-width: 0;
   min-height: 100dvh;
   background:
@@ -27,7 +35,7 @@
   border: 3px solid var(--mimic-color-hud-dark);
   background: var(--mimic-color-coin-action);
   color: var(--mimic-color-hud-dark);
-  box-shadow: 4px 4px 0 var(--mimic-color-hud-dark);
+  box-shadow: var(--mimic-quick-action-shadow) var(--mimic-quick-action-shadow) 0 var(--mimic-color-hud-dark);
   text-decoration: none;
 }
 

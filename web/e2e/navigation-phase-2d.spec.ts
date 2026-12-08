@@ -20,7 +20,6 @@ const edge = "rgb(183, 149, 86)";
 const text = "rgb(240, 223, 196)";
 const speaker = "rgb(188, 155, 101)";
 const iconRoot = "/pixel-ui/v1/icons/";
-const navigationName = "Primary app sections";
 
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "desktop", "Explicit viewport and DPR matrix.");
@@ -86,7 +85,7 @@ for (const [width, height] of viewports) {
         await page.goto("/app/settings");
         await expect(page.getByRole("heading", { name: "設定" })).toBeVisible();
         const header = page.locator("header").first();
-        const nav = page.getByRole("navigation", { name: navigationName });
+        const nav = page.locator("nav[data-app-navigation]:visible");
         await expect(header).toHaveCSS("height", "64px");
         await expect(header).toHaveCSS("background-color", dark);
         await expect(header).toHaveCSS("border-bottom", `2px solid ${edge}`);
@@ -146,7 +145,7 @@ for (const [width, height] of viewports) {
           await expect(publicNav.locator("..")).toHaveCSS("border-bottom", `2px solid ${edge}`);
           for (const name of ["功能", "返回基地"]) await expect(publicNav.getByRole("link", { name })).toHaveCSS("color", text);
           await page.goto("/app");
-          await expect(page.getByRole("navigation", { name: navigationName }).getByRole("link", { name: "首頁" })).toHaveAttribute("aria-current", "page");
+          await expect(page.locator("nav[data-app-navigation]:visible").getByRole("link", { name: "首頁" })).toHaveAttribute("aria-current", "page");
           await expect(page.getByRole("link", { name: "記一筆支出", exact: true })).toHaveCount(0);
         }
       } finally {
@@ -164,7 +163,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await page.route("**/pixel-ui/v1/icons/ui/*.png", (route) => route.abort());
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
-    const nav = page.getByRole("navigation", { name: navigationName });
+    const nav = page.locator("nav[data-app-navigation]:visible");
     for (const [label, icon] of items) {
       const link = nav.getByRole("link", { name: label, exact: true });
       await expect(link).toBeVisible();

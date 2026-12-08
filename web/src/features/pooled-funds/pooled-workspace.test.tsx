@@ -117,6 +117,34 @@ describe('PooledWorkspace', () => {
     expect(screen.queryByRole('button', { name: '確認已投入' })).not.toBeInTheDocument();
   });
 
+  it('hides the empty close-out block from non-managers and keeps it for managers', () => {
+    const participantView = { ...initial, space: { ...initial.space, role: 'PARTICIPANT' as const },
+      group: { ...initial.group, current_user_id: member } };
+    const { container, unmount } = render(<PooledWorkspace initial={participantView} />);
+    expect(container.querySelector('.pooled-closing')).toBeNull();
+    expect(screen.queryByRole('heading', { name: '準備結清' })).not.toBeInTheDocument();
+    unmount();
+
+    render(<PooledWorkspace initial={initial} />);
+    expect(screen.getByRole('heading', { name: '準備結清' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '開始結清' })).toBeVisible();
+  });
+
+  it('still shows the close-out block to non-managers once there is a return to follow', () => {
+    const plan = { id: groupId, space_id: spaceId, status: 'ACTIVE', version: 1, created_by: owner, created_at: at, returns: [
+      { id: member, plan_id: groupId, recipient_user_id: member, amount_minor: '200', status: 'SENT', version: 2,
+        sent_by: owner, sent_at: at, received_by: null, received_at: null }] };
+    const participantView = { ...initial, space: { ...initial.space, role: 'PARTICIPANT' as const, status: 'CLOSING' as const },
+      group: { ...initial.group, current_user_id: member }, workspace: { ...initial.workspace, return_plan: plan } } as PooledWorkspaceData;
+    render(<PooledWorkspace initial={participantView} />);
+    expect(screen.getByRole('heading', { name: '基金退回' })).toBeVisible();
+  });
+
+  it('links the group name under the title back to the group', () => {
+    render(<PooledWorkspace initial={initial} />);
+    expect(screen.getByRole('link', { name: '我們家' })).toHaveAttribute('href', `/app/groups/${groupId}`);
+  });
+
   it('leaves without rereading private financial data and returns to the group', async () => {
     appFetchMock.mockResolvedValueOnce({ data: {} });
     render(<PooledWorkspace initial={initial} />);

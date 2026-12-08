@@ -151,3 +151,8 @@ it('reopens an equal-split expense as "split equally" when editing (U2)', async 
   await userEvent.click(screen.getByRole('button', { name: '編輯 住宿' }));
   expect(within(screen.getByRole('dialog', { name: '編輯共同支出' })).getByLabelText('分攤方式')).toHaveValue('EQUAL');
 });
+
+it('links the group name under the title back to the group', () => {
+  render(<SharedWorkspace initial={data()} />);
+  expect(screen.getByRole('link', { name: '旅伴' })).toHaveAttribute('href', `/app/groups/${groupId}`);
+});

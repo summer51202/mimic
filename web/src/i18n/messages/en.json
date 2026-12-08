@@ -183,6 +183,7 @@
   "shell": {
     "record": "Record expense",
     "returnToLanding": "Return to mimic landing page",
+    "returnHome": "Back to home",
     "play": "Play animation",
     "pause": "Pause animation"
   },

@@ -53,6 +53,12 @@ describe("AvatarPicker", () => {
     expect(screen.queryByRole("button", { name: "取消" })).not.toBeInTheDocument();
   });
 
+  it("never shows the no-class placeholder portrait", () => {
+    renderFirst();
+    expect(document.querySelector('img[src*="placeholder-portrait"]')).toBeNull();
+    expect(document.querySelector('[data-avatar-slot="empty"]')).toBeNull();
+  });
+
   it("moves the selection with arrow keys and wraps around", async () => {
     const user = userEvent.setup();
     renderFirst();

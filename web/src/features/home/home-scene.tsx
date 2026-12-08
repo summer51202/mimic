@@ -10,6 +10,7 @@ import { ScenePauseButton } from "@/shared/scene/scene-pause-button";
 import { useSceneMotion, type SceneVariant } from "@/shared/scene/use-scene-motion";
 import { PixelDialogue } from "@/shared/ui/pixel-dialogue";
 import { QuickExpense } from "../quick-expense/quick-expense";
+import type { QuickExpenseSection } from "../quick-expense/quick-expense-sections";
 import { homeAvatarMotion, homeMotion, homePlayback } from "./home-scene-motion";
 import styles from "./home-scene.module.css";
 
@@ -54,9 +55,11 @@ function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass
   </div>;
 }
 
-export function HomeScene({ avatarClass = null, cards, online, taskCount, context, activityKey, adventure, openQuick }: {
+export function HomeScene({ avatarClass = null, cards, quickSections, online, taskCount, context, activityKey, adventure, openQuick }: {
   avatarClass?: AvatarClass | null;
   cards: HomeCard[];
+  /** Every chest quick expense may list, grouped by context; defaults to this context's cards. */
+  quickSections?: QuickExpenseSection[];
   online: boolean;
   taskCount: number;
   context: string;
@@ -121,7 +124,7 @@ export function HomeScene({ avatarClass = null, cards, online, taskCount, contex
         <span ref={textScaleRef} className={styles.textScale} aria-hidden="true" />
         <div ref={cardRef} className={styles.card} data-home-card>{adventure}</div>
         <div ref={dialogueRef} className={styles.dialogue} data-home-dialogue>
-          <PixelDialogue speaker={t("brand.speaker")} actions={<QuickExpense cards={cards} initiallyOpen={openQuick} />}>
+          <PixelDialogue speaker={t("brand.speaker")} actions={<QuickExpense cards={cards} sections={quickSections} initiallyOpen={openQuick} />}>
             <p className={styles.line}>{line}</p>
           </PixelDialogue>
         </div>

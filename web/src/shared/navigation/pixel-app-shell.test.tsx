@@ -16,3 +16,38 @@ it.each([
   render(<PixelAppShell>Content</PixelAppShell>);
   expect(Boolean(screen.queryByRole("link", { name: "記一筆支出" }))).toBe(visible);
 });
+
+it("links the logo to the app home with a matching label", () => {
+  vi.mocked(usePathname).mockReturnValue("/app/tasks");
+  render(<PixelAppShell>Content</PixelAppShell>);
+  const logo = screen.getByRole("link", { name: "回到首頁" });
+  expect(logo).toHaveAttribute("href", "/app");
+  expect(screen.queryByRole("link", { name: "回到 mimic 入口頁" })).not.toBeInTheDocument();
+});
+
+it("loads the navigation icons eagerly but keeps the quick action icon lazy", () => {
+  vi.mocked(usePathname).mockReturnValue("/app/tasks");
+  const { container } = render(<PixelAppShell>Content</PixelAppShell>);
+  const navIcons = container.querySelectorAll("nav[data-app-navigation] img");
+  expect(navIcons.length).toBeGreaterThan(0);
+  for (const icon of navIcons) expect(icon).toHaveAttribute("loading", "eager");
+  expect(container.querySelector('a[href^="/app?quick"] img, a[href*="quick=1"] img')).toHaveAttribute("loading", "lazy");
+});
+
+it("reserves the floating button's measured height, shadow and gap under the content", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync("src/shared/navigation/pixel-app-shell.module.css", "utf8");
+  expect(css).toMatch(/--mimic-quick-action-clearance: calc\(\s*max\(var\(--mimic-quick-action-height\), var\(--mimic-quick-action-measured, 0px\)\) \+ var\(--mimic-quick-action-shadow\)\s*\+ var\(--mimic-quick-action-bottom\) \+ var\(--mimic-quick-action-gap\)\s*\)/);
+  expect(css).toMatch(/\.main\[data-quick-action\] \{[^}]*padding-bottom: var\(--mimic-quick-action-clearance\)/);
+
+  const observed: Element[] = [];
+  vi.stubGlobal("ResizeObserver", class { constructor(private readonly callback: () => void) {} observe(target: Element) { observed.push(target); } disconnect() {} });
+  const height = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 61.5 } as DOMRect);
+  vi.mocked(usePathname).mockReturnValue("/app/tasks");
+  const { container } = render(<PixelAppShell>Content</PixelAppShell>);
+  const shell = container.firstElementChild as HTMLElement;
+  expect(shell.style.getPropertyValue("--mimic-quick-action-measured")).toBe("61.5px");
+  expect(observed[0]).toHaveTextContent("記一筆支出");
+  height.mockRestore();
+  vi.unstubAllGlobals();
+});

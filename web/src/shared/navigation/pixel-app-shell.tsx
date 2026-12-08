@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { MilestoneCelebration } from "@/features/milestones/milestone-celebration";
 import { Wordmark } from "@/shared/brand/wordmark";
@@ -25,11 +25,24 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
   const showsQuickAction = pathname !== "/app";
   const currentSection = currentAppSection(pathname);
   const quickHref = quickExpenseHref(pathname, useSearchParams().toString());
+  const shellRef = useRef<HTMLDivElement>(null);
+  const quickRef = useRef<HTMLAnchorElement>(null);
+  // The bottom clearance follows the floating button's real height (see --mimic-quick-action-clearance).
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const quick = quickRef.current;
+    if (!shell || !quick || typeof ResizeObserver === "undefined") return;
+    const update = () => shell.style.setProperty("--mimic-quick-action-measured", `${quick.getBoundingClientRect().height}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(quick);
+    return () => { observer.disconnect(); shell.style.removeProperty("--mimic-quick-action-measured"); };
+  }, [showsQuickAction]);
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} ref={shellRef}>
       <header className={styles.topBar}>
-        <Link aria-label={t("returnToLanding")} className={styles.wordmarkLink} href="/">
+        <Link aria-label={t("returnHome")} className={styles.wordmarkLink} href="/app">
           <Wordmark as="span" className="mimic-wordmark--dark" subtitle={brandText("speaker")} />
         </Link>
       </header>
@@ -40,7 +53,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         <main className={styles.main} data-quick-action={showsQuickAction || undefined}>{children}</main>
       </div>
       {showsQuickAction &&
-        <Link className={styles.quickAction} href={quickHref} scroll={quickHref.split("?")[0] !== pathname}>
+        <Link className={styles.quickAction} href={quickHref} ref={quickRef} scroll={quickHref.split("?")[0] !== pathname}>
           <NavigationIcon name="action-record-expense" size={32} />
           {t("record")}
         </Link>}
