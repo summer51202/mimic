@@ -49,7 +49,9 @@
     "english": "English",
     "japanese": "日本語",
     "menuLabel": "語言：{current}",
-    "currentShort": "中文"
+    "currentShort": "中文",
+    "instantHint": "選擇後會立即切換，不需要按「儲存變更」。",
+    "failed": "目前無法切換語言，請再試一次。"
   },
   "nav": {
     "header": {
@@ -209,7 +211,8 @@
     "signingOut": "登出中...",
     "signout": "登出",
     "expired": "登入已過期，請重新登入後再試。",
-    "service": "服務暫時無法使用，咪咪庫已保留你的修改。"
+    "service": "服務暫時無法使用，咪咪庫已保留你的修改。",
+    "profileTitle": "個人資料"
   },
   "routeState": {
     "forbidden": {
@@ -341,7 +344,10 @@
       "createFirst": "先建立可記帳的寶箱",
       "pickChest": "要記在哪個寶箱？",
       "close": "關閉快速記帳",
-      "description": "最近用過的寶箱排在前面。每種寶箱會開啟各自的記帳表單。"
+      "description": "最近用過的寶箱排在前面。每種寶箱會開啟各自的記帳表單。",
+      "loadingOthers": "正在讀取其他寶箱…",
+      "loadFailed": "有些寶箱沒有讀取成功。",
+      "retry": "再試一次"
     },
     "overdueContribution": "投入已逾期 <date></date> · <amount></amount>",
     "governanceCollapsed": "{count, plural, other {還有 {count} 個你沒參與的寶箱 →}}"

@@ -49,7 +49,9 @@
     "english": "English",
     "japanese": "日本語",
     "menuLabel": "Language: {current}",
-    "currentShort": "EN"
+    "currentShort": "EN",
+    "instantHint": "Your choice applies right away. No need to save.",
+    "failed": "Couldn't change the language. Try again."
   },
   "nav": {
     "header": {
@@ -209,7 +211,8 @@
     "signingOut": "Logging out…",
     "signout": "Log out",
     "expired": "Your session expired. Log in again, then retry.",
-    "service": "The service is temporarily unavailable. Mimiku kept your changes."
+    "service": "The service is temporarily unavailable. Mimiku kept your changes.",
+    "profileTitle": "Profile"
   },
   "routeState": {
     "forbidden": {
@@ -341,7 +344,10 @@
       "createFirst": "Create a chest first",
       "pickChest": "Which chest is this for?",
       "close": "Close quick expense",
-      "description": "Your last used chest comes first. Each chest opens its own expense form."
+      "description": "Your last used chest comes first. Each chest opens its own expense form.",
+      "loadingOthers": "Loading your other chests…",
+      "loadFailed": "Some chests couldn't be loaded.",
+      "retry": "Try again"
     },
     "overdueContribution": "Contribution overdue <nowrap><date></date></nowrap> · <amount></amount>",
     "governanceCollapsed": "{count, plural, one {# more chest you're not part of →} other {# more chests you're not part of →}}"

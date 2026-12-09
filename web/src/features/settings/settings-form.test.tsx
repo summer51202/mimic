@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { render } from "@/test/render-with-intl";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,8 @@ vi.mock("@/shared/api/app-fetch", async (importOriginal) => ({
 }));
 
 const appFetchMock = vi.mocked(appFetch);
+// The profile notice comes first; the language section keeps its own status region (V16).
+const profileNotice = () => screen.getAllByRole("status")[0];
 const profile = {
   id: "user-1",
   mimic_id: "MIMIC-2345-6789",
@@ -54,7 +56,7 @@ describe("SettingsForm", () => {
     await user.type(screen.getByLabelText("顯示名稱"), "  Edward Lee  ");
     await user.click(screen.getByRole("button", { name: "儲存變更" }));
 
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("已儲存個人資料。"));
+    await waitFor(() => expect(profileNotice()).toHaveTextContent("已儲存個人資料。"));
     expect(appFetchMock).toHaveBeenCalledWith("/api/app/me", {
       body: JSON.stringify({ display_name: "Edward Lee" }),
       method: "PATCH",
@@ -122,7 +124,7 @@ describe("SettingsForm", () => {
     await user.click(screen.getByRole("button", { name: "複製 ID" }));
 
     expect(writeText).toHaveBeenCalledWith(profile.mimic_id);
-    expect(screen.getByRole("status")).toHaveTextContent("已複製 Mimic ID。");
+    expect(profileNotice()).toHaveTextContent("已複製 Mimic ID。");
   });
 
   it("selects and focuses the Mimic ID when clipboard is unavailable", async () => {
@@ -143,7 +145,7 @@ describe("SettingsForm", () => {
     expect(range.selectNodeContents).toHaveBeenCalledWith(identity);
     expect(selection.addRange).toHaveBeenCalledWith(range);
     expect(identity).toHaveFocus();
-    expect(screen.getByRole("status")).toHaveTextContent(
+    expect(profileNotice()).toHaveTextContent(
       "已選取 Mimic ID，請從頁面複製。",
     );
   });
@@ -167,7 +169,7 @@ describe("SettingsForm", () => {
 
     expect(selection.addRange).toHaveBeenCalledWith(range);
     expect(identity).toHaveFocus();
-    expect(screen.getByRole("status")).toHaveTextContent(
+    expect(profileNotice()).toHaveTextContent(
       "已選取 Mimic ID，請從頁面複製。",
     );
   });
@@ -202,6 +204,38 @@ describe("SettingsForm", () => {
 });
 
 describe("SettingsForm class section (Phase Avatar)", () => {
+  it("switches language at once, apart from the profile form, keeping unsaved input", async () => {
+    const user = userEvent.setup();
+    appFetchMock.mockResolvedValueOnce({ locale: "en", synced: true });
+    render(<SettingsForm profile={profile} />);
+
+    const language = screen.getByRole("region", { name: "語言" });
+    const profileSection = screen.getByRole("region", { name: "個人資料" });
+    expect(profileSection).toContainElement(screen.getByRole("button", { name: "儲存變更" }));
+    expect(language).not.toContainElement(screen.getByRole("button", { name: "儲存變更" }));
+    expect(language).toHaveTextContent("選擇後會立即切換，不需要按「儲存變更」。");
+    expect(within(language).getByRole("status")).toBeEmptyDOMElement();
+
+    await user.clear(screen.getByLabelText("顯示名稱"));
+    await user.type(screen.getByLabelText("顯示名稱"), "未儲存");
+    await user.click(screen.getByRole("radio", { name: "English" }));
+
+    await waitFor(() => expect(appFetchMock).toHaveBeenCalledWith("/api/locale", { body: JSON.stringify({ locale: "en" }), method: "POST" }));
+    expect(appFetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("顯示名稱")).toHaveValue("未儲存");
+    expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+  });
+
+  it("says so in the status region when the language cannot be changed", async () => {
+    const user = userEvent.setup();
+    appFetchMock.mockRejectedValueOnce(new AppClientError(503, "SERVICE_UNAVAILABLE"));
+    render(<SettingsForm profile={profile} />);
+    await user.click(screen.getByRole("radio", { name: "日本語" }));
+    const language = screen.getByRole("region", { name: "語言" });
+    await waitFor(() => expect(within(language).getByRole("status")).toHaveTextContent("目前無法切換語言，請再試一次。"));
+    expect(screen.getByRole("radio", { name: "中文（繁體）" })).toBeChecked();
+  });
+
   it("shows a neutral slot before a class is chosen", () => {
     const { container } = render(<SettingsForm profile={{ ...profile, avatar_class: null, avatar_prompt_dismissed: true }} />);
     expect(screen.getByRole("heading", { name: "職業" })).toBeVisible();

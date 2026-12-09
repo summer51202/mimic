@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { render } from "@/test/render-with-intl";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,6 +104,15 @@ describe("group detail actions", () => {
     expect(memberName.closest("[data-frame]")).not.toBeNull();
   });
 
+  it("makes the whole list card one link to the group, with a separate chests button", () => {
+    render(<GroupList groups={[group]} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/app/groups/g1", "/app?group=g1"]);
+    expect(links[1]).toHaveTextContent("開啟群組寶箱");
+    expect(links[1]).toHaveClass("pixel-button");
+    expect(links[0].contains(links[1]) || links[1].contains(links[0])).toBe(false);
+  });
+
   it("contains an unbroken group detail title in its header owner", () => {
     const unbrokenName = "W".repeat(100);
 
@@ -143,7 +152,8 @@ describe("group detail actions", () => {
       <GroupDetailView group={group} members={members} onRefresh={onRefresh} />,
     );
 
-    await user.click(screen.getByRole("button", { name: "重新命名群組" }));
+    await user.click(screen.getByRole("button", { name: "重新命名" }));
+    expect(screen.getByRole("dialog", { name: "重新命名群組" })).toBeVisible();
     await user.clear(screen.getByLabelText("群組名稱"));
     await user.type(screen.getByLabelText("群組名稱"), "  新寶庫  ");
     await user.click(screen.getByRole("button", { name: "儲存名稱" }));
@@ -189,6 +199,21 @@ describe("group detail actions", () => {
     await user.click(screen.getByRole("button", { name: "離開群組" }));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith("/app"));
+  });
+
+  it("keeps invite and rename at the top and leaving in the danger zone for every member", () => {
+    const { rerender } = render(<GroupDetailView group={group} members={members} />);
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(within(header).getByRole("link", { name: "邀請成員" })).toHaveAttribute("data-emphasis", "primary");
+    expect(within(header).getByRole("button", { name: "重新命名" })).toBeVisible();
+    expect(within(header).queryByRole("button", { name: "離開群組" })).not.toBeInTheDocument();
+    const danger = screen.getByRole("region", { name: "危險區" });
+    expect(within(danger).getByRole("button", { name: "離開群組" })).toBeVisible();
+    expect(within(danger).getByRole("button", { name: "刪除空群組" })).toBeVisible();
+
+    rerender(<GroupDetailView group={{ ...group, role: "member" }} members={members} />);
+    expect(screen.queryByRole("button", { name: "重新命名" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "危險區" })).getByRole("button", { name: "離開群組" })).toBeVisible();
   });
 
   it("shows empty-group deletion only to owners", () => {

@@ -23,7 +23,13 @@ export function GroupList({ groups }: GroupListProps) {
                 {t("typeAndCurrency", { type: t(group.group_type.toLowerCase() === "couple" ? "duo" : "party"), currency: group.default_currency })}
               </span>
             </Link>
-            <Link href={`/app?group=${encodeURIComponent(group.id)}`}>
+            {/* U19: the card's own link (stretched over the card) opens the group; the chests button is a
+                sibling above it, never nested in it. */}
+            <Link
+              className={`pixel-button ${styles.groupSecondary}`}
+              data-emphasis="ghost"
+              href={`/app?group=${encodeURIComponent(group.id)}`}
+            >
               {t("openChests")}
             </Link>
           </li>

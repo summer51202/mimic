@@ -149,16 +149,27 @@ export function LanguageSwitch({ className }: { className?: string }) {
   );
 }
 
+/**
+ * V16: the settings page's language choice. A choice switches at once (cookie, then a refresh of the
+ * server-rendered page); it has its own heading and is not part of the profile form, so "Save changes"
+ * never applies to it. The refresh keeps client state, so unsaved profile input stays in its field.
+ * The status region is always present, so the confirmation is announced when its text appears.
+ */
 export function LanguageSettings({ className }: { className?: string }) {
   const locale = useLocale();
   const t = useTranslations("language");
   const { busy, change } = useChangeLocale();
   const [notice, setNotice] = useState<Awaited<ReturnType<typeof change>>>();
+  const [failed, setFailed] = useState(false);
+  const headingId = useId();
+  const hintId = useId();
 
   return (
-    <fieldset aria-busy={busy} className={className}>
-      <legend>{t("legend")}</legend>
+    <section aria-busy={busy} aria-labelledby={headingId} className={className}>
+      <h2 id={headingId}>{t("legend")}</h2>
+      <p id={hintId}>{t("instantHint")}</p>
       <div>
+      <div aria-describedby={hintId} aria-labelledby={headingId} role="radiogroup">
         {choices.map((choice) => (
           <label key={choice} lang={htmlLang(choice)}>
             <input
@@ -166,8 +177,10 @@ export function LanguageSettings({ className }: { className?: string }) {
               checked={(notice?.locale ?? locale) === choice}
               name="mimic-language"
               onChange={async () => {
+                setFailed(false);
                 const result = await change(choice);
                 if (result) setNotice(result);
+                else setFailed(true);
               }}
               type="radio"
               value={choice}
@@ -176,12 +189,15 @@ export function LanguageSettings({ className }: { className?: string }) {
           </label>
         ))}
       </div>
-      {notice?.locale === locale ? (
-        <div role="status">
-          <p>{t("changed")}</p>
-          {!notice.synced && <p>{t("deviceOnly")}</p>}
-        </div>
-      ) : null}
-    </fieldset>
+      <div role="status">
+        {failed ? <p>{t("failed")}</p> : notice?.locale === locale ? (
+          <>
+            <p>{t("changed")}</p>
+            {!notice.synced && <p>{t("deviceOnly")}</p>}
+          </>
+        ) : null}
+      </div>
+      </div>
+    </section>
   );
 }

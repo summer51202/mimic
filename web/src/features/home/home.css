@@ -10,3 +10,5 @@
 @media(max-width:540px){.quick-expense-list a{align-items:flex-start;flex-direction:column}.quick-expense-list span{flex-shrink:1}}
 @media(prefers-reduced-motion:reduce){.space-home *{scroll-behavior:auto!important}}
 .space-card:lang(en),.quick-expense-list a:lang(en){hyphens:auto}
+/* UX 5B: other contexts load when the picker opens; the status and retry sit under the description. */
+.quick-expense-status p{margin:16px 0 0}.quick-expense-failed{display:grid;gap:8px;justify-items:start;margin-top:16px}

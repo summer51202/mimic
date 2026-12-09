@@ -103,10 +103,13 @@
   }
 }
 
-.language {
+.language p {
+  color: var(--mimic-color-ink-soft);
+  line-height: 1.5;
+}
+
+.language [role="radiogroup"] {
   min-width: 0;
-  padding: var(--mimic-space-3);
-  border: 2px solid var(--mimic-color-line);
 }
 
 .language label {

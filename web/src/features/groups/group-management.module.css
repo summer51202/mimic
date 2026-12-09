@@ -48,6 +48,34 @@
   gap: var(--mimic-space-4);
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  container-type: inline-size;
+}
+
+/* U10: the two chest lists sit side by side only when the content column (not the viewport: the
+   desktop rail takes 15rem at 768 and 1024) leaves each of them about 21rem; otherwise they stack. */
+.chests {
+  display: grid;
+  gap: var(--mimic-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+@container (min-width: 43rem) {
+  .chests {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A heading row too narrow for its create button puts the button on its own line. */
+.chests :global(:is(.shared-section-heading, .pooled-section-heading)) {
+  flex-wrap: wrap;
+}
+
+/* auto basis, not a length: below 640px the row turns into a column, where a length basis would become a height. */
+.chests :global(:is(.shared-section-heading, .pooled-section-heading)) > div {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .form {
@@ -93,12 +121,45 @@
 }
 
 .groupCard {
-  border-top: 1px solid var(--mimic-color-line);
-  padding: var(--mimic-space-3) 0;
+  position: relative;
+  border: 2px solid var(--mimic-color-line);
+  padding: var(--mimic-space-3);
+  transition: border-color 120ms ease;
+}
+
+.groupCard:hover,
+.groupCard:has(.groupIdentity:focus-visible) {
+  border-color: var(--mimic-color-hud-dark);
+}
+
+.groupCard:has(.groupIdentity:focus-visible) {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 2px;
 }
 
 .groupIdentity {
+  display: grid;
   flex: 1 1 auto;
+  gap: var(--mimic-space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.groupIdentity:focus-visible {
+  outline: none;
+}
+
+/* The whole card is the group's link; the secondary button sits above that layer. */
+.groupIdentity::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.groupSecondary {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
 }
 
 .groupCard strong,
@@ -157,6 +218,21 @@
   padding: var(--mimic-space-4);
 }
 
+.dangerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mimic-space-3);
+  border-top: 1px solid var(--mimic-color-line);
+  padding-top: var(--mimic-space-3);
+}
+
+.dangerRow p {
+  flex: 1 1 16rem;
+  text-wrap: pretty;
+}
+
 .dangerZone > *,
 .dangerZone p,
 .archiveExplanation,
@@ -183,17 +259,6 @@
 .archiveForm {
   display: grid;
   gap: var(--mimic-space-3);
-}
-
-@media (min-width: 48rem) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.7fr);
-  }
-
-  .dangerZone {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
 }
 
 @media (max-width: 24rem) {

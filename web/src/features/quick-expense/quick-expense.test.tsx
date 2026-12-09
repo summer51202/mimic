@@ -1,7 +1,7 @@
 import { render } from "@/test/render-with-intl";
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HomeCard } from '@/shared/api/home-contracts';
 import { QuickExpense } from './quick-expense';
 
@@ -79,5 +79,49 @@ describe('quick expense routing', () => {
       { groupId: 'g1', name: '旅伴', cards: [{ ...card('POOLED_FUND', 3), status: 'ARCHIVED' }] },
     ]} />);
     expect(screen.getByRole('link', { name: '先建立可記帳的寶箱' })).toHaveAttribute('href', '/app/groups');
+  });
+
+  it('shows the current context at once and reads the other contexts only when the picker opens', async () => {
+    let resolve: (cards: HomeCard[]) => void = () => {};
+    const load = vi.fn((groupId: string | null) => new Promise<HomeCard[]>((done) => { if (groupId === 'g2') resolve = done; else done([card('PERSONAL_EXPENSES', 1)]); }));
+    render(<QuickExpense cards={[card('SHARED_EXPENSES', 4)]} current="g1" load={load}
+      contexts={[{ groupId: null, name: null }, { groupId: 'g1', name: '旅伴' }, { groupId: 'g2', name: '室友' }]} />);
+    expect(load).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: '記一筆支出' }));
+    expect(load.mock.calls.map(([groupId]) => groupId)).toEqual([null, 'g2']);
+    expect(screen.getByRole('link', { name: /SHARED_EXPENSES-4/ })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('正在讀取其他寶箱…');
+    await act(async () => resolve([card('POOLED_FUND', 7)]));
+    expect(screen.getByRole('link', { name: /POOLED_FUND-7/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /PERSONAL_EXPENSES-1/ })).toBeVisible();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await userEvent.click(screen.getByRole('button', { name: '關閉快速記帳' }));
+    await userEvent.click(screen.getByRole('button', { name: '記一筆支出' }));
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps what loaded, reports a failed context and retries only that one', async () => {
+    let fail = true;
+    const load = vi.fn(async (groupId: string | null) => {
+      if (groupId === 'g2' && fail) throw new Error('down');
+      return [groupId === 'g2' ? card('POOLED_FUND', 7) : card('PERSONAL_EXPENSES', 1)];
+    });
+    render(<QuickExpense cards={[card('SHARED_EXPENSES', 4)]} current="g1" load={load} initiallyOpen
+      contexts={[{ groupId: null, name: null }, { groupId: 'g1', name: '旅伴' }, { groupId: 'g2', name: '室友' }]} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('有些寶箱沒有讀取成功。');
+    expect(screen.getByRole('link', { name: /PERSONAL_EXPENSES-1/ })).toBeVisible();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: '再試一次' }));
+    expect(await screen.findByRole('link', { name: /POOLED_FUND-7/ })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(load.mock.calls.map(([groupId]) => groupId)).toEqual([null, 'g2', 'g2']);
+  });
+
+  it('offers to create a chest inside the picker when no context has one to record in', async () => {
+    const load = vi.fn(async () => []);
+    render(<QuickExpense cards={[]} current={null} load={load}
+      contexts={[{ groupId: null, name: null }, { groupId: 'g1', name: '旅伴' }]} />);
+    await userEvent.click(screen.getByRole('button', { name: '記一筆支出' }));
+    expect(await screen.findByRole('link', { name: '先建立可記帳的寶箱' })).toHaveAttribute('href', '/app/personal');
   });
 });
