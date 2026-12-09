@@ -49,9 +49,9 @@ describe('SharedExpenseForm amounts (U1, V5)', () => {
     const status = within(payers).getByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
     await userEvent.type(screen.getByLabelText('付款金額－阿明'), '4');
-    expect(status).toHaveTextContent('還差 $6.00');
+    expect(status).toHaveTextContent('還差 $6');
     await userEvent.type(screen.getByLabelText('付款金額－阿美'), '7');
-    expect(status).toHaveTextContent('多了 $1.00');
+    expect(status).toHaveTextContent('多了 $1');
     await userEvent.clear(screen.getByLabelText('付款金額－阿美'));
     await userEvent.type(screen.getByLabelText('付款金額－阿美'), '6');
     expect(status).toHaveTextContent('金額剛好');
@@ -80,10 +80,10 @@ describe('SharedExpenseForm amounts (U1, V5)', () => {
     await userEvent.type(screen.getByLabelText('總金額（TWD）'), '10');
     await userEvent.selectOptions(screen.getByLabelText('分攤方式'), 'FIXED');
     const shares = screen.getByRole('group', { name: '如何分攤' });
-    expect(within(shares).getByRole('status')).toHaveTextContent('還差 $10.00');
+    expect(within(shares).getByRole('status')).toHaveTextContent('還差 $10');
     expect(within(shares).queryByRole('button', { name: /填給/ })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('分攤金額－阿明'), '12');
-    expect(within(shares).getByRole('status')).toHaveTextContent('多了 $2.00');
+    expect(within(shares).getByRole('status')).toHaveTextContent('多了 $2');
     expect(within(shares).queryByRole('button', { name: /填給/ })).not.toBeInTheDocument();
   });
 });

@@ -8,6 +8,7 @@
 .pooled-hero, .pooled-section-heading, .pooled-row-heading, .pooled-participants > li { align-items: center; display: flex; gap: var(--mimic-space-4); justify-content: space-between; min-width: 0; }
 .pooled-hero-actions, .pooled-row-actions { display: flex; flex-wrap: wrap; gap: var(--mimic-space-2); }
 .pooled-eyebrow, .pooled-section-heading p { font-size: .875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+:lang(zh) :is(.pooled-eyebrow, .pooled-section-heading p), :lang(ja) :is(.pooled-eyebrow, .pooled-section-heading p) { letter-spacing: 0; text-transform: none; }
 .pooled-vault { display: grid; gap: var(--mimic-space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pooled-balance-card { position: relative; }
 .pooled-balance-card::after { background: var(--mimic-color-line); bottom: .5rem; content: ''; height: 4px; image-rendering: pixelated; position: absolute; right: .5rem; width: 28%; }
@@ -26,8 +27,9 @@
 .pooled-occurrences { margin-inline-start: var(--mimic-space-3); }
 .pooled-occurrences > li { align-items: center; grid-template-columns: minmax(0, 1fr) auto; }
 .pooled-row-heading > div, .pooled-occurrences > li > div:first-child, .pooled-ledger > li > div:first-child, .pooled-space-list :where(a, div) { display: grid; gap: var(--mimic-space-1); min-width: 0; }
-/* Non-participant row: Chinese wraps only at the spaces around the dots, so the last phrase stays whole. */
-.pooled-space-list > li > div > span:lang(zh) { word-break: keep-all; }
+/* Non-participant row: Chinese and Japanese wrap only at the spaces around the dots, so the last phrase stays whole;
+   a phrase wider than a narrow column still breaks inside instead of overflowing it. */
+.pooled-space-list > li > div > span:lang(zh), .pooled-space-list > li > div > span:lang(ja) { overflow-wrap: anywhere; word-break: keep-all; }
 .pooled-space-list a { min-height: 2.75rem; }
 .pooled-space-list a:focus-visible { outline: 3px solid var(--mimic-color-focus); outline-offset: 3px; }
 .pooled-status { border: 2px solid var(--mimic-color-line); padding: var(--mimic-space-1) var(--mimic-space-2); }

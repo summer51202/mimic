@@ -682,3 +682,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Group lists keep the last phrase of a non-participant row whole in Chinese (`word-break: keep-all` on that row only).
 - Pixel regression: 180 cells pass with no new expected-difference regions; ja shows 0 diff.
 - Known follow-ups: two zh orphans at 320 px (刪／除, 鎖／定) are accepted; `home.governanceOnly` is now unused; the six edited e2e specs were not run in this round.
+
+### Text and format round — 2026-12-09 (Japanese review, U16 eyebrows, V11 amounts)
+
+- Japanese review of 25 strings returned 2026-12-08: 18 OK, 7 revised. 13 ja keys change (the 7 revisions plus the 6 U6 follow-ups); #47 is confirmed.
+- U16: eyebrows use the interface language in zh-TW and ja (for example 「任務板」, 「クエストボード」); en keeps the English capitals. These 10 zh strings are Ed's second exception to "existing Chinese strings stay word for word". zh and ja eyebrows drop letter spacing and capitals. The 7 new ja eyebrows go to the next Japanese review.
+- V11: amounts with an all-zero fraction show no decimals (`$3`); any other amount shows every digit (`$33.30`, `$33.34`). Storage, API and input fields are unchanged; TWD is still stored in cents.
+- The non-participant label keeps its last phrase whole in ja too, and breaks inside the phrase only when the column is narrower than it (768 px group page).
+- Pixel standard §4 gains three rules: margin-collapse padding, auto-width dialogs as one E, and same-row shifts.
+- Known: ja fund-archived celebration at 320×568 puts the secondary link 6 px below the fold (dialog scrolls); the 768 group page column is too narrow (track 5B); 20 real-backend e2e tests fail before and after this round because they predate UX tracks 1 and 3 (track 5A).

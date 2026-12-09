@@ -64,7 +64,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   expect(dialogBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 32);
   await page.screenshot({ path: testInfo.outputPath('personal-edit.png') });
   await page.getByRole('button', { name: '儲存修改', exact: true }).click();
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$2.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$2');
   await page.getByRole('button', { name: '管理類別與標籤', exact: true }).click();
   await page.getByLabel('管理自訂項目').selectOption({ label: '工作餐' });
   await page.getByLabel('合併至').selectOption({ label: '餐費' });
@@ -73,7 +73,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await page.getByRole('button', { name: '關閉', exact: true }).click();
   await page.reload();
   await expect(page.locator('.personal-breakdown')).toContainText('餐費');
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$2.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$2');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: testInfo.outputPath('personal-month.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -110,7 +110,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
     return JSON.parse(localStorage.getItem(key)!).request_id as string;
   });
   await page.getByRole('button', { name: '重新送出草稿', exact: true }).click();
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$12.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$12');
   const replay = await fetch(`${base}/spaces/${spaceId}/personal-expenses`, { method: 'POST', headers: {
     authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json',
   }, body: JSON.stringify({ request_id: requestId, amount_minor: '1000', occurred_on: occurredOn, title: '離線咖啡', note: null, tag_ids: [] }) });
@@ -120,7 +120,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   const afterReplay = await fetch(`${base}/spaces/${spaceId}/personal-expenses?month=${month}`, { headers: { authorization: `Bearer ${session.access_token}` } });
   expect((await afterReplay.json()).data.items.filter((item: { title: string }) => item.title === '離線咖啡')).toHaveLength(1);
   await page.reload();
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$12.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$12');
 
   await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByLabel('支出名稱').fill('要丟棄的草稿');
@@ -133,12 +133,12 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await page.getByLabel('寶箱名稱').fill('美元生活');
   await page.getByRole('combobox', { name: '幣別', exact: true }).selectOption('USD');
   await page.getByRole('button', { name: '建立個人寶箱', exact: true }).click();
-  await expect(page.getByTestId('monthly-spending')).toHaveText('US$0.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('US$0');
   await page.getByLabel('目前寶箱').selectOption(spaceId);
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$12.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$12');
   await page.getByRole('button', { name: '刪除 午餐', exact: true }).click();
   await page.getByRole('button', { name: '確認刪除', exact: true }).click();
-  await expect(page.getByTestId('monthly-spending')).toHaveText('$10.00');
+  await expect(page.getByTestId('monthly-spending')).toHaveText('$10');
   await page.reload();
   await expect(page.getByRole('button', { name: '編輯 午餐', exact: true })).toHaveCount(0);
 });

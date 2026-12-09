@@ -21,11 +21,14 @@ export function formatMinorUnit(
     useGrouping: true,
   }).format(BigInt(integerPart));
 
-  const templateValue = digits === 0 ? 1 : 1 + 1 / 10 ** digits;
+  // Whole amounts drop the decimal separator; any non-zero fraction digit
+  // keeps every fraction digit (3330 TWD -> $33.30, not $33.3).
+  const shownDigits = /[1-9]/.test(fractionPart) ? digits : 0;
+  const templateValue = shownDigits === 0 ? 1 : 1 + 1 / 10 ** shownDigits;
   const parts = new Intl.NumberFormat(locale, {
     currency,
-    maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
+    maximumFractionDigits: shownDigits,
+    minimumFractionDigits: shownDigits,
     style: "currency",
   }).formatToParts(parsed < BigInt(0) ? -templateValue : templateValue);
 

@@ -133,12 +133,12 @@ describe('pooled correction entry points', () => {
   it('labels corrected rows for everyone while keeping the original amounts', () => {
     render(<PooledWorkspace initial={fixture({ role: 'PARTICIPANT', viewer: member })} />);
     expect(correctionButtons()).toHaveLength(0);
-    expect(screen.getByText('已更正 2 次 · 更正後 $8.00')).toBeVisible();
+    expect(screen.getByText('已更正 2 次 · 更正後 $8')).toBeVisible();
     expect(screen.getByText('最新更正原因：再修正一次')).toBeVisible();
     expect(screen.getByText('已更正 1 次 · 更正後 $2.50')).toBeVisible();
     expect(screen.getByText('已更正 1 次 · 更正後 $1.80')).toBeVisible();
-    expect(screen.getByText('$10.00')).toBeVisible();
-    expect(screen.getAllByText('$3.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('$10')).toBeVisible();
+    expect(screen.getAllByText('$3').length).toBeGreaterThan(0);
   });
 
   it('tells two contributions and two repayments of the same person apart', async () => {
@@ -156,10 +156,10 @@ describe('pooled correction entry points', () => {
     ]);
     expect(new Set(names).size).toBe(names.length);
     await userEvent.click(screen.getByRole('button', { name: '更正：小美 2026-10-01 的投入' }));
-    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('小美 2026\u2060-\u206010\u2060-\u206001 的投入 · 原金額 $5.00')).toBeVisible();
+    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('小美 2026\u2060-\u206010\u2060-\u206001 的投入 · 原金額 $5')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: '關閉' }));
     await userEvent.click(screen.getByRole('button', { name: '更正：給小美的代墊還款（瓦斯罐）' }));
-    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('給小美的代墊還款（瓦斯罐） · 原金額 $3.00')).toBeVisible();
+    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('給小美的代墊還款（瓦斯罐） · 原金額 $3')).toBeVisible();
   });
 
   it('offers no correction for a confirmed occurrence without a contribution', () => {
@@ -197,7 +197,7 @@ describe('pooled correction dialog', () => {
     render(<PooledWorkspace initial={initial} />);
     await userEvent.click(screen.getByRole('button', { name: '更正：給小美的代墊還款（食材）' }));
     const dialog = screen.getByRole('dialog', { name: '更正這筆紀錄' });
-    expect(within(dialog).getByText('給小美的代墊還款（食材） · 原金額 $3.00')).toBeVisible();
+    expect(within(dialog).getByText('給小美的代墊還款（食材） · 原金額 $3')).toBeVisible();
     expect(within(dialog).getByText('目前（更正後）$2.50')).toBeVisible();
     const amount = within(dialog).getByLabelText('正確金額（TWD）');
     await userEvent.type(amount, '2.5');
@@ -221,7 +221,7 @@ describe('pooled correction dialog', () => {
     await userEvent.click(screen.getByRole('button', { name: '更正：小明 2026-09-01 的投入' }));
     const dialog = screen.getByRole('dialog', { name: '更正這筆紀錄' });
     await userEvent.type(within(dialog).getByLabelText('正確金額（TWD）'), '0');
-    expect(within(dialog).getByText('差額：-$8.00')).toBeVisible();
+    expect(within(dialog).getByText('差額：-$8')).toBeVisible();
     await userEvent.type(within(dialog).getByLabelText('更正原因'), '其實沒有投入');
     const submit = within(dialog).getByRole('button', { name: '確認建立更正' });
     await userEvent.click(submit);

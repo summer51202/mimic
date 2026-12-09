@@ -58,7 +58,7 @@ it('discards pagination from a different financial version and reloads the first
   await userEvent.click(screen.getByRole('button', { name: '載入更多' }));
   expect(await screen.findByRole('heading', { name: '最新午餐' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: '舊頁午餐' })).not.toBeInTheDocument();
-  expect(screen.getByTestId('monthly-spending')).toHaveTextContent('$2.00');
+  expect(screen.getByTestId('monthly-spending')).toHaveTextContent('$2');
 });
 
 it('distinguishes a shared reference and exposes only private metadata actions', async () => {
@@ -102,7 +102,7 @@ it('soft-removes a reference and refreshes authoritative personal consumption', 
   render(<PersonalPage data={data} />);
   await userEvent.click(screen.getByRole('button', { name: '移除帳本連結－共同晚餐' }));
   await userEvent.click(screen.getByRole('button', { name: '確認移除' }));
-  expect(await screen.findByTestId('monthly-spending')).toHaveTextContent('$0.00');
+  expect(await screen.findByTestId('monthly-spending')).toHaveTextContent('$0');
   expect(screen.queryByRole('heading', { name: '共同晚餐' })).not.toBeInTheDocument();
   const body = JSON.parse(calls.request.mock.calls[0][1].body);
   expect(body).toMatchObject({ version: 1 });

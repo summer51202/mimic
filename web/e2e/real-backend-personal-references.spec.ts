@@ -117,7 +117,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await expect(page.getByText('共同餐飲', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/私人旅行/)).toBeVisible();
     await expect(page.getByText('只有參與者本人可見')).toBeVisible();
-    await expect(page.getByTestId('monthly-spending')).toHaveText('$6.00');
+    await expect(page.getByTestId('monthly-spending')).toHaveText('$6');
 
     const updated = await data<{ record: { version: number } }>(ownerSession, `/spaces/${shared.id}/shared-expenses/${created.record.id}`, { method: 'PATCH', body: JSON.stringify({
       request_id: crypto.randomUUID(), version: created.record.version, title: '共同晚餐（更新）', occurred_on: shared.opened_on,
@@ -127,7 +127,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     expect(updated.record.version).toBe(2);
     await page.reload();
     await expect(page.getByRole('heading', { name: '共同晚餐（更新）' })).toBeVisible();
-    await expect(page.getByTestId('monthly-spending')).toHaveText('$5.00');
+    await expect(page.getByTestId('monthly-spending')).toHaveText('$5');
 
     await page.getByRole('button', { name: '編輯私人資訊－共同晚餐（更新）' }).click();
     await assertDialog(page, '編輯共同分帳的私人資訊');
@@ -137,7 +137,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await page.getByRole('button', { name: '移除帳本連結－共同晚餐（更新）' }).click();
     await assertDialog(page, '移除這個帳本連結？');
     await page.getByRole('button', { name: '確認移除' }).click();
-    await expect(page.getByTestId('monthly-spending')).toHaveText('$0.00');
+    await expect(page.getByTestId('monthly-spending')).toHaveText('$0');
     await page.goto(`/app/spaces/${shared.id}`);
     await page.getByRole('button', { name: '加入我的帳本－共同晚餐（更新）' }).click();
     await page.getByRole('button', { name: '加入我的帳本', exact: true }).click();
@@ -152,7 +152,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await data(ownerSession, `/spaces/${shared.id}/shared-settlements/${batch.id}/transfers/${transfer.id}/received`, { method: 'POST', body: JSON.stringify({ request_id: crypto.randomUUID(), version: transfer.version + 1 }) });
     await page.goto(`/app/personal?space=${personal.id}&month=${month}`);
     await expect(page.getByText('原始紀錄已鎖定')).toBeVisible();
-    await expect(page.getByTestId('monthly-spending')).toHaveText('$5.00');
+    await expect(page.getByTestId('monthly-spending')).toHaveText('$5');
     await expect(page.getByRole('heading', { name: '共同晚餐（更新）' })).toHaveCount(1);
 
     const participants = await data<Array<{ id: string; user_id: string }>>(partnerSession, `/spaces/${shared.id}/participants`);
@@ -160,7 +160,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     const beforeExit = await data<{ version: number }>(partnerSession, `/spaces/${shared.id}`);
     await data(partnerSession, `/spaces/${shared.id}/participants/${partner.id}/end`, { method: 'POST', body: JSON.stringify({ version: beforeExit.version }) });
     await page.reload();
-    await expect(page.getByTestId('monthly-spending')).toHaveText('$0.00');
+    await expect(page.getByTestId('monthly-spending')).toHaveText('$0');
     await expect(page.getByText('共同晚餐（更新）')).toHaveCount(0);
     const formerRead = await api(partnerSession, `/spaces/${shared.id}/shared-expenses`);
     expect(formerRead.response.status).toBe(404);

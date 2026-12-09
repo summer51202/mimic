@@ -52,6 +52,12 @@
   text-transform: uppercase;
 }
 
+:lang(zh) :is(.shared-eyebrow, .shared-settlements > div:first-child p, .shared-lifecycle > div:first-child p),
+:lang(ja) :is(.shared-eyebrow, .shared-settlements > div:first-child p, .shared-lifecycle > div:first-child p) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .shared-summary {
   display: grid;
   gap: var(--mimic-space-4);
@@ -133,8 +139,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Non-participant row: Chinese wraps only at the spaces around the dots, so the last phrase stays whole. */
-.shared-space-list > li > div > span:lang(zh) {
+/* Non-participant row: Chinese and Japanese wrap only at the spaces around the dots, so the last phrase stays whole;
+   a phrase wider than a narrow column still breaks inside instead of overflowing it. */
+.shared-space-list > li > div > span:lang(zh),
+.shared-space-list > li > div > span:lang(ja) {
+  overflow-wrap: anywhere;
   word-break: keep-all;
 }
 

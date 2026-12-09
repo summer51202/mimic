@@ -160,40 +160,40 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await expect(confirmButton).toBeEnabled();
     await clickHydrated(confirmButton);
     await expect(partnerPage.getByRole('status')).toContainText('已確認實際投入');
-    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$10.00');
+    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$10');
     await page.reload();
     await settleHydration(page);
     await page.getByRole('button', { name: '取消這次' }).click();
     await expect(page.getByRole('status')).toContainText('投入狀態已更新');
 
     await createExpense(page, '夥伴代墊車票', '3', accounts.partner.displayName);
-    await expect(page.getByTestId('pooled-book')).toHaveText('$10.00');
-    await expect(page.getByTestId('pooled-pending')).toHaveText('$3.00');
-    await expect(page.getByTestId('pooled-available')).toHaveText('$7.00');
+    await expect(page.getByTestId('pooled-book')).toHaveText('$10');
+    await expect(page.getByTestId('pooled-pending')).toHaveText('$3');
+    await expect(page.getByTestId('pooled-available')).toHaveText('$7');
 
     await createExpense(page, '基金支付住宿', '8');
-    await expect(page.getByTestId('pooled-book')).toHaveText('$2.00');
-    await expect(page.getByTestId('pooled-available')).toHaveText('-$1.00');
-    await expect(page.getByText('資金缺口 $1.00', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('pooled-book')).toHaveText('$2');
+    await expect(page.getByTestId('pooled-available')).toHaveText('-$1');
+    await expect(page.getByText('資金缺口 $1', { exact: true })).toBeVisible();
 
     await createCommitment(page, '補充投入', '2');
     await partnerPage.reload();
     await settleHydration(partnerPage);
     await partnerPage.getByRole('button', { name: '確認已投入' }).click();
-    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$4.00');
+    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$4');
     await page.reload();
     await settleHydration(page);
     await page.getByRole('button', { name: '取消這次' }).click();
     await page.getByRole('button', { name: '確認送出代墊款' }).click();
-    await expect(page.getByTestId('pooled-book')).toHaveText('$1.00');
-    await expect(page.getByTestId('pooled-pending')).toHaveText('$0.00');
-    await expect(page.getByTestId('pooled-sent-awaiting')).toHaveText('$3.00');
+    await expect(page.getByTestId('pooled-book')).toHaveText('$1');
+    await expect(page.getByTestId('pooled-pending')).toHaveText('$0');
+    await expect(page.getByTestId('pooled-sent-awaiting')).toHaveText('$3');
 
     await partnerPage.reload();
     await settleHydration(partnerPage);
     await partnerPage.getByRole('button', { name: '確認收到代墊款' }).click();
-    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$1.00');
-    await expect(partnerPage.getByTestId('pooled-sent-awaiting')).toHaveText('$0.00');
+    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$1');
+    await expect(partnerPage.getByTestId('pooled-sent-awaiting')).toHaveText('$0');
 
     await page.reload();
     await settleHydration(page);
@@ -214,7 +214,7 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await page.getByRole('button', { name: '丟棄草稿' }).click();
     await expect(page.getByText(/還沒送出的草稿/)).toHaveCount(0);
     await page.getByRole('button', { name: '關閉', exact: true }).click();
-    await expect(page.getByTestId('pooled-book')).toHaveText('$1.00');
+    await expect(page.getByTestId('pooled-book')).toHaveText('$1');
 
     await page.getByRole('button', { name: '開始結清' }).click();
     await expect(page.getByRole('heading', { name: '基金退回' })).toBeVisible();
@@ -224,12 +224,12 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await page.getByLabel(`${accounts.partner.displayName}的退回金額`).fill('1');
     await page.getByRole('button', { name: '建立退回計畫' }).click();
     await page.getByRole('button', { name: '確認送出退回款' }).click();
-    await expect(page.getByTestId('pooled-book')).toHaveText('$0.00');
+    await expect(page.getByTestId('pooled-book')).toHaveText('$0');
 
     await partnerPage.reload();
     await settleHydration(partnerPage);
     await partnerPage.getByRole('button', { name: '確認收到退回款' }).click();
-    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$0.00');
+    await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$0');
     await partnerPage.getByRole('button', { name: '離開這個寶箱' }).click();
     await expect(partnerPage).toHaveURL(`/app/groups/${group.id}`);
 
