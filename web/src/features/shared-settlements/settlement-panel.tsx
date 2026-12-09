@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import { sharedBatchSchema, type SharedBatch, type SharedTransfer } from '@/shared/api/shared-finance-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
+import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { PixelField } from '@/shared/ui/pixel-field';
@@ -24,6 +25,7 @@ export function SettlementPanel({ spaceId, spaceVersion, currency, timezone, cur
   const t = useTranslations('settlement.round');
   const common = useTranslations('common');
   const formatMoney = useFormatMoney();
+  const formatDay = useFormatDay();
   const [starting, setStarting] = useState(false);
   const [periodEnd, setPeriodEnd] = useState(today(timezone));
   const [busy, setBusy] = useState(false);
@@ -78,15 +80,15 @@ export function SettlementPanel({ spaceId, spaceVersion, currency, timezone, cur
     {!batches.length ? <p>{t('empty')}</p> : <ol className="settlement-trail">{batches.map(batch => <li key={batch.id}><LedgerIcon name="event-settlement" /><div className="board-entry">
       <div className="shared-section-heading"><strong>{t.rich('periodRange', {
         nowrap: nowrapDate,
-        start: () => <>{batch.period_start}</>, end: () => <>{batch.period_end}</>,
+        start: () => <time dateTime={batch.period_start}>{formatDay(batch.period_start)}</time>, end: () => <time dateTime={batch.period_end}>{formatDay(batch.period_end)}</time>,
       })}</strong><span>{t(`batchStatus.${batch.status}`)}</span></div>
-      {batch.transfers.length ? <ul>{batch.transfers.map(transfer => <li key={transfer.id}>
+      {batch.transfers.length ? <ul>{batch.transfers.map(transfer => <li key={transfer.id} data-task-entity={transfer.id}>
         <span>{t.rich('transferDirection', {
           sender: () => <>{nameFor(transfer.from_user_id)}</>, recipient: () => <>{nameFor(transfer.to_user_id)}</>,
         })}</span>
         <strong>{formatMoney(transfer.amount_minor, currency)}</strong><span>{t(`transferStatus.${transfer.status}`)}</span>
-        {transfer.status === 'AWAITING_PAYMENT' && transfer.from_user_id === currentUserId && <PixelButton disabled={!online || busy} onClick={() => void confirm(batch, transfer, false)}>{t('confirmPayment')}</PixelButton>}
-        {transfer.status === 'SENT' && transfer.to_user_id === currentUserId && <PixelButton disabled={!online || busy} onClick={() => void confirm(batch, transfer, true)}>{t('confirmReceipt')}</PixelButton>}
+        {transfer.status === 'AWAITING_PAYMENT' && transfer.from_user_id === currentUserId && <PixelButton data-task-action="SHARED_TRANSFER_SEND" disabled={!online || busy} onClick={() => void confirm(batch, transfer, false)}>{t('confirmPayment')}</PixelButton>}
+        {transfer.status === 'SENT' && transfer.to_user_id === currentUserId && <PixelButton data-task-action="SHARED_TRANSFER_RECEIVE" disabled={!online || busy} onClick={() => void confirm(batch, transfer, true)}>{t('confirmReceipt')}</PixelButton>}
       </li>)}</ul> : <p>{t('autoCompleted')}</p>}
       {manager && batch.status === 'PENDING' && batch.transfers.every(transfer => transfer.status === 'AWAITING_PAYMENT') &&
         <PixelButton emphasis="secondary" disabled={!online || busy} onClick={() => void mutate(`/api/app/spaces/${spaceId}/shared-settlements/${batch.id}/cancel`, batch.version, 'cancel')}>{t('cancel')}</PixelButton>}

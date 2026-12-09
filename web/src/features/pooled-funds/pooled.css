@@ -18,8 +18,7 @@
 .pooled-balance-card strong { display: block; font-size: clamp(1.4rem, 4vw, 2.35rem); font-variant-numeric: tabular-nums; margin-block: var(--mimic-space-2); }
 .pooled-balance-card span { color: var(--mimic-color-hud-dark); font-size: .875rem; }
 .pooled-shortfall { align-items: center; background: var(--mimic-color-heart-critical); border: 3px solid var(--mimic-color-hud-dark); color: var(--mimic-color-surface-raised); display: flex; gap: var(--mimic-space-3); justify-content: space-between; padding: var(--mimic-space-3); }
-.pooled-notice, .pooled-offline, .pooled-alert { border: 2px solid var(--mimic-color-hud-dark); border-radius: var(--mimic-radius-2); padding: var(--mimic-space-3); }
-.pooled-notice { background: var(--mimic-color-grass-success); font-weight: 700; }
+.pooled-offline, .pooled-alert { border: 2px solid var(--mimic-color-hud-dark); border-radius: var(--mimic-radius-2); padding: var(--mimic-space-3); }
 .pooled-offline { background: var(--mimic-color-coin-action); }
 .pooled-alert { background: var(--mimic-color-heart-critical); color: var(--mimic-color-surface-raised); }
 .pooled-ledger, .pooled-ledger ul, .pooled-occurrences, .pooled-participants, .pooled-space-list { display: grid; gap: var(--mimic-space-3); list-style: none; margin: 0; padding: 0; }

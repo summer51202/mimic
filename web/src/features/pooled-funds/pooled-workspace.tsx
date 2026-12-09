@@ -13,6 +13,9 @@ import {
 } from '@/shared/api/pooled-finance-contracts';
 import { sharedParticipantSchema } from '@/shared/api/shared-finance-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
+import { useFormatDay } from '@/shared/i18n/use-browser-clock';
+import { useTaskLanding } from '@/shared/navigation/task-target';
+import { useToast } from '@/shared/ui/pixel-toast';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
@@ -35,16 +38,18 @@ function chestToday(timezone: string) {
   return ['year', 'month', 'day'].map((key) => parts.find((part) => part.type === key)!.value).join('-');
 }
 
-export function PooledWorkspace({ initial, quick = false }: { initial: PooledWorkspaceData; quick?: boolean }) {
+export function PooledWorkspace({ initial, quick = false, task }: { initial: PooledWorkspaceData; quick?: boolean; task?: string }) {
   const t = useTranslations('pooled');
   const common = useTranslations('common');
   const formatMoney = useFormatMoney();
+  const formatDay = useFormatDay();
+  const tasks = useTranslations('tasks');
   const router = useRouter();
   const [data, setData] = useState(initial);
   const [dialog, setDialog] = useState<Dialog>(quick && initial.space.status === 'ACTIVE' ? 'expense' : null);
   const [editingCommitment, setEditingCommitment] = useState<PooledCommitment>();
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
+  const { toast, showToast: setNotice } = useToast();
   const [error, setError] = useState('');
   const [selectedParticipant, setSelectedParticipant] = useState('');
   const [correcting, setCorrecting] = useState<{ view: PooledCorrectionView; target: string }>();
@@ -54,6 +59,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
   const online = useOnline();
   const { celebrate, companion, preload } = useRecordLedgerCompanion();
   const { space, group, workspace } = data;
+  useTaskLanding(task, () => setNotice(tasks('alreadyHandled')));
   useEffect(() => {
     if (quick && !previousQuick.current && space.status === 'ACTIVE') setDialog('expense');
     previousQuick.current = quick;
@@ -206,7 +212,6 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
     {!active && <BlockedExpenseDrafts actorUserId={currentUserId} groupId={group.id} spaceId={space.id}
       mode="POOLED_FUND" spaceVersion={space.version} />}
     {!online && <p role="status" className="pooled-offline ledger-with-icon"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}
-    {notice && <p role="status" className="pooled-notice">{notice}</p>}
     {error && <div role="alert" className="pooled-alert"><p>{error}</p><PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void refresh()}>{common('reload')}</PixelButton></div>}
 
     <PixelNotebook className="pooled-vault summary-notebook" titleId="pooled-balance-title">
@@ -215,7 +220,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
       <div className="pooled-balance-card"><p>{t('sentAwaitingReceipt')}</p><strong data-testid="pooled-sent-awaiting">{money(workspace.summary.sent_awaiting_receipt_minor)}</strong><span>{t('deductedFromLedger')}</span></div>
       <div className="pooled-balance-card"><p>{t('availableBalance')}</p><strong data-testid="pooled-available">{money(workspace.summary.available_balance_minor)}</strong><span>{t('availableExplanation')}</span></div>
     </PixelNotebook>
-    {workspace.summary.shortfall_minor !== '0' && <div role="alert" className="pooled-shortfall"><strong className="ledger-with-icon"><LedgerIcon name="event-shortfall" size={32} />{t.rich('shortfall', {
+    {workspace.summary.shortfall_minor !== '0' && <div role="alert" className="pooled-shortfall" tabIndex={-1} data-task-entity={space.id} data-task-action="POOLED_SHORTFALL"><strong className="ledger-with-icon"><LedgerIcon name="event-shortfall" size={32} />{t.rich('shortfall', {
       amount: () => <>{money(workspace.summary.shortfall_minor)}</>,
     })}</strong><span>{t('coverShortfall')}</span></div>}
 
@@ -235,16 +240,16 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
           </div>
           <ul className="notebook-list">{commitment.occurrences.map((item) => {
             const contributionView = item.status === 'CONFIRMED' && item.contribution_id ? correctionView('CONTRIBUTION', item.contribution_id, item.amount_minor) : undefined;
-            return <li key={item.id} className="notebook-row">
+            return <li key={item.id} className="notebook-row" data-task-entity={item.id}>
             <LedgerIcon name="event-contribution" />
-            <div><time>{t.rich('contributionDate', { nowrap: nowrapDate, date: () => <>{item.due_on}</> })}</time><p><strong>{nameFor(item.participant_user_id)}</strong></p>
+            <div><time dateTime={item.due_on}>{t.rich('contributionDate', { nowrap: nowrapDate, date: () => <>{formatDay(item.due_on)}</> })}</time><p><strong>{nameFor(item.participant_user_id)}</strong></p>
               <p>{item.status === 'EXPECTED' ? t(`timing.${item.timing ?? 'OVERDUE'}`) : t(`occurrenceStatus.${item.status}`)}</p>
               {contributionView && <PooledCorrectionLabel view={contributionView} currency={space.currency} />}</div>
             <div className="notebook-amount">
               <strong>{money(item.amount_minor)}</strong>
               {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: item.due_on }))}
               {active && item.status === 'EXPECTED' && <div>
-                {item.participant_user_id === currentUserId && <><PixelButton type="button" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
+                {item.participant_user_id === currentUserId && <><PixelButton type="button" data-task-action="POOLED_CONTRIBUTION" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
                   <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
                 {manager && <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'cancel', item.version)}>{t('cancelContribution')}</PixelButton>}
               </div>}
@@ -265,12 +270,12 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
         const expenseView = fundPaid ? correctionView('EXPENSE', expense.record.id, expense.record.amount_minor)
           : reimbursement ? correctionView('REIMBURSEMENT', reimbursement.id, reimbursement.amount_minor) : undefined;
         const correctable = !!reimbursement && (reimbursement.status === 'SENT' || reimbursement.status === 'COMPLETED');
-        return <li key={expense.record.id} className="notebook-row">
+        return <li key={expense.record.id} className="notebook-row" data-task-entity={reimbursement?.id}>
           <LedgerIcon name={fundPaid ? 'event-expense' : 'event-reimbursement'} />
           <div>
-            <time>{t.rich('expenseTypeAndDate', {
+            <time dateTime={expense.record.occurred_on}>{t.rich('expenseTypeAndDate', {
               nowrap: nowrapDate,
-              type: () => <>{fundPaid ? t('fundExpense') : t('advance')}</>, date: () => <>{expense.record.occurred_on}</>,
+              type: () => <>{fundPaid ? t('fundExpense') : t('advance')}</>, date: () => <>{formatDay(expense.record.occurred_on)}</>,
             })}</time>
             <h3>{expense.record.title}</h3>
             <p>{fundPaid ? t('paidFromFund') : t('frontedByName', { name: nameFor(expense.advanced_by_user_id!) })}</p>
@@ -284,8 +289,8 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
           </div>
           <div className="notebook-amount">
             <strong>{money(expense.record.amount_minor)}</strong>
-            {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
-            {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
+            {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" data-task-action="POOLED_REIMBURSEMENT_SEND" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
+            {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton type="button" data-task-action="POOLED_REIMBURSEMENT_RECEIVE" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
             {canCorrect && correctable && expenseView && correctionButton(expenseView, t('correction.targetReimbursement', { name: nameFor(reimbursement.participant_user_id), title: expense.record.title }))}
           </div>
         </li>;
@@ -364,6 +369,7 @@ export function PooledWorkspace({ initial, quick = false }: { initial: PooledWor
         onSubmit={(payload) => submitCorrection(payload)} />}
     </PixelDialog>}
     {companion}
+    {toast}
   </main>;
 }
 

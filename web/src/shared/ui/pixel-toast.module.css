@@ -1,0 +1,87 @@
+/* U5 toast: dark iron with a brass edge; the bright coin gold stays reserved for the primary CTA.
+   It sits above the floating record button (and so above the bottom navigation, which the button
+   already clears). --mimic-quick-action-clearance comes from the app shell; 6.5rem is the shell's own
+   bottom padding when the button is not shown. */
+.layer {
+  position: fixed;
+  z-index: 41;
+  right: 0;
+  bottom: var(--mimic-quick-action-clearance, calc(6.5rem + env(safe-area-inset-bottom)));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  width: min(100%, 28rem);
+  min-width: 0;
+  align-items: center;
+  gap: var(--mimic-space-3);
+  padding: var(--mimic-space-2) var(--mimic-space-2) var(--mimic-space-2) var(--mimic-space-4);
+  border: 2px solid var(--mimic-color-dialogue-edge);
+  background: var(--mimic-color-hud-dark);
+  box-shadow: 4px 4px 0 var(--mimic-color-hud-raised);
+  color: var(--mimic-color-dialogue-text);
+  pointer-events: auto;
+  animation: toast-in 160ms steps(4, end);
+}
+
+/* Closed: the live region stays in the accessibility tree, without a box. */
+.toast[data-open="false"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  clip-path: inset(50%);
+  pointer-events: none;
+  animation: none;
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.text:lang(en) { hyphens: auto; }
+
+.close {
+  display: inline-flex;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--mimic-color-dialogue-edge);
+  border-radius: var(--mimic-radius-2);
+  background: var(--mimic-color-hud-raised);
+  color: var(--mimic-color-dialogue-text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.close:hover { background: var(--mimic-color-hud-dark); }
+
+.close:focus-visible {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 2px;
+}
+
+@keyframes toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

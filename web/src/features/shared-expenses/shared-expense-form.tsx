@@ -32,11 +32,13 @@ function valuesFrom(rows: SharedExpense['payers'] | SharedExpense['allocations']
   return Object.fromEntries(rows.map(row => [row.user_id, majorFromMinor(row.amount_minor, currency)]));
 }
 
-export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, currency, timezone, currentUserId, participants, terms, record, lockKind, onSaved, onReload, onCorrection }: {
+export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, currency, timezone, currentUserId, participants, terms, record, lockKind, onSaved, onReload, onCorrection, onDelete }: {
   groupId: string; spaceId: string; spaceVersion: number; writable: boolean; currency: string; timezone: string; currentUserId: string; participants: SharedParticipant[]; terms: TaxonomyTerm[];
   record?: SharedExpense; onSaved: (result: SharedExpenseMutation) => void; onReload?: () => Promise<SharedExpense | undefined>;
   lockKind?: 'PENDING' | 'PERMANENT';
   onCorrection?: (record: SharedExpense) => void;
+  /** U8: editing shows "Delete" at the bottom left; it opens the delete confirmation. */
+  onDelete?: () => void;
 }) {
   const t = useTranslations();
   const [title, setTitle] = useState(record?.title ?? '');
@@ -143,6 +145,7 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     finally { setBusy(false); }
   }
   const disabled = busy || recoveryPending;
+  const submitButton = <PixelButton type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? t('common.confirming') : draft.reviewed ? t('drafts.resend') : record ? t('common.saveChanges') : t('common.saveExpense')}</PixelButton>;
   return <form onSubmit={submit} className="shared-form expense-form">
     <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
@@ -177,6 +180,9 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     {error && <p role="alert" className={locked ? "ledger-with-icon" : undefined}>{locked && <LedgerIcon name="status-lock" size={32} />}{error}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void refreshVersion()} disabled={busy || !online}>{t('common.loadLatest')}</PixelButton>}
     {locked && lockKind !== 'PENDING' && record && onCorrection && <PixelButton type="button" emphasis="secondary" onClick={() => onCorrection(record)}>{t('shared.createCorrection')}</PixelButton>}
-    <PixelButton disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? t('common.confirming') : draft.reviewed ? t('drafts.resend') : record ? t('common.saveChanges') : t('common.saveExpense')}</PixelButton>
+    {record && onDelete ? <div className="expense-form__actions">
+      <PixelButton type="button" emphasis="ghost" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{t('common.delete')}</PixelButton>
+      {submitButton}
+    </div> : submitButton}
   </form>;
 }

@@ -1,12 +1,14 @@
 "use client";
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { appFetch } from '@/shared/api/app-fetch';
 import { expenseMutationSchema, personalMonthSchema, personalReferenceMutationSchema, type ExpenseMutation, type PersonalMonthEntry, type PersonalReferenceEntry, type PersonalReferenceMutation } from '@/shared/api/personal-expense-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
+import { useBrowserClock, useFormatDay } from '@/shared/i18n/use-browser-clock';
+import { intlLocale, resolveLocale } from '@/i18n/config';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
@@ -14,12 +16,21 @@ import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { LedgerIcon, NotebookOfflineNotice, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
+import { useToast } from '@/shared/ui/pixel-toast';
 import { TaxonomyManager } from '../taxonomy/taxonomy-manager';
 import { PersonalBoxForm } from './personal-box-form';
 import { PersonalExpenseForm } from './personal-expense-form';
 import { PersonalReferenceForm } from './personal-reference-form';
 import type { PersonalPageData } from './personal-queries';
 import { useOnline } from './use-online';
+import { monthName, monthOf, shiftMonth } from './month-nav';
+
+function chestToday(timezone: string | undefined) {
+  try {
+    const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');
+  } catch { return new Date().toISOString().slice(0, 10); }
+}
 
 export function PersonalPage({ data, quick = false }: { data: PersonalPageData; quick?: boolean }) {
   const t = useTranslations('personal');
@@ -27,6 +38,9 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
   const form = useTranslations('expenseForm');
   const nav = useTranslations('nav');
   const formatMoney = useFormatMoney();
+  const formatDay = useFormatDay();
+  const locale = intlLocale(resolveLocale(useLocale()));
+  const clock = useBrowserClock();
   const router = useRouter();
   const [monthData, setMonthData] = useState(data.monthData);
   const [terms, setTerms] = useState(data.terms);
@@ -34,7 +48,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     quick && data.selected?.status === 'ACTIVE' ? 'expense' : null,
   );
   const [editing, setEditing] = useState<PersonalMonthEntry>();
-  const [notice, setNotice] = useState('');
+  const { toast, showToast: setNotice } = useToast();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const deleteAttempt = useRef({ fingerprint: '', id: '' });
@@ -54,6 +68,12 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     if (dialog === 'expense' && !editing) preload();
   }, [dialog, editing, preload]);
   const money = (minor: string) => formatMoney(minor, monthData?.currency ?? 'TWD');
+  // U7: "next" stops at the reader's current month (browser timezone; the chest's until the browser clock is known).
+  const currentMonth = monthOf(clock?.today ?? chestToday(space?.timezone));
+  const previousMonth = monthData ? shiftMonth(monthData.month, -1) : undefined;
+  const nextMonth = monthData ? shiftMonth(monthData.month, 1) : undefined;
+  const writable = space?.status === 'ACTIVE';
+  function openRecord(record: PersonalMonthEntry) { setEditing(record); setError(''); setDialog('expense'); }
   function termName(id: string) {
     const term = terms.find(item => item.id === id);
     return terms.find(item => item.id === term?.canonical_id)?.name ?? term?.name ?? t('uncategorized');
@@ -142,14 +162,19 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
       <PixelButton onClick={() => setDialog('box')}>{t('addChest')}</PixelButton></header>
     {space && space.status !== 'ACTIVE' && <BlockedExpenseDrafts actorUserId={space.owner_user_id!} groupId={null} spaceId={space.id}
       mode="PERSONAL_EXPENSES" spaceVersion={space.version} />}
-    {notice && <p role="status" className="personal-notice">{notice}</p>}
     {error && <div role="alert"><p>{error}</p><PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('reload')}</PixelButton></div>}
     {!space || !monthData ? <PixelPanel><h2>{t('firstChest')}</h2><p>{t('firstChestIntro')}</p></PixelPanel> : <>
       <div className="personal-controls">
         <label className="pixel-field">{t('currentChest')}<select className="pixel-field__input" value={space.id} onChange={e => router.push(`/app/personal?space=${e.target.value}&month=${monthData.month}`)}>
           {data.spaces.map(item => <option value={item.id} key={item.id}>{item.name}{item.access === 'PARTICIPANT' ? t('withCurrency', { currency: item.currency }) : ''}{item.status === 'ARCHIVED' ? t('archivedSuffix') : ''}</option>)}
         </select></label>
-        <label className="pixel-field">{t('month')}<input className="pixel-field__input" type="month" value={monthData.month} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) router.push(`/app/personal?space=${space.id}&month=${e.target.value}`); }} /></label>
+        <div className="personal-month">
+          <PixelButton type="button" emphasis="ghost" className="personal-month__previous" aria-label={t('previousMonthLabel', { month: monthName(previousMonth!, locale) })}
+            onClick={() => router.push(`/app/personal?space=${space.id}&month=${previousMonth}`)}>{t('previousMonth')}</PixelButton>
+          <label className="pixel-field">{t('month')}<input className="pixel-field__input" type="month" value={monthData.month} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) router.push(`/app/personal?space=${space.id}&month=${e.target.value}`); }} /></label>
+          <PixelButton type="button" emphasis="ghost" className="personal-month__next" aria-label={t('nextMonthLabel', { month: monthName(nextMonth!, locale) })}
+            disabled={nextMonth! > currentMonth} onClick={() => router.push(`/app/personal?space=${space.id}&month=${nextMonth}`)}>{t('nextMonth')}</PixelButton>
+        </div>
       </div>
       <PixelNotebook className="personal-summary summary-notebook" titleId="personal-breakdown-title">
         <div className="personal-total">
@@ -165,13 +190,17 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
       </PixelNotebook>
       <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><PixelButton disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div>
         {!online && <NotebookOfflineNotice />}
-        <ul className="notebook-list personal-records">{monthData.items.map(record => <li key={record.id} className="notebook-row"><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
-          <time>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{record.occurred_on}</> }) : t.rich('referenceDate', { date: record.occurred_on, nowrap: nowrapDate })}</time>
-          <h3>{record.title}</h3><p>{record.category_name}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong><div>
-          {record.entry_type === 'MANUAL' ? <><PixelButton emphasis="ghost" disabled={space.status !== 'ACTIVE'} aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('expense'); }}>{common('edit')}</PixelButton>
-          <PixelButton emphasis="ghost" disabled={space.status !== 'ACTIVE'} aria-label={t('deleteExpenseLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('delete'); }}>{common('delete')}</PixelButton></> : <><PixelButton emphasis="ghost" disabled={space.status !== 'ACTIVE'} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
-          <PixelButton emphasis="ghost" disabled={space.status !== 'ACTIVE'} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</PixelButton></>}
-        </div></div></li>)}</ul>
+        <ul className="notebook-list personal-records">{monthData.items.map(record => {
+          // U8: a manual expense in an open chest is edited by clicking its row; delete lives in the edit dialog.
+          const open = record.entry_type === 'MANUAL' && writable;
+          return <li key={record.id} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
+          <time dateTime={record.occurred_on}>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{formatDay(record.occurred_on)}</> }) : t.rich('referenceDate', { date: formatDay(record.occurred_on), nowrap: nowrapDate })}</time>
+          <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{record.category_name}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
+          {record.entry_type === 'MANUAL' ? !writable && <div><PixelButton emphasis="ghost" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</PixelButton>
+          <PixelButton emphasis="ghost" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><PixelButton emphasis="ghost" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
+          <PixelButton emphasis="ghost" disabled={!writable} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</PixelButton></div>}
+        </div></li>;
+        })}</ul>
         {monthData.next_cursor && <PixelButton emphasis="secondary" onClick={() => void more()} disabled={busy || !online}>{common('loadMore')}</PixelButton>}
       </PixelNotebook>
       <PixelButton emphasis="secondary" onClick={() => setDialog('taxonomy')}>{t('manageTaxonomy')}</PixelButton>
@@ -184,6 +213,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
         actorUserId={space.owner_user_id!} spaceId={space.id} spaceVersion={monthData?.space_version ?? space.version}
         writable={space.status === 'ACTIVE'} currency={space.currency} timezone={space.timezone}
         record={editing?.entry_type === 'MANUAL' ? editing : undefined} terms={terms} onSaved={result => void saved(result, !editing)}
+        onDelete={editing?.entry_type === 'MANUAL' ? () => { setError(''); setDialog('delete'); } : undefined}
         onReload={async () => (await refresh())?.items.find(item => item.id === editing?.id && item.entry_type === 'MANUAL') as Extract<PersonalMonthEntry, { entry_type: 'MANUAL' }> | undefined} />}
     </PixelDialog>
     <PixelDialog open={dialog === 'reference'} title={t('editSharedDetails')} onClose={() => setDialog(null)} closeLabel={common('close')}>
@@ -199,7 +229,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
       })}</p>
       {error && <p role="alert">{error}</p>}
       <PixelButton emphasis="danger" onClick={() => void remove()} disabled={busy || !online}>{t('confirmDelete')}</PixelButton>
-      <PixelButton type="button" emphasis="secondary" onClick={() => setDialog(null)} disabled={busy}>{form('cancel')}</PixelButton>
+      <PixelButton type="button" emphasis="secondary" onClick={() => { setError(''); setDialog('expense'); }} disabled={busy}>{form('cancel')}</PixelButton>
       {error && <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>}
     </PixelDialog>
     <PixelDialog open={dialog === 'remove-reference'} title={t('removeTitle')} onClose={() => setDialog(null)} closeDisabled={busy} closeLabel={common('close')}>
@@ -210,5 +240,6 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
       {error && <PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>}
     </PixelDialog>
     {companion}
+    {toast}
   </div>;
 }

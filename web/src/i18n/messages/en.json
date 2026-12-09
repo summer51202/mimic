@@ -39,7 +39,8 @@
     "addToLedger": "Add to my ledger",
     "confirmDelete": "Confirm deletion",
     "saveExpense": "Save expense",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "Dismiss notice"
   },
   "language": {
     "legend": "Language",
@@ -384,7 +385,8 @@
     "emptyDescription": "Your chests are all sorted. Anything that needs you will show up here.",
     "list": "Open quests",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "Open chest →"
+    "openChest": "Open chest →",
+    "alreadyHandled": "This quest has already been taken care of."
   },
   "drafts": {
     "corrupt": "This draft is damaged and its contents are hidden. You can safely discard it.",
@@ -680,7 +682,11 @@
     "confirmDelete": "Confirm deletion",
     "removeTitle": "Remove this ledger link?",
     "removeDescription": "Remove “<title></title>” from your personal ledger. The shared expense stays as it is.",
-    "confirmRemove": "Confirm removal"
+    "confirmRemove": "Confirm removal",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousMonthLabel": "Previous month: {month}",
+    "nextMonthLabel": "Next month: {month}"
   },
   "settlement": {
     "round": {

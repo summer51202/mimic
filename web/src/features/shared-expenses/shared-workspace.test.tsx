@@ -128,17 +128,20 @@ it('discards a paged read from a stale space version and refreshes authoritative
   expect(screen.getByRole('status')).toHaveTextContent('已重新載入');
 });
 
-it('closes the shared delete dialog with Cancel and offers "load latest" only after a failed delete (U9)', async () => {
+it('deletes from the edit dialog: Cancel returns to editing and "load latest" appears only after a failed delete (U8, U9)', async () => {
   mocks.request.mockRejectedValue(new Error('network'));
   render(<SharedWorkspace initial={data()} />);
-  await userEvent.click(screen.getByRole('button', { name: '刪除 住宿' }));
+  expect(screen.queryByRole('button', { name: '刪除 住宿' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '編輯 住宿' }));
+  await userEvent.click(within(screen.getByRole('dialog', { name: '編輯共同支出' })).getByRole('button', { name: '刪除' }));
   const dialog = screen.getByRole('dialog', { name: '刪除此筆共同支出？' });
   expect(within(dialog).getByRole('button', { name: '確認刪除' })).toHaveAttribute('data-emphasis', 'danger');
   expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
   expect(screen.queryByRole('dialog', { name: '刪除此筆共同支出？' })).not.toBeInTheDocument();
-  expect(mocks.request).not.toHaveBeenCalled();
-  await userEvent.click(screen.getByRole('button', { name: '刪除 住宿' }));
+  expect(screen.getByRole('dialog', { name: '編輯共同支出' })).toBeVisible();
+  expect(mocks.request.mock.calls.some(([path]) => String(path).endsWith('/delete'))).toBe(false);
+  await userEvent.click(within(screen.getByRole('dialog', { name: '編輯共同支出' })).getByRole('button', { name: '刪除' }));
   await userEvent.click(screen.getByRole('button', { name: '確認刪除' }));
   expect(await within(screen.getByRole('dialog', { name: '刪除此筆共同支出？' })).findByRole('alert')).toHaveTextContent('還沒確認是否刪除成功');
   expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
@@ -155,4 +158,38 @@ it('reopens an equal-split expense as "split equally" when editing (U2)', async 
 it('links the group name under the title back to the group', () => {
   render(<SharedWorkspace initial={data()} />);
   expect(screen.getByRole('link', { name: '旅伴' })).toHaveAttribute('href', `/app/groups/${groupId}`);
+});
+
+it('opens an editable expense from its row; "add to my ledger" on the row does not open editing (U8)', async () => {
+  render(<SharedWorkspace initial={data()} />);
+  const open = screen.getByRole('button', { name: '編輯 住宿' });
+  expect(open.closest('li')).toHaveClass('notebook-row--open');
+  await userEvent.click(screen.getByRole('button', { name: /加入我的帳本/ }));
+  expect(screen.getByRole('dialog', { name: '加入我的帳本' })).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: '編輯共同支出' })).not.toBeInTheDocument();
+});
+
+it('leaves rows the reader cannot edit unclickable (U8)', () => {
+  render(<SharedWorkspace initial={data('PARTICIPANT')} />);
+  const row = screen.getByRole('heading', { name: '住宿' }).closest('li')!;
+  expect(row).not.toHaveClass('notebook-row--open');
+  expect(screen.queryByRole('button', { name: '編輯 住宿' })).not.toBeInTheDocument();
+  expect(within(row).getByRole('button', { name: /加入我的帳本/ })).toBeVisible();
+});
+
+it('lands a settlement task on its transfer, and says when the task is already done (U3)', async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  const transferId = '10000000-0000-4000-8000-000000000009';
+  const initial = data();
+  initial.batches.items = [{ id: groupId, space_id: a, period_start: '2026-01-01', period_end: '2026-01-31', status: 'PENDING', version: 1,
+    created_by: a, created_at: '2026-02-01T00:00:00.000Z', completed_at: null, canceled_at: null,
+    transfers: [{ id: transferId, from_user_id: b, to_user_id: a, amount_minor: '600', status: 'SENT', version: 2,
+      sent_at: '2026-02-01T00:00:00.000Z', sent_by: b, received_at: null, received_by: null }] }] as typeof initial.batches.items;
+  const { unmount } = render(<SharedWorkspace initial={initial} task={`SHARED_TRANSFER_RECEIVE:${transferId}`} />);
+  const receive = screen.getByRole('button', { name: '確認已收款' });
+  await vi.waitFor(() => expect(receive).toHaveFocus());
+  expect(receive.closest('li')).toHaveAttribute('data-task-highlight');
+  unmount();
+  render(<SharedWorkspace initial={initial} task={`SHARED_TRANSFER_SEND:${transferId}`} />);
+  expect(await screen.findByText('這項任務已經處理好了。')).toBeVisible();
 });

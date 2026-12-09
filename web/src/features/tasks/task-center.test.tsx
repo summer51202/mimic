@@ -33,7 +33,9 @@ describe('TaskCenter', () => {
     const data: TaskCenterData = { items, count: items.length, generated_at: '2026-09-12T07:00:00.000Z' };
     render(<TaskCenter data={data} />);
 
-    for (const [, label] of labels) expect(screen.getByRole('link', { name: new RegExp(label) })).toHaveAttribute('href', `/app/spaces/${spaceId}`);
+    // U3: each card points at its row (`?task=KIND:<entityId>`).
+    for (const [index, [kind, label]] of labels.entries()) expect(screen.getByRole('link', { name: new RegExp(label) }))
+      .toHaveAttribute('href', `/app/spaces/${spaceId}?task=${kind}:${taskId.slice(0, -1)}${index + 1}`);
     expect(screen.getAllByText(/9,007,199,254,740,993/).length).toBeGreaterThan(0);
     expect(screen.getByText(/已逾期/)).toBeVisible();
   });

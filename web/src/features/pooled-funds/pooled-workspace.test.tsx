@@ -88,7 +88,7 @@ describe('PooledWorkspace', () => {
     expect(screen.getByRole('button', { name: '開始結清' })).toBeVisible();
     expect(screen.getByRole('button', { name: '確認已投入' })).toBeVisible();
     expect(screen.getByRole('button', { name: '略過這次' })).toBeVisible();
-    expect(screen.getByText('代墊 · 2026-09-12')).toBeVisible();
+    expect(screen.getByText(/^代墊 · (2026年)?9月12日$/)).toBeVisible();
     expect(screen.getByText('餐飲 · #晚餐')).toBeVisible();
     expect(screen.getByText('聚餐收據已留存')).toBeVisible();
   });
@@ -223,5 +223,26 @@ describe('PooledWorkspace', () => {
     window.dispatchEvent(new Event('offline'));
     expect(screen.getByRole('button', { name: '新增基金支出' })).toBeDisabled();
     expect(screen.getByText('目前離線；已確認資料維持不變。已開啟的支出表單會保存未提交草稿，重新連線後仍需手動檢視與送出。')).toBeVisible();
+  });
+
+  it('lands a task on its row and focuses the control the task asks for (U3)', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { unmount } = render(<PooledWorkspace initial={initial} task={`POOLED_CONTRIBUTION:${owner}`} />);
+    const confirm = screen.getByRole('button', { name: '確認已投入' });
+    await vi.waitFor(() => expect(confirm).toHaveFocus());
+    expect(confirm.closest('li')).toHaveAttribute('data-task-highlight');
+    expect(replaceMock).toHaveBeenCalledWith(expect.not.stringContaining('task='), { scroll: false });
+    unmount();
+
+    render(<PooledWorkspace initial={initial} task={`POOLED_SHORTFALL:${spaceId}`} />);
+    await vi.waitFor(() => expect(document.querySelector('.pooled-shortfall')).toHaveFocus());
+    expect(document.querySelector('.pooled-shortfall')).toHaveAttribute('data-task-highlight');
+  });
+
+  it('says a task is already done when its control is gone (U3)', async () => {
+    window.scrollTo = vi.fn() as typeof window.scrollTo;
+    render(<PooledWorkspace initial={initial} task={`POOLED_REIMBURSEMENT_RECEIVE:${groupId}`} />);
+    expect(await screen.findByText('這項任務已經處理好了。')).toBeVisible();
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
   });
 });

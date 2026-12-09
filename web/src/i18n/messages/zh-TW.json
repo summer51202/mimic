@@ -39,7 +39,8 @@
     "addToLedger": "加入我的帳本",
     "confirmDelete": "確認刪除",
     "saveExpense": "確認記帳",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "關閉提示"
   },
   "language": {
     "legend": "語言",
@@ -384,7 +385,8 @@
     "emptyDescription": "寶箱都整理好了。之後若有需要你處理的事項，會出現在這裡。",
     "list": "待辦任務",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "開啟寶箱 →"
+    "openChest": "開啟寶箱 →",
+    "alreadyHandled": "這項任務已經處理好了。"
   },
   "drafts": {
     "corrupt": "這個裝置上的草稿已損壞，無法顯示內容。可以放心丟棄。",
@@ -680,7 +682,11 @@
     "confirmDelete": "確認刪除",
     "removeTitle": "移除這個帳本連結？",
     "removeDescription": "只會把「<title></title>」從你的個人帳本移除；共同交易不會被刪除或修改。",
-    "confirmRemove": "確認移除"
+    "confirmRemove": "確認移除",
+    "previousMonth": "上一月",
+    "nextMonth": "下一月",
+    "previousMonthLabel": "上一月：{month}",
+    "nextMonthLabel": "下一月：{month}"
   },
   "settlement": {
     "round": {

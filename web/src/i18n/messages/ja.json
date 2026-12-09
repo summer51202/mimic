@@ -39,7 +39,8 @@
     "addToLedger": "自分の帳簿に追加",
     "confirmDelete": "削除する",
     "saveExpense": "記録する",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "お知らせを閉じる"
   },
   "language": {
     "legend": "言語",
@@ -384,7 +385,8 @@
     "emptyDescription": "すべての宝箱で、今は対応が必要なことはありません。対応が必要になったら、ここに表示されます。",
     "list": "未完了のクエスト",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "宝箱を開く →"
+    "openChest": "宝箱を開く →",
+    "alreadyHandled": "このクエストはすでに対応済みです。"
   },
   "drafts": {
     "corrupt": "この端末の下書きが壊れているため、内容は表示していません。安全に破棄できます。",
@@ -680,7 +682,11 @@
     "confirmDelete": "削除する",
     "removeTitle": "この帳簿リンクを削除しますか？",
     "removeDescription": "「<title></title>」を個人の帳簿から外します。共同の支出は削除も変更もされません。",
-    "confirmRemove": "削除する"
+    "confirmRemove": "削除する",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "previousMonthLabel": "前の月：{month}",
+    "nextMonthLabel": "次の月：{month}"
   },
   "settlement": {
     "round": {

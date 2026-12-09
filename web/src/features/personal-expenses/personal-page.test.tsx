@@ -116,18 +116,21 @@ it('keeps a failed pagination read visibly stale instead of inventing a zero sum
   expect(screen.getByTestId('monthly-spending')).toHaveTextContent('$2.50');
 });
 
-it('closes the delete dialog with Cancel and offers "load latest" only after a failed delete (U9)', async () => {
+it('deletes from the edit dialog: Cancel returns to editing and "load latest" appears only after a failed delete (U8, U9)', async () => {
   calls.request.mockRejectedValue(new Error('network'));
   render(<PersonalPage data={pageData()} />);
-  await userEvent.click(screen.getByRole('button', { name: '刪除 舊頁午餐' }));
+  expect(screen.queryByRole('button', { name: '刪除 舊頁午餐' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '編輯 舊頁午餐' }));
+  await userEvent.click(within(screen.getByRole('dialog', { name: '編輯支出' })).getByRole('button', { name: '刪除' }));
   const dialog = screen.getByRole('dialog', { name: '刪除此筆支出？' });
   expect(within(dialog).getByRole('button', { name: '確認刪除' })).toHaveAttribute('data-emphasis', 'danger');
   expect(within(dialog).queryByRole('button', { name: '重新讀取最新資料' })).not.toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
   expect(screen.queryByRole('dialog', { name: '刪除此筆支出？' })).not.toBeInTheDocument();
-  expect(calls.request).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', { name: '編輯支出' })).toBeVisible();
+  expect(calls.request.mock.calls.some(([path]) => String(path).endsWith('/delete'))).toBe(false);
 
-  await userEvent.click(screen.getByRole('button', { name: '刪除 舊頁午餐' }));
+  await userEvent.click(within(screen.getByRole('dialog', { name: '編輯支出' })).getByRole('button', { name: '刪除' }));
   await userEvent.click(screen.getByRole('button', { name: '確認刪除' }));
   expect(await within(screen.getByRole('dialog', { name: '刪除此筆支出？' })).findByRole('alert')).toHaveTextContent('刪除尚未確認');
   expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
@@ -153,4 +156,64 @@ it('closes the remove-reference dialog with Cancel and offers "load latest" only
   await userEvent.click(screen.getByRole('button', { name: '確認移除' }));
   expect(await within(screen.getByRole('dialog', { name: '移除這個帳本連結？' })).findByRole('alert')).toHaveTextContent('移除尚未確認');
   expect(screen.getByRole('button', { name: '重新讀取最新資料' })).toBeVisible();
+});
+
+it('opens a manual expense from its whole row and keeps no edit or delete buttons on the row (U8)', async () => {
+  render(<PersonalPage data={pageData()} />);
+  const open = screen.getByRole('button', { name: '編輯 舊頁午餐' });
+  expect(open).toHaveClass('notebook-row__open');
+  expect(open.closest('li')).toHaveClass('notebook-row--open');
+  expect(screen.queryByRole('button', { name: '刪除 舊頁午餐' })).not.toBeInTheDocument();
+  await userEvent.click(open);
+  const dialog = screen.getByRole('dialog', { name: '編輯支出' });
+  expect(within(dialog).getByLabelText('支出名稱')).toHaveValue('舊頁午餐');
+  expect(within(dialog).getByRole('button', { name: '刪除' })).toHaveClass('expense-form__delete');
+});
+
+it('keeps shared-reference rows and archived chests unclickable, with their own actions (U8)', async () => {
+  const data = pageData();
+  const referenceId = '30000000-0000-4000-8000-000000000002';
+  data.monthData!.items.push({ entry_type: 'SHARED_REFERENCE' as const, id: referenceId, space_id: data.selected!.id,
+    source_space_id: '30000000-0000-4000-8000-000000000003', source_expense_id: referenceId,
+    owner_user_id: data.selected!.owner_user_id!, amount_minor: '600', currency: 'TWD', occurred_on: '2026-01-14',
+    title: '共同晚餐', note: null, category_id: referenceId, category_name: '共同餐飲', tag_ids: [],
+    status: 'ACTIVE' as const, version: 1, source_locked: true, created_at: '2026-01-14T00:00:00.000Z',
+    updated_at: '2026-01-14T00:00:00.000Z' });
+  const { unmount } = render(<PersonalPage data={data} />);
+  const reference = screen.getByRole('heading', { name: '共同晚餐' }).closest('li')!;
+  expect(reference).not.toHaveClass('notebook-row--open');
+  expect(within(reference).queryByRole('button', { name: /編輯 共同晚餐/ })).not.toBeInTheDocument();
+  await userEvent.click(within(reference).getByRole('button', { name: '移除帳本連結－共同晚餐' }));
+  expect(screen.getByRole('dialog', { name: '移除這個帳本連結？' })).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: '編輯支出' })).not.toBeInTheDocument();
+  unmount();
+
+  const archived = pageData();
+  archived.selected = { ...archived.selected!, status: 'ARCHIVED' };
+  render(<PersonalPage data={archived} />);
+  const row = screen.getByRole('heading', { name: '舊頁午餐' }).closest('li')!;
+  expect(row).not.toHaveClass('notebook-row--open');
+  expect(within(row).getByRole('button', { name: '編輯 舊頁午餐' })).toBeDisabled();
+});
+
+it('moves to the previous or next month and stops at the current month (U7)', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-01-20T04:00:00.000Z'));
+  try {
+    render(<PersonalPage data={pageData()} />);
+    expect(screen.getByLabelText('查看月份')).toHaveValue('2026-01');
+    await userEvent.click(screen.getByRole('button', { name: '上一月：2025年12月' }));
+    expect(calls.push).toHaveBeenLastCalledWith('/app/personal?space=30000000-0000-4000-8000-000000000001&month=2025-12');
+    expect(screen.getByRole('button', { name: '下一月：2026年2月' })).toBeDisabled();
+  } finally { vi.useRealTimers(); }
+  cleanup();
+  render(<PersonalPage data={pageData()} />);
+  await userEvent.click(screen.getByRole('button', { name: '下一月：2026年2月' }));
+  expect(calls.push).toHaveBeenLastCalledWith('/app/personal?space=30000000-0000-4000-8000-000000000001&month=2026-02');
+});
+
+it('shows list dates in the reader language with an ISO machine value (U13)', () => {
+  render(<PersonalPage data={pageData()} />);
+  const time = screen.getByRole('heading', { name: '舊頁午餐' }).closest('li')!.querySelector('time')!;
+  expect(time).toHaveAttribute('dateTime', '2026-01-15');
+  expect(time).toHaveTextContent(/^支出 · (2026年)?1月15日$/);
 });

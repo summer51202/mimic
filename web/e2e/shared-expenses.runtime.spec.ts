@@ -26,6 +26,19 @@ function accountFrom(owner: TestAccount, role: 'governor' | 'outsider'): TestAcc
   return { displayName: role === 'governor' ? `Governor ${slug}` : `Outsider ${slug}`, email: `${role}-${slug}@example.com`, password: owner.password };
 }
 
+// U13: list dates read in the reader's language ("昨天"); <time dateTime> keeps the ISO day.
+// Phase milestones: a completed settlement round opens a celebration for each participant; close it before going on.
+async function closeCelebration(page: Page) {
+  const celebration = page.locator('[data-milestone-celebration]');
+  await expect(celebration).toBeVisible();
+  await celebration.getByRole('button', { name: '繼續冒險', exact: true }).click();
+  await expect(celebration).toBeHidden();
+}
+
+function settlementPeriod(page: Page, day: string) {
+  return page.locator('.settlement-trail strong').filter({ has: page.locator(`time[datetime="${day}"]`) }).first();
+}
+
 async function api(session: Session, path: string, init: RequestInit = {}) {
   const base = process.env.MIMIC_API_BASE_URL!.replace(/\/+$/, '');
   const response = await fetch(`${base}${path}`, { ...init, headers: {
@@ -162,7 +175,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.getByLabel('支出名稱').fill('住宿');
     await page.getByLabel('總金額（TWD）').fill('10.00');
     await page.getByLabel('支出日期').fill(yesterday);
-    await page.getByLabel(`付款金額－${accounts.owner.displayName}`).fill('10.00');
+    // UX track 1: a single payer has no payment amount field; they paid the total.
     await page.getByLabel('分攤方式').selectOption('FIXED');
     await page.getByLabel(`分攤金額－${accounts.owner.displayName}`).fill('4.00');
     await page.getByLabel(`分攤金額－${accounts.partner.displayName}`).fill('6.00');
@@ -207,7 +220,6 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.getByLabel('支出名稱').fill('離線晚餐');
     await page.getByLabel('總金額（TWD）').fill('3.00');
     await page.getByLabel('支出日期').fill(yesterday);
-    await page.getByLabel(`付款金額－${accounts.owner.displayName}`).fill('3.00');
     await context.setOffline(true);
     await expect(page.getByRole('button', { name: '確認記帳', exact: true })).toBeDisabled();
     await expect(page.getByText(/目前離線，尚未入帳/)).toBeVisible();
@@ -246,7 +258,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.getByRole('button', { name: '開始結算', exact: true }).click();
     await page.getByLabel('結算截止日').fill(yesterday);
     await page.getByRole('button', { name: '開始結算並鎖定期間' }).click();
-    await expect(page.getByText(`${yesterday} → ${yesterday}`)).toBeVisible();
+    await expect(settlementPeriod(page, yesterday)).toBeVisible();
     const batches = await data<BatchPage>(ownerSession, `/spaces/${spaceId}/shared-settlements`);
     expect(batches.items[0].snapshot.expenses.map(item => item.title)).toEqual(expect.arrayContaining(['住宿（已檢視）', '冪等收據', '離線晚餐']));
 
@@ -264,8 +276,9 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.reload();
     await clickHydrated(page.getByRole('button', { name: '確認已收款' }));
     await expect(page.getByText('已收款', { exact: true })).toBeVisible();
-    await expect(page.getByText(new RegExp(`${accounts.owner.displayName}.*已結清`))).toBeVisible();
-    await expect(page.getByText(new RegExp(`${accounts.partner.displayName}.*已結清`))).toBeVisible();
+    await expect(page.locator('.shared-summary').getByText(new RegExp(`${accounts.owner.displayName}.*已結清`))).toBeVisible();
+    await expect(page.locator('.shared-summary').getByText(new RegExp(`${accounts.partner.displayName}.*已結清`))).toBeVisible();
+    await closeCelebration(page);
 
     source = expenseNamed(await data<ExpensePage>(ownerSession, `/spaces/${spaceId}/shared-expenses`), '住宿（已檢視）');
     await page.getByRole('button', { name: '編輯 住宿（已檢視）' }).click();
@@ -277,7 +290,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await expect(page.getByRole('dialog', { name: '新增更正（新增後不能修改）' })).toContainText('原始紀錄');
     await page.getByLabel('更正原因').fill('實際住宿金額較低');
     await page.getByLabel('更正後總金額（TWD）').fill('8.00');
-    await page.getByLabel(`更正後付款－${accounts.owner.displayName}`).fill('8.00');
+    // A single payer has no corrected payment field: they paid the corrected total.
     await page.getByLabel(`更正後分攤－${accounts.owner.displayName}`).fill('3.20');
     await page.getByLabel(`更正後分攤－${accounts.partner.displayName}`).fill('4.80');
     await page.getByRole('button', { name: '確認建立更正' }).click();
@@ -289,15 +302,18 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await page.getByRole('button', { name: '開始結算', exact: true }).click();
     const today = await page.getByLabel('結算截止日').inputValue();
     await page.getByRole('button', { name: '開始結算並鎖定期間' }).click();
-    await expect(page.getByText(`${today} → ${today}`)).toBeVisible();
+    await expect(settlementPeriod(page, today)).toBeVisible();
     await clickHydrated(page.getByRole('button', { name: '確認已付款' }));
     await expect(page.getByText('已付款，待收款', { exact: true })).toBeVisible();
     await partnerPage.reload();
+    await closeCelebration(partnerPage); // the first round, completed earlier
     await clickHydrated(partnerPage.getByRole('button', { name: '確認已收款' }));
     await expect(partnerPage.getByText('已完成', { exact: true })).toHaveCount(1);
     await expect(partnerPage.getByText('已收款', { exact: true })).toHaveCount(1);
+    await closeCelebration(partnerPage); // this round
 
     await page.reload();
+    await closeCelebration(page);
     let managerGuardObserved = false;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const managerExitResponse = page.waitForResponse(response => response.url().includes(`/spaces/${spaceId}/participants/`) && response.url().endsWith('/end'));
