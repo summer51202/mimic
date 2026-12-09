@@ -29,11 +29,13 @@ function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');
 }
-export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writable, currency, timezone, record, onSaved, onReload, terms }: {
+export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writable, currency, timezone, record, onSaved, onReload, onDelete, terms }: {
   actorUserId: string; spaceId: string; spaceVersion: number; writable: boolean;
   currency: string; timezone: string; record?: PersonalExpense;
   terms?: TaxonomyTerm[];
   onSaved: (result: ExpenseMutation) => void; onReload?: () => Promise<PersonalExpense | undefined>;
+  /** U8: editing shows "Delete" at the bottom left; it opens the delete confirmation. */
+  onDelete?: () => void;
 }) {
   const t = useTranslations('personal.expense');
   const common = useTranslations('common');
@@ -118,6 +120,7 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     } catch { setError(t('reloadFailed')); }
     finally { setBusy(false); }
   }
+  const submitButton = <PixelButton type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? common('confirming') : draft.reviewed ? drafts('resend') : record ? common('saveChanges') : t('save')}</PixelButton>;
   return <form onSubmit={submit} className="personal-form expense-form">
     <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
@@ -139,6 +142,9 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
       date: () => <>{latest.occurred_on}</>,
     })}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void reviewLatest()}>{common('loadLatest')}</PixelButton>}
-    <PixelButton type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? common('confirming') : draft.reviewed ? drafts('resend') : record ? common('saveChanges') : t('save')}</PixelButton>
+    {record && onDelete ? <div className="expense-form__actions">
+      <PixelButton type="button" emphasis="ghost" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{common('delete')}</PixelButton>
+      {submitButton}
+    </div> : submitButton}
   </form>;
 }

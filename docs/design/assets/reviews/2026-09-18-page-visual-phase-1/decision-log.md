@@ -691,3 +691,15 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - The non-participant label keeps its last phrase whole in ja too, and breaks inside the phrase only when the column is narrower than it (768 px group page).
 - Pixel standard §4 gains three rules: margin-collapse padding, auto-width dialogs as one E, and same-row shifts.
 - Known: ja fund-archived celebration at 320×568 puts the secondary link 6 px below the fold (dialog scrolls); the 768 group page column is too narrow (track 5B); 20 real-backend e2e tests fail before and after this round because they predate UX tracks 1 and 3 (track 5A).
+
+### UX tracks 5A and 5B — 2026-12-09
+
+- 5A, ledger pages: editable rows open the edit dialog from the whole row; delete lives in the dialog (its cancel returns to the dialog). Rows that cannot be edited stay as they are, and other row actions keep working without opening the row.
+- 5A: success and info messages on the three chest pages are a toast above the floating button and bottom navigation (4 s, pauses on hover or focus, one at a time). Errors stay where they were.
+- 5A: quest links carry `?task=KIND:id`; the chest page scrolls to that row, outlines it for 3 s and focuses its confirm button, or says the quest is already handled. Personal chest has previous and next month buttons (no later than this month). List dates use the localised day format.
+- 5A: rows in a permanently locked shared period still open for editors, because the edit dialog is the only way to add a correction. Pooled fund expenses have no edit dialog on the web yet.
+- 5B, group page: the top keeps "invite" (primary) and "rename" (owner only, now a dialog); "leave group" moves to the danger zone with "delete empty group". Shared and pooled chest lists sit side by side only when the content column is at least 43rem.
+- 5B: a group card is one link to the group page; "open group chests" is a separate button. Language in settings has its own section and applies at once, without "save changes".
+- 5B: the home page reads only the current context on the server; the quick expense picker reads the other contexts when first opened (loading, error and retry states).
+- Pixel standard gains two notes: DOM-only differences inside closed dialogs, and dialog states over a page that is already E.
+

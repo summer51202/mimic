@@ -4,6 +4,16 @@ test.use({ actionTimeout: 15_000 });
 test.describe.configure({ timeout: 180_000 });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
+// UX track 3: category, tags and note sit behind "更多"; tags are chips whose label toggles the checkbox.
+async function openMore(dialog: Locator) {
+  const more = dialog.locator('details.expense-more');
+  if (!await more.evaluate(node => (node as HTMLDetailsElement).open)) await more.locator('summary').click();
+}
+async function checkChip(scope: Locator, name: string) {
+  await scope.locator('label.taxonomy-tag-chip', { hasText: name }).click();
+  await expect(scope.getByLabel(name, { exact: true })).toBeChecked();
+}
+
 async function clickHydrated(locator: Locator) {
   await expect.poll(() => locator.evaluate(node => Object.keys(node).some(key => key.startsWith('__reactProps')))).toBe(true);
   await locator.click();
@@ -49,10 +59,12 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await page.getByRole('button', { name: '新增標籤', exact: true }).click();
   await expect(page.getByLabel('管理自訂項目').getByRole('option', { name: '出差' })).toHaveCount(1);
   await page.getByRole('button', { name: '關閉', exact: true }).click();
+  // U8: the whole row opens the edit dialog (its accessible name stays "編輯 {title}").
   await page.getByRole('button', { name: '編輯 午餐', exact: true }).click();
   await page.getByLabel('金額（TWD）').fill('2.00');
+  await openMore(page.getByRole('dialog', { name: '編輯支出' }));
   await page.getByRole('combobox', { name: '類別', exact: true }).selectOption({ label: '工作餐' });
-  await page.getByLabel('出差', { exact: true }).check();
+  await checkChip(page.getByRole('dialog', { name: '編輯支出' }), '出差');
   await page.getByLabel('備註').fill('私人備註');
   await page.keyboard.press('Tab');
   expect(await page.getByRole('dialog', { name: '編輯支出' }).evaluate(dialog => dialog.contains(document.activeElement))).toBe(true);
@@ -136,7 +148,9 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await expect(page.getByTestId('monthly-spending')).toHaveText('US$0');
   await page.getByLabel('目前寶箱').selectOption(spaceId);
   await expect(page.getByTestId('monthly-spending')).toHaveText('$12');
-  await page.getByRole('button', { name: '刪除 午餐', exact: true }).click();
+  // U8: delete is at the bottom left of the edit dialog and still asks for confirmation.
+  await page.getByRole('button', { name: '編輯 午餐', exact: true }).click();
+  await page.getByRole('dialog', { name: '編輯支出' }).getByRole('button', { name: '刪除', exact: true }).click();
   await page.getByRole('button', { name: '確認刪除', exact: true }).click();
   await expect(page.getByTestId('monthly-spending')).toHaveText('$10');
   await page.reload();

@@ -12,6 +12,7 @@ import { GeneratedAt } from '@/shared/ui/generated-at';
 import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { useOnline } from '../personal-expenses/use-online';
 import { requestMilestoneCheck } from '../milestones/milestone-signal';
+import { taskHref } from '@/shared/navigation/task-target';
 
 const taskIcons = {
   POOLED_CONTRIBUTION: 'event-contribution',
@@ -38,7 +39,7 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
         const urgency = task.urgency === 'ATTENTION' ? t('attention')
           : task.due_on ? t.rich(task.urgency === 'OVERDUE' ? 'overdueDated' : 'todoDated', { date: formatDay(task.due_on), nowrap: nowrapDate })
             : t(task.urgency === 'OVERDUE' ? 'overdue' : 'todo');
-        return <Link className={`task-card task-card--${task.urgency.toLowerCase()}`} href={task.href} key={task.id}>
+        return <Link className={`task-card task-card--${task.urgency.toLowerCase()}`} href={taskHref(task)} key={task.id}>
           <div className="task-card__icon"><LedgerIcon eager name={taskIcons[task.kind]} /></div>
           <span className="task-card__urgency">{urgency}</span><h2>{t(`${task.kind}.title`)}</h2>
           <p>{t.rich('cardDetail', {

@@ -9,6 +9,7 @@ import { PooledSpaceList } from "@/features/pooled-funds/pooled-space-list";
 import type { FinancialSpace } from "@/shared/api/financial-space-contracts";
 import type { GroupDetail, Member } from "@/shared/api/domain-contracts";
 import { PixelButton } from "@/shared/ui/pixel-button";
+import { PixelDialog } from "@/shared/ui/pixel-dialog";
 import { PixelFrame } from "@/shared/ui/pixel-frame";
 
 import { ArchiveEmptyGroupDialog } from "./archive-empty-group-dialog";
@@ -35,6 +36,8 @@ export function GroupDetailView({
   const t = useTranslations("groups");
   const [renaming, setRenaming] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const common = useTranslations("common");
+  const dangerZoneHeadingId = useId();
   const isOwner = group.role.toLowerCase() === "owner";
 
   function refresh() {
@@ -56,45 +59,55 @@ export function GroupDetailView({
         <p>
           {t("typeAndCurrency", { type: t(group.group_type.toLowerCase() === "couple" ? "duo" : "party"), currency: group.default_currency })}
         </p>
+        <div className={styles.actions}>
+          <Link className="pixel-button" data-emphasis="primary" href={`/app/groups/${group.id}/invite`}>
+            {t("inviteMembers")}
+          </Link>
+          {isOwner ? (
+            <PixelButton emphasis="ghost" onClick={() => setRenaming(true)} type="button">
+              {t("rename")}
+            </PixelButton>
+          ) : null}
+        </div>
       </header>
-
-      <div className={styles.actions}>
-        <Link className="pixel-button" href={`/app/groups/${group.id}/invite`}>
-          {t("inviteMembers")}
-        </Link>
-        <PixelButton onClick={() => setRenaming((value) => !value)} type="button">
-          {t("renameParty")}
-        </PixelButton>
-        <PixelButton
-          emphasis="danger"
-          onClick={() => setLeaving(true)}
-          type="button"
-        >
-          {t("leave")}
-        </PixelButton>
-      </div>
 
       <div className={styles.grid}>
         <PixelFrame>
           <h2>{t("members")}</h2>
           <MemberRoster members={members} />
         </PixelFrame>
-        <SharedSpaceList groupId={group.id} spaces={sharedSpaces} defaultCurrency={group.default_currency} />
-        <PooledSpaceList groupId={group.id} spaces={pooledSpaces} defaultCurrency={group.default_currency} />
-        {renaming ? (
-          <PixelFrame>
-            <h2>{t("rename")}</h2>
-            <GroupForm group={group} mode="rename" onSuccess={refresh} />
-          </PixelFrame>
-        ) : null}
+        <div className={styles.chests}>
+          <SharedSpaceList groupId={group.id} spaces={sharedSpaces} defaultCurrency={group.default_currency} />
+          <PooledSpaceList groupId={group.id} spaces={pooledSpaces} defaultCurrency={group.default_currency} />
+        </div>
       </div>
 
+      <section aria-labelledby={dangerZoneHeadingId} className={styles.dangerZone}>
+        <h2 id={dangerZoneHeadingId}>{t("dangerZone")}</h2>
+        <div className={styles.dangerRow}>
+          <p>{t("leaveDescription")}</p>
+          <PixelButton emphasis="danger" onClick={() => setLeaving(true)} type="button">
+            {t("leave")}
+          </PixelButton>
+        </div>
+        {isOwner ? (
+          <OwnerArchiveControls
+            groupId={group.id}
+            groupName={group.name}
+            key={`${group.id}${group.name}`}
+          />
+        ) : null}
+      </section>
+
       {isOwner ? (
-        <OwnerArchiveControls
-          groupId={group.id}
-          groupName={group.name}
-          key={`${group.id}\u001f${group.name}`}
-        />
+        <PixelDialog
+          closeLabel={common("close")}
+          onClose={() => setRenaming(false)}
+          open={renaming}
+          title={t("renameParty")}
+        >
+          {renaming ? <GroupForm group={group} mode="rename" onSuccess={refresh} /> : null}
+        </PixelDialog>
       ) : null}
 
       <LeaveGroupDialog
@@ -116,18 +129,11 @@ function OwnerArchiveControls({
 }) {
   const t = useTranslations("groups");
   const [archiving, setArchiving] = useState(false);
-  const dangerZoneHeadingId = useId();
 
   return (
     <>
-      <section
-        aria-labelledby={dangerZoneHeadingId}
-        className={styles.dangerZone}
-      >
-        <div>
-          <h2 id={dangerZoneHeadingId}>{t("dangerZone")}</h2>
-          <p>{t("dangerDescription")}</p>
-        </div>
+      <div className={styles.dangerRow}>
+        <p>{t("dangerDescription")}</p>
         <PixelButton
           emphasis="danger"
           onClick={() => setArchiving(true)}
@@ -135,7 +141,7 @@ function OwnerArchiveControls({
         >
           {t("deleteEmpty")}
         </PixelButton>
-      </section>
+      </div>
       <ArchiveEmptyGroupDialog
         groupId={groupId}
         groupName={groupName}

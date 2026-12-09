@@ -39,7 +39,8 @@
     "addToLedger": "自分の帳簿に追加",
     "confirmDelete": "削除する",
     "saveExpense": "記録する",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "お知らせを閉じる"
   },
   "language": {
     "legend": "言語",
@@ -49,7 +50,9 @@
     "english": "English",
     "japanese": "日本語",
     "menuLabel": "言語：{current}",
-    "currentShort": "日本語"
+    "currentShort": "日本語",
+    "instantHint": "選ぶとすぐに切り替わります。「変更を保存」を押す必要はありません。",
+    "failed": "言語を切り替えられませんでした。もう一度お試しください。"
   },
   "nav": {
     "header": {
@@ -209,7 +212,8 @@
     "signingOut": "ログアウト中…",
     "signout": "ログアウト",
     "expired": "ログインの有効期限が切れました。もう一度ログインしてからお試しください。",
-    "service": "サービスが一時的に利用できません。変更内容はミミクが残しておきました。"
+    "service": "サービスが一時的に利用できません。変更内容はミミクが残しておきました。",
+    "profileTitle": "プロフィール"
   },
   "routeState": {
     "forbidden": {
@@ -341,7 +345,10 @@
       "createFirst": "まずは記録用の宝箱をつくる",
       "pickChest": "どの宝箱に記録しますか？",
       "close": "クイック記録を閉じる",
-      "description": "最近使った宝箱を先頭に表示しています。宝箱ごとに専用の記録フォームが開きます。"
+      "description": "最近使った宝箱を先頭に表示しています。宝箱ごとに専用の記録フォームが開きます。",
+      "loadingOthers": "ほかの宝箱を読み込んでいます…",
+      "loadFailed": "一部の宝箱を読み込めませんでした。",
+      "retry": "もう一度試す"
     },
     "overdueContribution": "入金期限超過 <nowrap><date></date></nowrap> · <amount></amount>",
     "governanceCollapsed": "{count, plural, other {参加していない宝箱があと {count} 個あります →}}"
@@ -384,7 +391,8 @@
     "emptyDescription": "すべての宝箱で、今は対応が必要なことはありません。対応が必要になったら、ここに表示されます。",
     "list": "未完了のクエスト",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "宝箱を開く →"
+    "openChest": "宝箱を開く →",
+    "alreadyHandled": "このクエストはすでに対応済みです。"
   },
   "drafts": {
     "corrupt": "この端末の下書きが壊れているため、内容は表示していません。安全に破棄できます。",
@@ -680,7 +688,11 @@
     "confirmDelete": "削除する",
     "removeTitle": "この帳簿リンクを削除しますか？",
     "removeDescription": "「<title></title>」を個人の帳簿から外します。共同の支出は削除も変更もされません。",
-    "confirmRemove": "削除する"
+    "confirmRemove": "削除する",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "previousMonthLabel": "前の月：{month}",
+    "nextMonthLabel": "次の月：{month}"
   },
   "settlement": {
     "round": {

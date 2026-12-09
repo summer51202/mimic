@@ -14,6 +14,8 @@ import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
+import { useToast } from '@/shared/ui/pixel-toast';
+import { useTaskLanding } from '@/shared/navigation/task-target';
 import { LedgerIcon, NotebookOfflineNotice, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { useOnline } from '../personal-expenses/use-online';
 import { SharedExpenseForm } from './shared-expense-form';
@@ -26,7 +28,7 @@ import { CorrectionForm } from '../shared-settlements/correction-form';
 import { SharedLifecyclePanel } from '../shared-settlements/shared-lifecycle-panel';
 import { PersonalReferenceForm } from './personal-reference-form';
 
-export function SharedWorkspace({ initial, quick = false }: { initial: SharedWorkspaceData; quick?: boolean }) {
+export function SharedWorkspace({ initial, quick = false, task }: { initial: SharedWorkspaceData; quick?: boolean; task?: string }) {
   const t = useTranslations();
   const router = useRouter();
   const [data, setData] = useState(initial);
@@ -34,7 +36,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
     quick && initial.space.status === 'ACTIVE' ? 'expense' : null,
   );
   const [editing, setEditing] = useState<SharedExpense>();
-  const [notice, setNotice] = useState('');
+  const { toast, showToast: setNotice } = useToast();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const deleteAttempt = useRef({ fingerprint: '', id: '' });
@@ -42,6 +44,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
   const online = useOnline();
   const { celebrate, companion, preload } = useRecordLedgerCompanion();
   const { space, group } = data;
+  useTaskLanding(task, () => setNotice(t('tasks.alreadyHandled')));
   useEffect(() => {
     if (quick && !previousQuick.current && space.status === 'ACTIVE') {
       setEditing(undefined);
@@ -123,7 +126,6 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
       {!active && <p className="shared-archive-state">{t('shared.archived')}</p>}</div></header>
     {!active && <BlockedExpenseDrafts actorUserId={group.current_user_id} groupId={group.id} spaceId={space.id}
       mode="SHARED_EXPENSES" spaceVersion={space.version} />}
-    {notice && <p role="status" className="shared-notice">{notice}</p>}
     {error && <div role="alert"><p>{error}</p><PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{t('common.reload')}</PixelButton></div>}
     <PixelNotebook className="shared-summary summary-notebook" titleId="shared-summary-title"><div><p>{t('shared.total')}</p><strong data-testid="shared-spending">{money(data.summary.spending_minor)}</strong><p>{t('shared.notBalance')}</p></div>
       <div><h2 id="shared-summary-title">{t('shared.position')}</h2><ul>{data.summary.positions.map(position => {
@@ -140,7 +142,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
     </div>
       {!online && <NotebookOfflineNotice />}
       <SharedExpenseList corrections={data.corrections.items} expenses={data.expenses.items} currency={space.currency} currentUserId={group.current_user_id} manager={manager} readOnly={!active} nameFor={nameFor}
-        onEdit={record => { setEditing(record); setDialog('expense'); }} onDelete={record => { setEditing(record); setDialog('delete'); setError(''); }}
+        onEdit={record => { setEditing(record); setError(''); setDialog('expense'); }}
         onReference={record => { setEditing(record); setDialog('reference'); setError(''); }} />
       {data.expenses.next_cursor && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void moreExpenses()}>{t('shared.moreExpenses')}</PixelButton>}
     </PixelNotebook>
@@ -148,6 +150,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
       {dialog === 'expense' && <SharedExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'} groupId={group.id} spaceId={space.id} spaceVersion={space.version} writable={active} currency={space.currency} timezone={space.timezone}
         currentUserId={group.current_user_id} participants={data.participants} terms={data.terms} record={editing}
         lockKind={lockKind(editing)}
+        onDelete={editing ? () => { setError(''); setDialog('delete'); } : undefined}
         onCorrection={record => { setEditing(applyExpenseCorrections(record, data.corrections.items)); setDialog('correction'); }}
         onSaved={async ({ record }) => {
           closeExpense();
@@ -168,7 +171,7 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
       <p>{t.rich('shared.deleteDescription', { title: () => <>{editing?.title}</> })}</p>
       {error && <p role="alert">{error}</p>}
       <PixelButton emphasis="danger" disabled={busy || !online} onClick={() => void remove()}>{t('common.confirmDelete')}</PixelButton>
-      <PixelButton type="button" emphasis="secondary" disabled={busy} onClick={() => setDialog(null)}>{t('expenseForm.cancel')}</PixelButton>
+      <PixelButton type="button" emphasis="secondary" disabled={busy} onClick={() => { setError(''); setDialog('expense'); }}>{t('expenseForm.cancel')}</PixelButton>
       {error && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void reload()}>{t('common.loadLatest')}</PixelButton>}
     </PixelDialog>
     <PixelDialog open={dialog === 'correction'} title={t('shared.createCorrection')} closeLabel={t('common.close')} closeDisabled={busy} onClose={() => setDialog(null)}>
@@ -182,5 +185,6 @@ export function SharedWorkspace({ initial, quick = false }: { initial: SharedWor
       onChanged={async () => { try { await refresh(); setNotice(t('shared.participationUpdated')); }
         catch { window.location.assign(`/app/groups/${group.id}`); } }} />
     {companion}
+    {toast}
   </main>;
 }

@@ -113,6 +113,14 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
   await acceptInviteByApi(partner, (await createInviteByApi(owner, group.id, accounts.partner.email)).inviteCode);
   const urls = await expenseSeed(owner, partner, group.id);
   await other.close();
+  // Phase milestones: the seed completes a settlement round, whose celebration dialog traps focus until closed once.
+  const first = await context.newPage();
+  await first.goto(urls.shared);
+  const celebration = first.locator("[data-milestone-celebration]");
+  await expect(celebration).toBeVisible();
+  await celebration.getByRole("button", { name: "繼續冒險", exact: true }).click();
+  await expect(celebration).toBeHidden();
+  await first.close();
   const storageState = await context.storageState();
   if (process.env.MIMIC_PHASE_2F_CAPTURE) {
     await captureReview(browser, context, urls);
@@ -176,12 +184,22 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
             if (!buttons.length) continue;
             await buttons[0].focus();
             await page.keyboard.press("Shift+Tab");
-            for (const button of buttons) {
+            // Shift+Tab can land inside the month field before the notebook, which takes one Tab per date segment.
+            for (let step = 0; step < 3; step += 1) {
               await page.keyboard.press("Tab");
+              if (await buttons[0].evaluate(node => node === document.activeElement)) break;
+            }
+            for (const [index, button] of buttons.entries()) {
+              if (index > 0) await page.keyboard.press("Tab");
               await expect(button).toBeFocused();
-              await expect(button).toHaveCSS("outline-width", "3px");
-              await expect(button).toHaveCSS("box-shadow", /rgb\(33, 26, 24\).*5px/);
-              const [outer, inner] = await Promise.all([notebook.boundingBox(), button.boundingBox()]);
+              // U8: a whole-row button draws its focus ring on ::after, which covers the row (its target size).
+              const rowButton = await button.evaluate(node => node.classList.contains("notebook-row__open"));
+              const ring = (property: "outlineWidth" | "boxShadow") => button.evaluate((node, [pseudo, name]) =>
+                getComputedStyle(node, pseudo)[name as "outlineWidth" | "boxShadow"], [rowButton ? "::after" : null, property] as const);
+              await expect.poll(() => ring("outlineWidth")).toBe("3px");
+              await expect.poll(() => ring("boxShadow")).toMatch(/rgb\(33, 26, 24\).*5px/);
+              const target = rowButton ? button.locator("xpath=ancestor::li[1]") : button;
+              const [outer, inner] = await Promise.all([notebook.boundingBox(), target.boundingBox()]);
               expect(inner!.height).toBeGreaterThanOrEqual(44);
               expect(inner!.x - 5).toBeGreaterThan(outer!.x);
               expect(inner!.x + inner!.width + 5).toBeLessThan(outer!.x + outer!.width);

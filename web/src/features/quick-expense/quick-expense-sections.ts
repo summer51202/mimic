@@ -1,4 +1,4 @@
-import type { HomeCard, HomeResponse } from '@/shared/api/home-contracts';
+import type { HomeCard } from '@/shared/api/home-contracts';
 
 /** One group of chests in the quick expense picker: "My chests" (`groupId` null) or one group. */
 export interface QuickExpenseSection {
@@ -8,6 +8,9 @@ export interface QuickExpenseSection {
   cards: HomeCard[];
 }
 
+/** A Home context the picker can list: personal (`groupId` null) or one group. */
+export interface QuickExpenseContext { groupId: string | null; name: string | null }
+
 interface QuickExpenseGroup { id: string; name: string; status?: string | null }
 
 const isActiveGroup = (group: QuickExpenseGroup) =>
@@ -15,26 +18,14 @@ const isActiveGroup = (group: QuickExpenseGroup) =>
 
 /**
  * Every Home context the quick expense picker can list: personal first, then each active group in
- * `/groups` order. The context Home already loaded is reused; the others are read through the same
- * `/home` projection, so eligibility (participant, active) stays the API's. A context that fails to
- * load is left out rather than failing Home.
+ * `/groups` order. Home itself reads only the current context; the picker reads the others through
+ * the same `/home` projection when it opens, so eligibility (participant, active) stays the API's.
  */
-export async function loadQuickExpenseSections({ groups, selectedGroupId, home, load }: {
-  groups: QuickExpenseGroup[];
-  selectedGroupId: string | null;
-  home: HomeResponse;
-  load: (groupId?: string) => Promise<HomeResponse>;
-}): Promise<QuickExpenseSection[]> {
-  const contexts: { groupId: string | null; name: string | null }[] = [
+export function quickExpenseContexts(groups: QuickExpenseGroup[]): QuickExpenseContext[] {
+  return [
     { groupId: null, name: null },
     ...groups.filter(isActiveGroup).map((group) => ({ groupId: group.id, name: group.name })),
   ];
-  const loaded = await Promise.allSettled(contexts.map(({ groupId }) =>
-    groupId === selectedGroupId ? Promise.resolve(home) : load(groupId ?? undefined)));
-  return contexts.flatMap((context, index) => {
-    const result = loaded[index];
-    return result.status === 'fulfilled' ? [{ ...context, cards: result.value.cards }] : [];
-  });
 }
 
 const recentLimit = 20;

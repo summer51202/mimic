@@ -63,7 +63,7 @@ test("the floating button reopens each expense dialog after closing it", async (
       await clickHydrated(quick);
       await expect(dialog).toBeVisible();
       const mode = modes.find(mode => mode.trigger === title)!;
-      await fillExpense(dialog, "浮動鈕成功後可以再開", mode);
+      await fillExpense(dialog, "浮動鈕成功後可以再開");
       await dialog.getByRole("button", { name: mode.submit }).click();
       await expect(dialog).toBeHidden({ timeout: 30_000 });
       await expect(page).not.toHaveURL(/[?&]quick=1/);
@@ -93,10 +93,10 @@ async function clickHydrated(locator: Locator) {
   await locator.click();
 }
 
-async function fillExpense(dialog: Locator, title: string, mode: Mode) {
+async function fillExpense(dialog: Locator, title: string) {
   await dialog.getByLabel("支出名稱", { exact: true }).fill(title);
   await dialog.getByLabel(/^(總)?金額/).first().fill("25");
-  if (mode.name === "shared") await dialog.getByLabel(/^付款金額－/).fill("25");
+  // UX track 1: the shared form's single payer has no payment amount field; they paid the total.
 }
 
 test("private references, settlement and contributions leave the companion hidden", async ({ context, page }, info) => {
@@ -134,6 +134,11 @@ test("private references, settlement and contributions leave the companion hidde
   await page.getByRole("button", { name: "開始結算並鎖定期間" }).click();
   await expect(page.getByText("已完成", { exact: true })).toBeVisible();
   await expect(companion(page)).toBeHidden();
+  // Phase milestones: the completed round opens its celebration dialog, which covers the page until closed.
+  const celebration = page.locator("[data-milestone-celebration]");
+  await expect(celebration).toBeVisible();
+  await celebration.getByRole("button", { name: "繼續冒險", exact: true }).click();
+  await expect(celebration).toBeHidden();
   await page.goto(urlFor("pooled", pooled));
   await page.getByRole("button", { name: "建立投入排程" }).click();
   await page.getByLabel("排程名稱").fill("每月投入");
@@ -162,7 +167,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1440, 900]]
         const trigger = page.getByRole("button", { name: mode.trigger, exact: true });
         await clickHydrated(trigger);
         const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
-        await fillExpense(dialog, `確認記帳 ${mode.name} ${width}`, mode);
+        await fillExpense(dialog, `確認記帳 ${mode.name} ${width}`);
         await companion(page).evaluate(host => {
           const frames: { index: number; elapsed: number }[] = [];
           const hidden = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden")!;
@@ -243,7 +248,7 @@ test("reduced motion holds frame four and explicit pause leaves the Home key alo
   const trigger = page.getByRole("button", { name: mode.trigger, exact: true });
   const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
   await trigger.click();
-  await fillExpense(dialog, "減少動態記帳", mode);
+  await fillExpense(dialog, "減少動態記帳");
   await dialog.getByRole("button", { name: mode.submit }).click();
   await expect(companion(page)).toBeVisible();
   await expect(companion(page).locator("[data-variant]:visible")).toHaveCSS("--frame", "4");
@@ -252,7 +257,7 @@ test("reduced motion holds frame four and explicit pause leaves the Home key alo
   expect(seen).toMatch(recordedKeyPattern);
   await page.evaluate(() => localStorage.setItem("mimic.landing.animation-paused", "true"));
   await trigger.click();
-  await fillExpense(dialog, "暫停動態記帳", mode);
+  await fillExpense(dialog, "暫停動態記帳");
   await dialog.getByRole("button", { name: mode.submit }).click();
   await expect(page.getByRole("status").filter({ hasText: "暫停動態記帳" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
@@ -272,7 +277,9 @@ test("edit, delete, offline submission and server errors leave the companion hid
   await edit.getByRole("button", { name: "儲存修改" }).click();
   await expect(page.getByRole("status").filter({ hasText: "已修改支出" })).toBeVisible({ timeout: 30_000 });
   await expect(companion(page)).toBeHidden();
-  await page.getByRole("button", { name: "刪除 已修改支出" }).click();
+  // U8: delete is in the edit dialog, opened from the whole row.
+  await page.getByRole("button", { name: "編輯 已修改支出" }).click();
+  await page.getByRole("dialog", { name: "編輯支出" }).getByRole("button", { name: "刪除", exact: true }).click();
   await page.getByRole("button", { name: "確認刪除" }).click();
   await expect(page.getByRole("status").filter({ hasText: "已刪除" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
@@ -280,7 +287,7 @@ test("edit, delete, offline submission and server errors leave the companion hid
   const mode = modes[0];
   await page.getByRole("button", { name: mode.trigger, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
-  await fillExpense(dialog, "無法新增的支出", mode);
+  await fillExpense(dialog, "無法新增的支出");
   const submit = dialog.getByRole("button", { name: mode.submit, exact: true });
   await context.setOffline(true);
   await expect(submit).toBeDisabled();
@@ -311,7 +318,7 @@ for (const mode of modes) {
     await clickHydrated(chooser.getByRole("link", { name: new RegExp(boxName) }));
     const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
     const before = await page.evaluate(key => localStorage.getItem(key), key);
-    await fillExpense(dialog, `Home 去重 ${mode.name}`, mode);
+    await fillExpense(dialog, `Home 去重 ${mode.name}`);
     await dialog.getByRole("button", { name: mode.submit }).click();
     await expect(companion(page)).toBeVisible();
     const seen = await page.evaluate(key => localStorage.getItem(key), key);

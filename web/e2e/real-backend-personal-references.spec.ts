@@ -1,4 +1,4 @@
-import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { expect as baseExpect, test, type Locator, type Page } from '@playwright/test';
 import { PrismaClient } from '../../backend/node_modules/@prisma/client';
 import {
   acceptInviteByApi,
@@ -31,6 +31,12 @@ async function data<T>(session: Session, path: string, init: RequestInit = {}) {
   const result = await api(session, path, init);
   expect(result.response.ok, `${init.method ?? 'GET'} ${path}: ${result.response.status} ${result.text}`).toBeTruthy();
   return (result.body as { data: T }).data;
+}
+
+// Tags are chips: the label toggles the visually hidden checkbox (UX track 3).
+async function checkChip(scope: Locator, name: string) {
+  await scope.locator('label.taxonomy-tag-chip', { hasText: name }).click();
+  await expect(scope.getByLabel(name, { exact: true })).toBeChecked();
 }
 
 async function assertDialog(page: Page, name: string) {
@@ -105,7 +111,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await expect(add).toBeFocused();
     await add.click();
     await page.getByLabel('加入到').selectOption(personal.id);
-    await page.getByLabel('私人旅行').check();
+    await checkChip(page.getByRole('dialog', { name: '加入我的帳本' }), '私人旅行');
     await page.getByLabel('私人備註').fill('只有參與者本人可見');
     await page.getByRole('button', { name: '加入我的帳本', exact: true }).click();
     await expect(page.getByRole('status')).toContainText('已把你的分攤加入');

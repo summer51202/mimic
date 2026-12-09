@@ -1,7 +1,7 @@
 "use client";
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Group } from '@/shared/api/domain-contracts';
 import type { HomeCard, HomeResponse } from '@/shared/api/home-contracts';
@@ -16,7 +16,7 @@ import { AvatarPicker } from '../avatar/avatar-picker';
 import { deferCelebrationUntilNavigation, requestMilestoneCheck } from '../milestones/milestone-signal';
 import type { HomeAvatar } from './home-queries';
 import { HomeScene } from './home-scene';
-import type { QuickExpenseSection } from '../quick-expense/quick-expense-sections';
+import { quickExpenseContexts } from '../quick-expense/quick-expense-sections';
 import { personalHomeContext, rememberHomeContext } from './home-context';
 import { orderHomeCards } from './home-order';
 
@@ -86,8 +86,8 @@ function CardSummary({ card }: { card: Extract<HomeCard, { access: 'PARTICIPANT'
 
 const noAvatar: HomeAvatar = { avatarClass: null, prompt: false };
 
-export function HomePage({ avatar = noAvatar, data, groups, openQuick, quickSections }: {
-  avatar?: HomeAvatar; data: HomeResponse; groups: Group[]; openQuick: boolean; quickSections?: QuickExpenseSection[];
+export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
+  avatar?: HomeAvatar; data: HomeResponse; groups: Group[]; openQuick: boolean;
 }) {
   const t = useTranslations();
   const formatDay = useFormatDay();
@@ -104,6 +104,8 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick, quickSect
   const contextKey = data.context.kind === 'PERSONAL' ? personalHomeContext : data.context.id;
   useEffect(() => { rememberHomeContext(contextKey); }, [contextKey]);
   const { participants, governance } = orderHomeCards(data.cards);
+  // Quick expense reads the other contexts itself, when it opens (UX 5B): Home reads only this one.
+  const quickContexts = useMemo(() => quickExpenseContexts(groups), [groups]);
   const latest = latestActivity(data.cards);
   const title = data.context.kind === 'PERSONAL' ? t('nav.chests') : data.context.name;
   const description = t(data.context.kind === 'PERSONAL' ? 'home.personalDescription' : 'home.groupDescription');
@@ -121,7 +123,7 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick, quickSect
     {contexts}
     <HomeScene
       avatarClass={local.avatarClass}
-      cards={data.cards} quickSections={quickSections} openQuick={openQuick} online={online} taskCount={data.task_count}
+      cards={data.cards} quickContexts={quickContexts} quickCurrent={data.context.kind === 'PERSONAL' ? null : data.context.id} openQuick={openQuick} online={online} taskCount={data.task_count}
       context={data.context.kind === 'PERSONAL' ? 'personal' : data.context.id}
       activityKey={latestRecordedKey(data.cards)}
       adventure={<PixelPanel className="home-adventure">

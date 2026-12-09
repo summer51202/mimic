@@ -24,5 +24,10 @@
 .personal-taxonomy { border: 0; padding: 0; display: grid; gap: .75rem; min-width: 0; }
 .personal-page select, .personal-page input { min-width: 0; max-width: 100%; }
 .personal-page .pixel-dialog { margin: auto; max-height: calc(100dvh - 2rem); overflow: auto; }
-.personal-notice { border-left: 4px solid var(--mimic-color-ink); padding: .75rem; background: var(--mimic-color-surface-raised); }
+.personal-month { display: grid; gap: .5rem; grid-template-areas: 'field field' 'previous next'; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; min-width: 0; }
+.personal-month > .pixel-field { grid-area: field; min-width: 0; }
+.personal-month__previous { grid-area: previous; }
+.personal-month__next { grid-area: next; }
+.personal-month > .pixel-button { line-height: 1.2; min-width: 0; padding-block: .25rem; }
+@media (min-width: 30rem) { .personal-month { grid-template-areas: 'previous field next'; grid-template-columns: auto minmax(8rem, 1fr) auto; } }
 @media (min-width: 60rem) { .personal-controls { grid-template-columns: 2fr 1fr; } .personal-summary { grid-template-columns: 1fr 1fr; } .personal-page { padding: 2rem; } }

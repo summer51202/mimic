@@ -39,7 +39,8 @@
     "addToLedger": "加入我的帳本",
     "confirmDelete": "確認刪除",
     "saveExpense": "確認記帳",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "關閉提示"
   },
   "language": {
     "legend": "語言",
@@ -49,7 +50,9 @@
     "english": "English",
     "japanese": "日本語",
     "menuLabel": "語言：{current}",
-    "currentShort": "中文"
+    "currentShort": "中文",
+    "instantHint": "選擇後會立即切換，不需要按「儲存變更」。",
+    "failed": "目前無法切換語言，請再試一次。"
   },
   "nav": {
     "header": {
@@ -209,7 +212,8 @@
     "signingOut": "登出中...",
     "signout": "登出",
     "expired": "登入已過期，請重新登入後再試。",
-    "service": "服務暫時無法使用，咪咪庫已保留你的修改。"
+    "service": "服務暫時無法使用，咪咪庫已保留你的修改。",
+    "profileTitle": "個人資料"
   },
   "routeState": {
     "forbidden": {
@@ -341,7 +345,10 @@
       "createFirst": "先建立可記帳的寶箱",
       "pickChest": "要記在哪個寶箱？",
       "close": "關閉快速記帳",
-      "description": "最近用過的寶箱排在前面。每種寶箱會開啟各自的記帳表單。"
+      "description": "最近用過的寶箱排在前面。每種寶箱會開啟各自的記帳表單。",
+      "loadingOthers": "正在讀取其他寶箱…",
+      "loadFailed": "有些寶箱沒有讀取成功。",
+      "retry": "再試一次"
     },
     "overdueContribution": "投入已逾期 <date></date> · <amount></amount>",
     "governanceCollapsed": "{count, plural, other {還有 {count} 個你沒參與的寶箱 →}}"
@@ -384,7 +391,8 @@
     "emptyDescription": "寶箱都整理好了。之後若有需要你處理的事項，會出現在這裡。",
     "list": "待辦任務",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "開啟寶箱 →"
+    "openChest": "開啟寶箱 →",
+    "alreadyHandled": "這項任務已經處理好了。"
   },
   "drafts": {
     "corrupt": "這個裝置上的草稿已損壞，無法顯示內容。可以放心丟棄。",
@@ -680,7 +688,11 @@
     "confirmDelete": "確認刪除",
     "removeTitle": "移除這個帳本連結？",
     "removeDescription": "只會把「<title></title>」從你的個人帳本移除；共同交易不會被刪除或修改。",
-    "confirmRemove": "確認移除"
+    "confirmRemove": "確認移除",
+    "previousMonth": "上一月",
+    "nextMonth": "下一月",
+    "previousMonthLabel": "上一月：{month}",
+    "nextMonthLabel": "下一月：{month}"
   },
   "settlement": {
     "round": {

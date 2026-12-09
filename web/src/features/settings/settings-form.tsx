@@ -144,6 +144,8 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
 
       <SettingsAvatar initialClass={profile.avatar_class} />
 
+      <section className={styles.identity} aria-labelledby="account-profile-title">
+        <h2 id="account-profile-title">{t("profileTitle")}</h2>
       <form className={styles.form} noValidate onSubmit={saveProfile}>
         <PixelField
           label={t("email")}
@@ -168,8 +170,9 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
           {t(saving ? "saving" : "save")}
         </PixelButton>
       </form>
+      </section>
 
-      <LanguageSettings className={styles.language} />
+      <LanguageSettings className={`${styles.identity} ${styles.language}`} />
 
       <section className={styles.session} aria-labelledby="session-title">
         <div>

@@ -39,7 +39,8 @@
     "addToLedger": "Add to my ledger",
     "confirmDelete": "Confirm deletion",
     "saveExpense": "Save expense",
-    "nameCurrency": "<name></name> · <currency></currency>"
+    "nameCurrency": "<name></name> · <currency></currency>",
+    "dismissNotice": "Dismiss notice"
   },
   "language": {
     "legend": "Language",
@@ -49,7 +50,9 @@
     "english": "English",
     "japanese": "日本語",
     "menuLabel": "Language: {current}",
-    "currentShort": "EN"
+    "currentShort": "EN",
+    "instantHint": "Your choice applies right away. No need to save.",
+    "failed": "Couldn't change the language. Try again."
   },
   "nav": {
     "header": {
@@ -209,7 +212,8 @@
     "signingOut": "Logging out…",
     "signout": "Log out",
     "expired": "Your session expired. Log in again, then retry.",
-    "service": "The service is temporarily unavailable. Mimiku kept your changes."
+    "service": "The service is temporarily unavailable. Mimiku kept your changes.",
+    "profileTitle": "Profile"
   },
   "routeState": {
     "forbidden": {
@@ -341,7 +345,10 @@
       "createFirst": "Create a chest first",
       "pickChest": "Which chest is this for?",
       "close": "Close quick expense",
-      "description": "Your last used chest comes first. Each chest opens its own expense form."
+      "description": "Your last used chest comes first. Each chest opens its own expense form.",
+      "loadingOthers": "Loading your other chests…",
+      "loadFailed": "Some chests couldn't be loaded.",
+      "retry": "Try again"
     },
     "overdueContribution": "Contribution overdue <nowrap><date></date></nowrap> · <amount></amount>",
     "governanceCollapsed": "{count, plural, one {# more chest you're not part of →} other {# more chests you're not part of →}}"
@@ -384,7 +391,8 @@
     "emptyDescription": "Your chests are all sorted. Anything that needs you will show up here.",
     "list": "Open quests",
     "cardDetail": "<name></name> · <detail></detail>",
-    "openChest": "Open chest →"
+    "openChest": "Open chest →",
+    "alreadyHandled": "This quest has already been taken care of."
   },
   "drafts": {
     "corrupt": "This draft is damaged and its contents are hidden. You can safely discard it.",
@@ -680,7 +688,11 @@
     "confirmDelete": "Confirm deletion",
     "removeTitle": "Remove this ledger link?",
     "removeDescription": "Remove “<title></title>” from your personal ledger. The shared expense stays as it is.",
-    "confirmRemove": "Confirm removal"
+    "confirmRemove": "Confirm removal",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousMonthLabel": "Previous month: {month}",
+    "nextMonthLabel": "Next month: {month}"
   },
   "settlement": {
     "round": {
