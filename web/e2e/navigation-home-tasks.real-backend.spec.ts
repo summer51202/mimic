@@ -37,6 +37,8 @@ test('navigates treasure modes, quick entry, and actor tasks against the real ba
   await requireBackend();
 
   const session = await signInWithApiSession(context, uniqueAccounts(testInfo).owner);
+  // A new account first sees the modal class choice on Home; dismiss it so the quick entry is reachable.
+  await data(session, '/me', { method: 'PATCH', body: JSON.stringify({ avatar_prompt_dismissed: true }) });
   const personal = await data<{ id: string }>(session, '/me/spaces', { method: 'POST', body: JSON.stringify({ name: '日常寶箱', mode: 'PERSONAL_EXPENSES' }) });
   const group = await data<{ id: string }>(session, '/groups', { method: 'POST', body: JSON.stringify({ name: `旅伴 ${testInfo.project.name}`, group_type: 'group', default_currency: 'TWD' }) });
   const shared = await data<{ id: string }>(session, `/groups/${group.id}/spaces`, { method: 'POST', body: JSON.stringify({ name: '旅行分帳', mode: 'SHARED_EXPENSES' }) });
@@ -80,8 +82,9 @@ test('navigates treasure modes, quick entry, and actor tasks against the real ba
 
   await page.goto('/app/tasks');
   await expect(page.getByRole('heading', { name: '任務中心' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /確認本次投入/ })).toHaveAttribute('href', `/app/spaces/${pooled.id}`);
-  await expect(page.getByRole('link', { name: /處理資金缺口/ })).toHaveAttribute('href', `/app/spaces/${pooled.id}`);
+  // Task links land on their row (`?task=KIND:entityId`, UX track 5A).
+  await expect(page.getByRole('link', { name: /確認本次投入/ })).toHaveAttribute('href', new RegExp(`^/app/spaces/${pooled.id}\\?task=POOLED_CONTRIBUTION(:|%3A)[0-9a-f-]+$`));
+  await expect(page.getByRole('link', { name: /處理資金缺口/ })).toHaveAttribute('href', new RegExp(`^/app/spaces/${pooled.id}\\?task=POOLED_SHORTFALL(:|%3A)[0-9a-f-]+$`));
   await expect(page.getByText(/9,007,199,254,740,993/).first()).toBeVisible();
   await assertNoHorizontalOverflow(page);
 });

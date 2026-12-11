@@ -3022,3 +3022,14 @@
 - Home reads `/groups`, the current context's `/home` and `/me` only. Quick expense gets the context list and reads the other contexts through the existing `/api/app/home` BFF route the first time it opens, keeps them while that Home view is mounted, shows the current context at once, a loading status, and a retryable error that re-reads only the failed contexts.  
 **Decisions:** rename is shown only to owners (the API refuses others). With other contexts present the picker always renders the button (the total is unknown until it opens); with one or no recordable chest overall the dialog then shows that chest or the "create a chest first" link. Secondary buttons use the neutral `ghost` style (the `secondary` style is sky blue, outside brass/dark iron). Shared/pooled list components were not edited (5A's area); the group page styles them through the `.chests` wrapper.  
 **Known gaps / follow-ups:** Report: `.tmp/ux5b/report.md`. The chest lists' create buttons on the group page are still primary gold. `navigation-home-tasks.real-backend` fails at the quick picker on the baseline and the candidate alike (not caused here; keyboard open works with the demo data).
+
+## 2026-12-11 — UX track 5 merge check (5A + 5B on main 622e6ed)
+
+**Task:** verify the local merge of UX 5A and 5B (`.tmp/ux5-merge/prompt.md`) and fix `navigation-home-tasks.real-backend`.  
+**Scope:** `web/e2e/navigation-home-tasks.real-backend.spec.ts` (test only).  
+**What changed:**
+- The spec dismisses the first-visit class choice (`PATCH /me { avatar_prompt_dismissed: true }`) before using Home's quick entry: the modal class picker kept focus, so Enter closed it instead of opening 「要記在哪個寶箱？」.
+- Task Center link assertions now expect 5A's `?task=KIND:entityId` (`POOLED_CONTRIBUTION`, `POOLED_SHORTFALL`).
+- Merge checks: npm ci, typecheck, lint, Vitest (165 files / 958 tests), webpack build, web Dockerfile all pass; smoke checks of the 5A/5B seams (task landing, group page, settings language status, quick expense → toast) pass in three locales at 390 and 1440; real-backend e2e 56 passed / 2 failed.  
+**Decisions:** the class picker is intended onboarding, so this was a test-step fix, not a product bug.  
+**Known gaps / follow-ups:** `i18n-phase-2i` "defaults to Chinese…" times out intermittently on the public language menu (`POST /api/locale` never sent), equally on baseline eab86ce — pre-existing flake, not fixed. Report: `.tmp/ux5-merge/report.md`.
