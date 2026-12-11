@@ -62,7 +62,7 @@
 }
 /* A stepped tick (2px pixels); no text is drawn into pixel art. */
 .taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23211a18' d='M8 2h2v2H8zM6 4h2v2H6zM2 4h2v2H2zM4 6h2v2H4z'/%3E%3C/svg%3E") 0 0 / 12px 12px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23211a18' d='M3 5h1v3h-1zM4 6h1v3h-1zM5 7h1v3h-1zM6 6h1v3h-1zM7 5h1v3h-1zM8 4h1v3h-1zM9 3h1v3h-1z'/%3E%3C/svg%3E") 0 0 / 12px 12px no-repeat;
   content: '';
   height: 12px;
   left: 0;
