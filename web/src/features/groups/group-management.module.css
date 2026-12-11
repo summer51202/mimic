@@ -214,7 +214,6 @@
   display: grid;
   gap: var(--mimic-space-3);
   min-width: 0;
-  border: 2px solid var(--mimic-color-danger);
   padding: var(--mimic-space-4);
 }
 

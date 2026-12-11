@@ -703,3 +703,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - 5B: the home page reads only the current context on the server; the quick expense picker reads the other contexts when first opened (loading, error and retry states).
 - Pixel standard gains two notes: DOM-only differences inside closed dialogs, and dialog states over a page that is already E.
 
+
+### Component look (Phase G) and button hierarchy (V12) — 2026-12-11
+
+- Buttons, inputs, selects, dates, checkboxes, radios and tag chips use stepped 2px corners, a light/dark bevel and a same-colour drop shadow; pressed swaps the bevel. Large frames, scenes and fonts are unchanged. Component boxes are identical to before (360 pixel cells pass with zero difference outside the components).
+- Fields, checkboxes and radios are drawn with `border-image` and pixel backgrounds instead of an outer wrapper, so the DOM is unchanged and focus outlines are not clipped. Ticks and dots are stepped. Uneven edges by one device pixel at DPR 1.25/1.5 are accepted (no seams or missing corners).
+- Four variants: primary bright gold, secondary paper (replaces sky blue), ghost flat outline, danger red `#c44141` (`--mimic-color-danger-action`, white text 5.02:1). On notice boards secondary becomes dark iron.
+- V12: at most one bright gold per screen or dialog, except row confirmations (paid, received, contributed, reimbursement and return sent or received). Delete, discard, leave, archive, end participation and cancel are red, including the buttons that open those confirmations. `emphasis` is required. 122 buttons mapped: primary 38, secondary 43, danger 26, ghost 15. On a shared chest, "add shared expense" is the main action and "start settlement" is secondary.
+- The group danger zone never had a border (its colour variable was undefined); the dead declaration is removed.
+- Later: toast close button style; focus outlines that scroll partly out of the expense form or viewport (existing).
