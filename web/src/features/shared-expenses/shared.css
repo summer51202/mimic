@@ -191,8 +191,17 @@
 }
 
 .shared-form input[type='checkbox'] {
+  /* Phase G: 24px pixel art for the 1.5rem box. */
+  --px-art-size: 24px;
+  --px-check-off: var(--px-check24-off);
+  --px-check-on: var(--px-check24-on);
+  --px-check-off-dis: var(--px-check24-off-dis);
+  --px-check-on-dis: var(--px-check24-on-dis);
   height: 1.5rem;
   margin: 0.625rem var(--mimic-space-2) 0.625rem 0;
+  /* A native checkbox sits on the text baseline at its border edge; with appearance:none the
+     margin edge does. Lowering it by the bottom margin keeps the label at its native height. */
+  vertical-align: -0.625rem;
   width: 1.5rem;
 }
 

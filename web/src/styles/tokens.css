@@ -38,6 +38,20 @@
   --mimic-color-frame-highlight: #fff0b8;
   --mimic-color-frame-line: #8a5a35;
 
+  /* Phase G: pixel components. Each face has a light (top-left) and a dark (bottom-right) bevel. */
+  --mimic-color-coin-bevel-light: #fff0b8;
+  --mimic-color-coin-bevel-dark: #b87918;
+  --mimic-color-paper-bevel-light: #ffffff;
+  --mimic-color-paper-bevel-dark: #d9c7a8;
+  --mimic-color-heart-bevel-light: #f09a8a;
+  --mimic-color-heart-bevel-dark: #8f2b2b;
+  --mimic-color-board-danger: #a52c35;
+  --mimic-color-board-danger-bevel-light: #d9636b;
+  --mimic-color-board-danger-bevel-dark: #6e1c22;
+  --mimic-color-iron-bevel-light: #5c4636;
+  --mimic-color-disabled-stripe: #e2d7c4;
+  --mimic-color-board-disabled-stripe: #33261f;
+
   --mimic-space-1: 0.25rem;
   --mimic-space-2: 0.5rem;
   --mimic-space-3: 0.75rem;

@@ -37,6 +37,14 @@
 .pooled-form legend { color: var(--mimic-color-hud-dark); font-weight: 800; padding-inline: var(--mimic-space-1); }
 .pooled-form fieldset label { align-items: center; display: flex; min-height: 2.75rem; }
 .pooled-form input[type='radio'] { height: 1.5rem; margin-inline-end: var(--mimic-space-2); width: 1.5rem; }
+/* Phase G: 24px pixel art for the 1.5rem box. */
+.pooled-form input[type='radio'] {
+  --px-art-size: 24px;
+  --px-radio-off: var(--px-radio24-off);
+  --px-radio-on: var(--px-radio24-on);
+  --px-radio-off-dis: var(--px-radio24-off-dis);
+  --px-radio-on-dis: var(--px-radio24-on-dis);
+}
 .pooled-return-total { border-block: 2px dashed var(--mimic-color-line); font-size: 1.1rem; font-weight: 800; padding: var(--mimic-space-3); }
 
 .pooled-correction-fields { display: grid; gap: var(--mimic-space-3); min-width: 0; }

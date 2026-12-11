@@ -3,15 +3,24 @@
 
 /* Tag chips: the whole chip toggles; the checkbox stays in the accessibility tree and the tab order. */
 .taxonomy-tags { display: flex; flex-wrap: wrap; gap: var(--mimic-space-2); min-width: 0; }
+/* Phase G: the chip uses the pixel frame from globals.css (::before outline, ::after face and bevel),
+   without a drop. Off: paper face, dark-iron outline. On: dark-iron face, brass highlight, light text. */
 .taxonomy-tag-chip {
+  --px-edge: var(--mimic-color-hud-raised);
+  --px-face: var(--mimic-color-warm-surface);
+  --px-light: var(--mimic-color-paper-bevel-light);
+  --px-dark: var(--mimic-color-paper-bevel-dark);
+  --px-drop: 0px;
+  --px-bevel: 2px;
   align-items: center;
   background: transparent;
-  border: 2px solid var(--mimic-color-hud-raised);
+  border: 2px solid transparent;
   color: var(--mimic-color-notebook-text);
   cursor: pointer;
   display: inline-flex;
   font-weight: 700;
   gap: var(--mimic-space-2);
+  isolation: isolate;
   line-height: 1.3;
   max-width: 100%;
   min-height: 2.75rem;
@@ -33,6 +42,7 @@
   width: 1px;
 }
 .taxonomy-tag-chip__mark {
+  background: var(--mimic-color-surface-raised);
   border: 2px solid var(--mimic-color-hud-raised);
   flex: none;
   height: 1rem;
@@ -40,25 +50,25 @@
   width: 1rem;
 }
 .taxonomy-tag-chip[data-checked='true'] {
-  background: var(--mimic-color-hud-raised);
-  border-color: var(--mimic-color-dialogue-edge);
+  --px-edge: var(--mimic-color-hud-dark);
+  --px-face: var(--mimic-color-hud-raised);
+  --px-light: var(--mimic-color-dialogue-edge);
+  --px-dark: var(--mimic-color-hud-dark);
   color: var(--mimic-color-dialogue-text);
 }
 .taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark {
   background: var(--mimic-color-dialogue-edge);
   border-color: var(--mimic-color-dialogue-edge);
 }
-/* A square tick drawn with borders; no text is drawn into pixel art. */
+/* A stepped tick (2px pixels); no text is drawn into pixel art. */
 .taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark::after {
-  border: solid var(--mimic-color-hud-dark);
-  border-width: 0 3px 3px 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23211a18' d='M8 2h2v2H8zM6 4h2v2H6zM2 4h2v2H2zM4 6h2v2H4z'/%3E%3C/svg%3E") 0 0 / 12px 12px no-repeat;
   content: '';
-  height: 0.55rem;
-  left: 0.2rem;
+  height: 12px;
+  left: 0;
   position: absolute;
   top: 0;
-  transform: rotate(45deg);
-  width: 0.3rem;
+  width: 12px;
 }
 .taxonomy-tag-chip:has(> input:focus-visible) {
   box-shadow: 0 0 0 2px var(--mimic-color-notebook-text);
@@ -66,13 +76,15 @@
   outline-offset: 2px;
 }
 .taxonomy-tag-chip:has(> input:disabled) {
-  background: var(--mimic-color-disabled-surface);
-  border-style: dashed;
-  border-color: var(--mimic-color-disabled-edge);
+  --px-edge: var(--mimic-color-disabled-edge);
+  --px-face: repeating-linear-gradient(-45deg,
+    var(--mimic-color-disabled-stripe) 0 2px, var(--mimic-color-disabled-surface) 2px 4px);
+  --px-light: transparent;
+  --px-dark: transparent;
   color: var(--mimic-color-disabled-text);
   cursor: not-allowed;
 }
-.taxonomy-tag-chip:has(> input:disabled) .taxonomy-tag-chip__mark { border-color: var(--mimic-color-disabled-edge); }
+.taxonomy-tag-chip:has(> input:disabled) .taxonomy-tag-chip__mark { background: transparent; border-color: var(--mimic-color-disabled-edge); }
 
 /* A labelled chip group outside the taxonomy picker (personal references). */
 .tag-chip-fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
