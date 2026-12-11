@@ -100,7 +100,7 @@ export function QuickExpense({ cards, sections, contexts, current = null, initia
   const settled = !lazy || loadState === 'done';
   const hasGroupChests = all.some((section) => section.cards.some((card) => card.mode !== 'PERSONAL_EXPENSES'));
   return <>
-    <PixelButton type="button" disabled={!online} onClick={() => setOpen(true)}>{t('common.recordExpense')}</PixelButton>
+    <PixelButton emphasis="primary" type="button" disabled={!online} onClick={() => setOpen(true)}>{t('common.recordExpense')}</PixelButton>
     <PixelDialog open={open} title={t('home.quick.pickChest')} closeLabel={t('home.quick.close')} onClose={() => setOpen(false)}>
       <p>{t('home.quick.description')}</p>
       {lazy ? <div className="quick-expense-status" role="status">

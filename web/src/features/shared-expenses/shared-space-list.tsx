@@ -17,7 +17,7 @@ export function SharedSpaceList({ groupId, spaces, defaultCurrency = 'TWD' }: {
   const router = useRouter();
   return <PixelFrame>
     <div className="shared-section-heading"><div><p>{t('shared.space.eyebrow')}</p><h2>{t('common.mode.SHARED_EXPENSES')}</h2></div>
-      <PixelButton onClick={() => setCreating(true)}>{t('shared.space.create')}</PixelButton></div>
+      <PixelButton emphasis="secondary" onClick={() => setCreating(true)}>{t('shared.space.create')}</PixelButton></div>
     {!spaces.length ? <p>{t('shared.space.empty')}</p> : <ul className="shared-space-list">
       {spaces.map(space => <li key={space.id}>
         {space.access === 'PARTICIPANT' ? <Link href={`/app/spaces/${space.id}`}>

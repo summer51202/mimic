@@ -249,9 +249,9 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
               <strong>{money(item.amount_minor)}</strong>
               {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: item.due_on }))}
               {active && item.status === 'EXPECTED' && <div>
-                {item.participant_user_id === currentUserId && <><PixelButton type="button" data-task-action="POOLED_CONTRIBUTION" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
-                  <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
-                {manager && <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'cancel', item.version)}>{t('cancelContribution')}</PixelButton>}
+                {item.participant_user_id === currentUserId && <><PixelButton emphasis="primary" type="button" data-task-action="POOLED_CONTRIBUTION" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
+                  <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
+                {manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'cancel', item.version)}>{t('cancelContribution')}</PixelButton>}
               </div>}
             </div>
           </li>;
@@ -262,7 +262,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
 
     <PixelNotebook titleId="pooled-expenses-title">
       <div className="pooled-section-heading"><div><p>{t('expensesEyebrow')}</p><h2 id="pooled-expenses-title">{t('expensesHeading')}</h2></div>
-        {active && <PixelButton type="button" disabled={!online || busy} onClick={() => setDialog('expense')}>{t('addExpense')}</PixelButton>}
+        {active && <PixelButton emphasis="primary" type="button" disabled={!online || busy} onClick={() => setDialog('expense')}>{t('addExpense')}</PixelButton>}
       </div>
       {!workspace.expenses.length ? <p>{t('emptyExpenses')}</p> : <ul className="notebook-list">{workspace.expenses.map((expense) => {
         const fundPaid = expense.payment_source === 'FUND_PAID';
@@ -289,8 +289,8 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
           </div>
           <div className="notebook-amount">
             <strong>{money(expense.record.amount_minor)}</strong>
-            {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" data-task-action="POOLED_REIMBURSEMENT_SEND" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
-            {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton type="button" data-task-action="POOLED_REIMBURSEMENT_RECEIVE" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
+            {expense.reimbursement?.status === 'AWAITING_PAYMENT' && manager && <PixelButton emphasis="primary" type="button" data-task-action="POOLED_REIMBURSEMENT_SEND" disabled={busy || !online} onClick={() => void reimbursementAction(expense, false)}>{t('confirmReimbursementSent')}</PixelButton>}
+            {expense.reimbursement?.status === 'SENT' && expense.reimbursement.participant_user_id === currentUserId && <PixelButton emphasis="primary" type="button" data-task-action="POOLED_REIMBURSEMENT_RECEIVE" disabled={busy || !online} onClick={() => void reimbursementAction(expense, true)}>{t('confirmReimbursementReceived')}</PixelButton>}
             {canCorrect && correctable && expenseView && correctionButton(expenseView, t('correction.targetReimbursement', { name: nameFor(reimbursement.participant_user_id), title: expense.record.title }))}
           </div>
         </li>;
@@ -301,27 +301,27 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
       <ul className="pooled-participants">{data.participants.filter((person) => person.effective_to === null).map((person) => <li key={person.id}><span className="board-participant"><ParticipantPortrait name={person.display_name} avatarClass={person.avatar_class} /><span>{t.rich('participantWithRole', {
         name: () => <>{person.display_name}</>, role: () => <span className="board-participant__role">{person.role === 'MANAGER' ? t('keeper') : t('participant')}</span>,
       })}</span></span>
-        {manager && person.user_id !== currentUserId && <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void participantMutation(`/api/app/spaces/${space.id}/participants/${person.id}/end`, { version: space.version }, t('participantEnded', { name: person.display_name }))}>{t('endParticipation')}</PixelButton>}</li>)}</ul>
+        {manager && person.user_id !== currentUserId && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void participantMutation(`/api/app/spaces/${space.id}/participants/${person.id}/end`, { version: space.version }, t('participantEnded', { name: person.display_name }))}>{t('endParticipation')}</PixelButton>}</li>)}</ul>
       {active && manager && candidates.length > 0 && <div className="pooled-add"><label className="pixel-field">{t('addParticipant')}<select aria-label={t('addParticipant')} className="pixel-field__input" value={selectedParticipant} onChange={(event) => setSelectedParticipant(event.target.value)}>
         <option value="">{t('chooseMember')}</option>{candidates.map((member) => <option value={member.user_id} key={member.user_id}>{t.rich('memberOption', {
           name: () => <>{member.display_name}</>, mimicId: () => <>{member.mimic_id}</>,
         })}</option>)}</select></label>
-        <PixelButton type="button" disabled={!selectedParticipant || busy || !online} onClick={() => void participantMutation(`/api/app/spaces/${space.id}/participants`, { user_id: selectedParticipant, version: space.version }, t('participantAdded'))}>{t('addToChest')}</PixelButton></div>}
-      {current && <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void leave()}>{t('leaveChest')}</PixelButton>}
+        <PixelButton emphasis="secondary" type="button" disabled={!selectedParticipant || busy || !online} onClick={() => void participantMutation(`/api/app/spaces/${space.id}/participants`, { user_id: selectedParticipant, version: space.version }, t('participantAdded'))}>{t('addToChest')}</PixelButton></div>}
+      {current && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void leave()}>{t('leaveChest')}</PixelButton>}
     </PixelNotebook>
 
     {/* Managers always get the close-out controls; others only see it once there is a return plan to follow. */}
     {(manager || Boolean(workspace.return_plan?.returns.length)) && <PixelNotebook variant="wood" className="pooled-closing" titleId="pooled-closing-title"><div className="pooled-section-heading"><div><p>{t('closingEyebrow')}</p><h2 id="pooled-closing-title">{active ? t('readyToClose') : closing ? t('fundReturn') : t('archived')}</h2></div></div>
       {active && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/closing`, { version: space.version },
         `closing:${space.version}`, pooledLifecycleMutationSchema.parse, t('closingStarted'))}>{t('startClosing')}</PixelButton>}
-      {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
+      {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton emphasis="primary" type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
       {workspace.return_plan && <ul className="pooled-ledger">{workspace.return_plan.returns.map((item) => {
         const returnView = correctionView('RETURN', item.id, item.amount_minor);
         return <li key={item.id}><LedgerIcon name="event-return" /><div><strong>{nameFor(item.recipient_user_id)}</strong><span>{t.rich('returnAmountAndStatus', {
         amount: () => <>{money(item.amount_minor)}</>, status: () => <>{t(`workflowStatus.${item.status}`)}</>,
       })}</span><PooledCorrectionLabel view={returnView} currency={space.currency} /></div>
-        {item.status === 'AWAITING_PAYMENT' && manager && <PixelButton type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, false)}>{t('confirmReturnSent')}</PixelButton>}
-        {item.status === 'SENT' && item.recipient_user_id === currentUserId && <PixelButton type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, true)}>{t('confirmReturnReceived')}</PixelButton>}
+        {item.status === 'AWAITING_PAYMENT' && manager && <PixelButton emphasis="primary" type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, false)}>{t('confirmReturnSent')}</PixelButton>}
+        {item.status === 'SENT' && item.recipient_user_id === currentUserId && <PixelButton emphasis="primary" type="button" disabled={busy || !online} onClick={() => void returnAction(item.id, item.version, true)}>{t('confirmReturnReceived')}</PixelButton>}
         {canCorrect && (item.status === 'SENT' || item.status === 'COMPLETED') && correctionButton(returnView, t('correction.targetReturn', { name: nameFor(item.recipient_user_id) }))}</li>;
       })}</ul>}
       {closing && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/archive`, { version: space.version },
@@ -410,7 +410,7 @@ function CommitmentForm({ space, participants, commitment, busy, onSubmit }: {
     <PixelField label={t('defaultAmount')} inputMode="decimal" value={defaultAmount} onChange={(event) => setDefaultAmount(event.target.value)} required />
     <fieldset><legend>{t('overrideLegend')}</legend>{participants.filter((person) => person.effective_to === null).map((person) => <PixelField key={person.user_id}
       label={t('overrideAmount', { name: person.display_name })} inputMode="decimal" value={overrides[person.user_id] ?? ''} onChange={(event) => setOverrides((current) => ({ ...current, [person.user_id]: event.target.value }))} />)}</fieldset>
-    {error && <p role="alert">{error}</p>}<PixelButton disabled={busy}>{busy ? t('saving') : t('saveSchedule')}</PixelButton>
+    {error && <p role="alert">{error}</p>}<PixelButton emphasis="primary" disabled={busy}>{busy ? t('saving') : t('saveSchedule')}</PixelButton>
   </form>;
 }
 
@@ -429,7 +429,7 @@ function ReturnPlanForm({ currency, participants, total, busy, onSubmit }: { cur
   return <form className="pooled-form" onSubmit={submit}><p className="pooled-return-total">{t.rich('remainingToAssign', { amount: () => <>{formatMoney(total, currency)}</> })}</p>
     {participants.filter((person) => person.effective_to === null).map((person) => <PixelField key={person.user_id} label={t('returnAmount', { name: person.display_name })}
       inputMode="decimal" value={amounts[person.user_id] ?? ''} onChange={(event) => setAmounts((current) => ({ ...current, [person.user_id]: event.target.value }))} />)}
-    {error && <p role="alert">{error}</p>}<PixelButton disabled={busy}>{t('createReturnPlan')}</PixelButton></form>;
+    {error && <p role="alert">{error}</p>}<PixelButton emphasis="primary" disabled={busy}>{t('createReturnPlan')}</PixelButton></form>;
 }
 
 function minorToInput(minor: string, currency: string) {

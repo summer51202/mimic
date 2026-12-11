@@ -274,7 +274,7 @@ function CelebrationDialog({ item, more, onClose, t }: {
         <p className={styles.body} id={bodyId}>{t(`body.${view.key}`, { chest: item.space_name ?? "" })}</p>
         {more > 0 && <p className={styles.more}><Link href="/app/adventure-log" onClick={onClose}>{t("more", { count: more })}</Link></p>}
         <div className={styles.actions}>
-          <PixelButton data-celebration-primary="" onClick={onClose} type="button">{t("continue")}</PixelButton>
+          <PixelButton emphasis="primary" data-celebration-primary="" onClick={onClose} type="button">{t("continue")}</PixelButton>
           <Link className={styles.logLink} href="/app/adventure-log" onClick={onClose}>{t("openLog")}</Link>
         </div>
       </div>

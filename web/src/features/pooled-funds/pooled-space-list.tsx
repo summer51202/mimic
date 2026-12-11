@@ -18,7 +18,7 @@ export function PooledSpaceList({ groupId, spaces, defaultCurrency = 'TWD' }: {
   const router = useRouter();
   return <PixelFrame>
     <div className="pooled-section-heading"><div><p>{t('sharedChests')}</p><h2>{t('fund')}</h2></div>
-      <PixelButton type="button" onClick={() => setCreating(true)}>{t('createFundChest')}</PixelButton></div>
+      <PixelButton emphasis="secondary" type="button" onClick={() => setCreating(true)}>{t('createFundChest')}</PixelButton></div>
     {!spaces.length ? <p>{t('emptyFundList')}</p> : <ul className="pooled-space-list">
       {spaces.map((space) => <li key={space.id}>{space.access === 'PARTICIPANT' ? <Link href={`/app/spaces/${space.id}`}>
         <strong>{space.name}</strong><span>{t.rich('accessSummary', {

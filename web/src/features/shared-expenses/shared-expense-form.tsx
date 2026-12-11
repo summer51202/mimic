@@ -145,7 +145,7 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     finally { setBusy(false); }
   }
   const disabled = busy || recoveryPending;
-  const submitButton = <PixelButton type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? t('common.confirming') : draft.reviewed ? t('drafts.resend') : record ? t('common.saveChanges') : t('common.saveExpense')}</PixelButton>;
+  const submitButton = <PixelButton emphasis="primary" type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? t('common.confirming') : draft.reviewed ? t('drafts.resend') : record ? t('common.saveChanges') : t('common.saveExpense')}</PixelButton>;
   return <form onSubmit={submit} className="shared-form expense-form">
     <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
@@ -181,7 +181,7 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void refreshVersion()} disabled={busy || !online}>{t('common.loadLatest')}</PixelButton>}
     {locked && lockKind !== 'PENDING' && record && onCorrection && <PixelButton type="button" emphasis="secondary" onClick={() => onCorrection(record)}>{t('shared.createCorrection')}</PixelButton>}
     {record && onDelete ? <div className="expense-form__actions">
-      <PixelButton type="button" emphasis="ghost" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{t('common.delete')}</PixelButton>
+      <PixelButton type="button" emphasis="danger" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{t('common.delete')}</PixelButton>
       {submitButton}
     </div> : submitButton}
   </form>;

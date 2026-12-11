@@ -567,18 +567,9 @@ input[type="radio"]:focus-visible {
 }
 .notebook-row--open :is(button:not(.notebook-row__open), a, input, select) { position: relative; z-index: 1; }
 
-/* U8: delete sits at the bottom left of the edit dialog: secondary, in the danger colour. */
+/* U8: delete sits at the bottom left of the edit dialog; V12 draws it as danger (no custom look). */
 .expense-form__actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--mimic-space-3); justify-content: space-between; }
 .expense-form__actions > button[type='submit'] { flex: 1 1 auto; }
-/* Phase G: the pixel look keeps 5A's delete (white face, red outline, no drop) until V12 moves it to danger. */
-.pixel-button.expense-form__delete {
-  --px-edge: var(--mimic-color-heart-critical);
-  --px-face: var(--mimic-color-surface-raised);
-  --px-light: transparent;
-  --px-dark: transparent;
-  --px-drop: 0px;
-  color: #a52c35;
-}
 
 /* U8: a row reached by Tab scrolls clear of the top bar and of the record button and bottom nav. */
 .notebook-row__open { scroll-margin-block: 6rem calc(var(--mimic-quick-action-clearance, 6.5rem) + 6rem); }

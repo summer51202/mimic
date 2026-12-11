@@ -207,7 +207,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
               type="password"
             />
 
-            <PixelButton
+            <PixelButton emphasis="primary"
               className={styles.submit}
               disabled={isSubmitting}
               type="submit"

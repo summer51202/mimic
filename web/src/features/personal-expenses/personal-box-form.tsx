@@ -34,6 +34,6 @@ export function PersonalBoxForm({ onCreated }: { onCreated: (space: FinancialSpa
     </select></label>
     {error && <p role="alert">{error}</p>}
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}
-    <PixelButton disabled={busy || !online}>{busy ? t('creating') : t('create')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={busy || !online}>{busy ? t('creating') : t('create')}</PixelButton>
   </form>;
 }

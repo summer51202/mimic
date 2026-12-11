@@ -120,7 +120,7 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     } catch { setError(t('reloadFailed')); }
     finally { setBusy(false); }
   }
-  const submitButton = <PixelButton type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? common('confirming') : draft.reviewed ? drafts('resend') : record ? common('saveChanges') : t('save')}</PixelButton>;
+  const submitButton = <PixelButton emphasis="primary" type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? common('confirming') : draft.reviewed ? drafts('resend') : record ? common('saveChanges') : t('save')}</PixelButton>;
   return <form onSubmit={submit} className="personal-form expense-form">
     <div className="expense-form__fields">
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
@@ -143,7 +143,7 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     })}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" disabled={busy || !online} onClick={() => void reviewLatest()}>{common('loadLatest')}</PixelButton>}
     {record && onDelete ? <div className="expense-form__actions">
-      <PixelButton type="button" emphasis="ghost" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{common('delete')}</PixelButton>
+      <PixelButton type="button" emphasis="danger" className="expense-form__delete" disabled={busy || !writable} onClick={onDelete}>{common('delete')}</PixelButton>
       {submitButton}
     </div> : submitButton}
   </form>;

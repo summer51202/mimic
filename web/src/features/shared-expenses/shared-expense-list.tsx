@@ -41,7 +41,7 @@ export function SharedExpenseList({ expenses, corrections = [], currency, curren
       </div></div>}
     </div><div className="notebook-amount"><strong>{money(expense.amount_minor, currency)}</strong>
       {onReference && expense.allocations.some(row => row.user_id === currentUserId && row.amount_minor !== '0')
-        && <PixelButton emphasis="secondary" aria-label={t('shared.list.addToLedger', { title: expense.title })} onClick={() => onReference(expense)}>{t('common.addToLedger')}</PixelButton>}
+        && <PixelButton emphasis="ghost" aria-label={t('shared.list.addToLedger', { title: expense.title })} onClick={() => onReference(expense)}>{t('common.addToLedger')}</PixelButton>}
     </div>
   </li>;
   })}</ul>;

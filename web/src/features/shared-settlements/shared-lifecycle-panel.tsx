@@ -68,7 +68,7 @@ export function SharedLifecyclePanel({ space, currentUserId, participants, membe
         <PixelButton emphasis="ghost" aria-label={t(person.role === 'MANAGER' ? 'makeParticipantFor' : 'makeKeeperFor', { name: person.display_name })} disabled={busy || !online}
           onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${person.id}/role`, { role: person.role === 'MANAGER' ? 'PARTICIPANT' : 'MANAGER', version: space.version })}>
           {person.role === 'MANAGER' ? t('makeParticipant') : t('makeKeeper')}</PixelButton>
-        <PixelButton emphasis="ghost" aria-label={t('endFor', { name: person.display_name })} disabled={busy || !online}
+        <PixelButton emphasis="danger" aria-label={t('endFor', { name: person.display_name })} disabled={busy || !online}
           onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${person.id}/end`, { version: space.version })}>{t('end')}</PixelButton>
       </div>}
     </li>)}</ul>
@@ -76,8 +76,8 @@ export function SharedLifecyclePanel({ space, currentUserId, participants, membe
       <option value="">{t('selectMember')}</option>{candidates.map(member => <option key={member.user_id} value={member.user_id}>{t.rich('memberOption', {
         name: () => <>{member.display_name}</>, mimicId: () => <>{member.mimic_id}</>,
       })}</option>)}
-    </select></label><PixelButton disabled={!selected || busy || !online} onClick={() => void mutate(`/api/app/spaces/${space.id}/participants`, { user_id: selected, version: space.version })}>{t('addToChest')}</PixelButton></div>}
-    {active && current && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${current.id}/end`, { version: space.version })}>{t('leave')}</PixelButton>}
+    </select></label><PixelButton emphasis="secondary" disabled={!selected || busy || !online} onClick={() => void mutate(`/api/app/spaces/${space.id}/participants`, { user_id: selected, version: space.version })}>{t('addToChest')}</PixelButton></div>}
+    {active && current && <PixelButton emphasis="danger" disabled={busy || !online} onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${current.id}/end`, { version: space.version })}>{t('leave')}</PixelButton>}
     {active && manager && <PixelButton emphasis="danger" disabled={busy || !online} onClick={() => setArchiveOpen(true)}>{t('archive')}</PixelButton>}
     <PixelDialog open={archiveOpen} title={t('archive')} closeLabel={common('close')} closeDisabled={busy} onClose={() => { setArchiveOpen(false); setConfirmation(''); }}>
       <p>{t('archiveRequirements')}</p>

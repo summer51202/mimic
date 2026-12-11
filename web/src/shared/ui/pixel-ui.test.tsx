@@ -49,7 +49,7 @@ describe("pixel UI primitives", () => {
 
   it("supports icon-only PixelButton accessible names and focus metadata", () => {
     render(
-      <PixelButton iconOnlyLabel="Close vault">
+      <PixelButton emphasis="ghost" iconOnlyLabel="Close vault">
         <span aria-hidden="true">X</span>
       </PixelButton>,
     );

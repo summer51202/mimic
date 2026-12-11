@@ -38,7 +38,7 @@ export function TaxonomyManager({ terms, onChanged }: { terms: TaxonomyTerm[]; o
     <form onSubmit={create} className="personal-form">
       <PixelField label={t('taxonomy.newItemName')} required maxLength={60} value={name} onChange={e => setName(e.target.value)} disabled={busy} />
       {duplicate && <p>{t('taxonomy.duplicate')}</p>}
-      <PixelButton disabled={busy || !online || duplicate}>{t.rich(kind === 'CATEGORY' ? 'taxonomy.addCategory' : 'taxonomy.addTag', {
+      <PixelButton emphasis="primary" disabled={busy || !online || duplicate}>{t.rich(kind === 'CATEGORY' ? 'taxonomy.addCategory' : 'taxonomy.addTag', {
         noun: (chunks) => <>{chunks}</>,
       })}</PixelButton>
     </form>
@@ -47,7 +47,7 @@ export function TaxonomyManager({ terms, onChanged }: { terms: TaxonomyTerm[]; o
     </select></label>
     {selected && <div className="personal-form">
       <PixelField label={t('taxonomy.newName')} maxLength={60} value={rename} onChange={e => setRename(e.target.value)} disabled={busy} />
-      <PixelButton type="button" disabled={busy || !online || !rename.trim()} onClick={() => void mutate(`/${selected.id}`, 'PATCH', { version: selected.version, name: rename.trim() })}>{t('taxonomy.rename')}</PixelButton>
+      <PixelButton emphasis="secondary" type="button" disabled={busy || !online || !rename.trim()} onClick={() => void mutate(`/${selected.id}`, 'PATCH', { version: selected.version, name: rename.trim() })}>{t('taxonomy.rename')}</PixelButton>
       <label className="pixel-field">{t('taxonomy.mergeInto')}<select className="pixel-field__input" value={targetId} onChange={e => setTargetId(e.target.value)} disabled={busy}>
         <option value="">{t('taxonomy.chooseTarget')}</option>{active.filter(term => term.id !== selected.id).map(term => <option key={term.id} value={term.id}>{term.name}</option>)}
       </select></label>

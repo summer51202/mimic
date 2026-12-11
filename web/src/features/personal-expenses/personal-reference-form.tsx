@@ -88,6 +88,6 @@ export function PersonalReferenceForm({ spaceId, reference, terms, onSaved, onRe
       ? t.rich('latestWithNote', { note: latest.note, privateNote: (chunks) => <>{chunks}</> })
       : t.rich('latestWithoutNote', { privateNote: (chunks) => <>{chunks}</> })}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('loadLatest')}</PixelButton>}
-    <PixelButton type="submit" disabled={busy || !online || conflict}>{busy ? common('confirming') : t('save')}</PixelButton>
+    <PixelButton emphasis="primary" type="submit" disabled={busy || !online || conflict}>{busy ? common('confirming') : t('save')}</PixelButton>
   </form>;
 }

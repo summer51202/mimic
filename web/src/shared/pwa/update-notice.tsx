@@ -66,7 +66,7 @@ export function UpdateNotice({
       </p>
       <button
         className="pixel-button"
-        data-emphasis="primary"
+        data-emphasis="secondary"
         type="button"
         onClick={onUpdate}
         disabled={isDirty}

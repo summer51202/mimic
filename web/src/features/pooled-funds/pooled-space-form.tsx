@@ -36,6 +36,6 @@ export function PooledSpaceForm({ groupId, defaultCurrency = 'TWD', onCreated }:
     </select></label>
     {!online && <p role="status">{t('createOffline')}</p>}
     {error && <p role="alert">{error}</p>}
-    <PixelButton disabled={!online || busy || !name.trim()}>{busy ? t('creating') : t('createFund')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={!online || busy || !name.trim()}>{busy ? t('creating') : t('createFund')}</PixelButton>
   </form>;
 }

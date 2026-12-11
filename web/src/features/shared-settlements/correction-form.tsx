@@ -95,6 +95,6 @@ export function CorrectionForm({ spaceId, currency, timezone, sourceExpense, sou
           onFill={(id, value) => setAllocationValues({ ...allocationValues, [id]: value })} /></fieldset></>}
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}{error && <p role="alert">{error}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{t('reload')}</PixelButton>}
-    <PixelButton disabled={busy || !online || conflict}>{busy ? t('creating') : t('create')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={busy || !online || conflict}>{busy ? t('creating') : t('create')}</PixelButton>
   </form>;
 }

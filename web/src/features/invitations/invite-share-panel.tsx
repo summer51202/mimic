@@ -101,7 +101,7 @@ export function InviteSharePanel({ invite, origin }: InviteSharePanelProps) {
         {t("expiry", { time: expiry })}
       </p>
       <div className={styles.shareActions}>
-        <PixelButton onClick={copyCode} type="button">
+        <PixelButton emphasis="secondary" onClick={copyCode} type="button">
           {t("copyCode")}
         </PixelButton>
         <PixelButton onClick={copyInvite} type="button" emphasis="secondary">

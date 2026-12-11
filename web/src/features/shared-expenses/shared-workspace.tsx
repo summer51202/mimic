@@ -138,7 +138,7 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
     <SettlementPanel spaceId={space.id} spaceVersion={space.version} currency={space.currency} timezone={space.timezone} currentUserId={group.current_user_id}
       manager={active && manager} batches={data.batches.items} nameFor={nameFor} onChanged={async () => { await refresh(); setNotice(t('shared.settlementUpdated')); }} />
     <PixelNotebook titleId="shared-expenses-title"><div className="shared-section-heading"><h2 id="shared-expenses-title">{t('shared.expenses')}</h2>
-      {active && <PixelButton onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('shared.addExpense')}</PixelButton>}
+      {active && <PixelButton emphasis="primary" onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('shared.addExpense')}</PixelButton>}
     </div>
       {!online && <NotebookOfflineNotice />}
       <SharedExpenseList corrections={data.corrections.items} expenses={data.expenses.items} currency={space.currency} currentUserId={group.current_user_id} manager={manager} readOnly={!active} nameFor={nameFor}

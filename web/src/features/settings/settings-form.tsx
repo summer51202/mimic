@@ -166,7 +166,7 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
           required
           value={displayName}
         />
-        <PixelButton disabled={saving || loggingOut} type="submit">
+        <PixelButton emphasis="primary" disabled={saving || loggingOut} type="submit">
           {t(saving ? "saving" : "save")}
         </PixelButton>
       </form>

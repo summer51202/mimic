@@ -105,6 +105,6 @@ export function PooledCorrectionForm({ view, target, currency, openedOn, today, 
     <p>{t('immutable')}</p>
     </div>
     {(invalid || error) && <p role="alert">{invalid ? t('invalid') : error}</p>}
-    <PixelButton disabled={busy || unchanged}>{t('submit')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={busy || unchanged}>{t('submit')}</PixelButton>
   </form>;
 }

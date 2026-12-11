@@ -74,7 +74,7 @@ export function SettlementPanel({ spaceId, spaceVersion, currency, timezone, cur
       transfer.version, received ? 'received' : 'sent');
   }
   return <PixelNotebook variant="wood" titleId="settlement-board-title" className="shared-settlements"><div className="shared-section-heading"><div><p>{t('eyebrow')}</p><h2 id="settlement-board-title">{t('heading')}</h2></div>
-    {manager && <PixelButton disabled={!online || busy} onClick={() => setStarting(true)}>{t('start')}</PixelButton>}</div>
+    {manager && <PixelButton emphasis="secondary" disabled={!online || busy} onClick={() => setStarting(true)}>{t('start')}</PixelButton>}</div>
     <p>{t('selfReported')}</p>
     {error && <p role="alert">{error}</p>}
     {!batches.length ? <p>{t('empty')}</p> : <ol className="settlement-trail">{batches.map(batch => <li key={batch.id}><LedgerIcon name="event-settlement" /><div className="board-entry">
@@ -87,16 +87,16 @@ export function SettlementPanel({ spaceId, spaceVersion, currency, timezone, cur
           sender: () => <>{nameFor(transfer.from_user_id)}</>, recipient: () => <>{nameFor(transfer.to_user_id)}</>,
         })}</span>
         <strong>{formatMoney(transfer.amount_minor, currency)}</strong><span>{t(`transferStatus.${transfer.status}`)}</span>
-        {transfer.status === 'AWAITING_PAYMENT' && transfer.from_user_id === currentUserId && <PixelButton data-task-action="SHARED_TRANSFER_SEND" disabled={!online || busy} onClick={() => void confirm(batch, transfer, false)}>{t('confirmPayment')}</PixelButton>}
-        {transfer.status === 'SENT' && transfer.to_user_id === currentUserId && <PixelButton data-task-action="SHARED_TRANSFER_RECEIVE" disabled={!online || busy} onClick={() => void confirm(batch, transfer, true)}>{t('confirmReceipt')}</PixelButton>}
+        {transfer.status === 'AWAITING_PAYMENT' && transfer.from_user_id === currentUserId && <PixelButton emphasis="primary" data-task-action="SHARED_TRANSFER_SEND" disabled={!online || busy} onClick={() => void confirm(batch, transfer, false)}>{t('confirmPayment')}</PixelButton>}
+        {transfer.status === 'SENT' && transfer.to_user_id === currentUserId && <PixelButton emphasis="primary" data-task-action="SHARED_TRANSFER_RECEIVE" disabled={!online || busy} onClick={() => void confirm(batch, transfer, true)}>{t('confirmReceipt')}</PixelButton>}
       </li>)}</ul> : <p>{t('autoCompleted')}</p>}
       {manager && batch.status === 'PENDING' && batch.transfers.every(transfer => transfer.status === 'AWAITING_PAYMENT') &&
-        <PixelButton emphasis="secondary" disabled={!online || busy} onClick={() => void mutate(`/api/app/spaces/${spaceId}/shared-settlements/${batch.id}/cancel`, batch.version, 'cancel')}>{t('cancel')}</PixelButton>}
+        <PixelButton emphasis="danger" disabled={!online || busy} onClick={() => void mutate(`/api/app/spaces/${spaceId}/shared-settlements/${batch.id}/cancel`, batch.version, 'cancel')}>{t('cancel')}</PixelButton>}
     </div></li>)}</ol>}
     <PixelDialog open={starting} title={t('start')} closeLabel={common('close')} closeDisabled={busy} onClose={() => setStarting(false)}>
       <form onSubmit={start} className="shared-form"><p>{t('cutoffDescription')}</p>
         <PixelField label={t('cutoff')} type="date" value={periodEnd} onChange={event => setPeriodEnd(event.target.value)} required disabled={busy} />
-        {error && <p role="alert">{error}</p>}<PixelButton disabled={!online || busy}>{busy ? t('creating') : t('createAndLock')}</PixelButton>
+        {error && <p role="alert">{error}</p>}<PixelButton emphasis="primary" disabled={!online || busy}>{busy ? t('creating') : t('createAndLock')}</PixelButton>
       </form>
     </PixelDialog>
   </PixelNotebook>;

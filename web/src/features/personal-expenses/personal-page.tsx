@@ -159,7 +159,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
   }
   return <div className="personal-page">
     <header className="personal-heading"><div><p className="personal-eyebrow ledger-with-icon"><LedgerIcon name="mode-personal" />{t('eyebrow')}</p><h1>{nav('chests')}</h1><p>{t('intro')}</p></div>
-      <PixelButton onClick={() => setDialog('box')}>{t('addChest')}</PixelButton></header>
+      <PixelButton emphasis="secondary" onClick={() => setDialog('box')}>{t('addChest')}</PixelButton></header>
     {space && space.status !== 'ACTIVE' && <BlockedExpenseDrafts actorUserId={space.owner_user_id!} groupId={null} spaceId={space.id}
       mode="PERSONAL_EXPENSES" spaceVersion={space.version} />}
     {error && <div role="alert"><p>{error}</p><PixelButton emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{common('reload')}</PixelButton></div>}
@@ -188,7 +188,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
         </div>
         <div><h2 id="personal-breakdown-title">{t('breakdown')}</h2>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{category.category_name}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
       </PixelNotebook>
-      <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><PixelButton disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div>
+      <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><PixelButton emphasis="primary" disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div>
         {!online && <NotebookOfflineNotice />}
         <ul className="notebook-list personal-records">{monthData.items.map(record => {
           // U8: a manual expense in an open chest is edited by clicking its row; delete lives in the edit dialog.
@@ -197,7 +197,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
           <time dateTime={record.occurred_on}>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{formatDay(record.occurred_on)}</> }) : t.rich('referenceDate', { date: formatDay(record.occurred_on), nowrap: nowrapDate })}</time>
           <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{record.category_name}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
           {record.entry_type === 'MANUAL' ? !writable && <div><PixelButton emphasis="ghost" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</PixelButton>
-          <PixelButton emphasis="ghost" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><PixelButton emphasis="ghost" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
+          <PixelButton emphasis="danger" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><PixelButton emphasis="ghost" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
           <PixelButton emphasis="ghost" disabled={!writable} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</PixelButton></div>}
         </div></li>;
         })}</ul>

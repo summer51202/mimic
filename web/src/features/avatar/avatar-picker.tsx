@@ -106,7 +106,7 @@ export function AvatarPicker({ mode, initialClass, onClose, onChosen, onDismisse
         ))}
       </div>
       <div className={styles.actions}>
-        <PixelButton disabled={blocked || !selected} onClick={confirm} type="button">
+        <PixelButton emphasis="primary" disabled={blocked || !selected} onClick={confirm} type="button">
           {t("confirm")}
         </PixelButton>
         {mode === "first" ? (

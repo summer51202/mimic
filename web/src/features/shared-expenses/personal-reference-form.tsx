@@ -81,6 +81,6 @@ export function PersonalReferenceForm({ sourceExpenseId, sourceLocked, personalS
     {!online && <p role="status">{t('shared.reference.offline')}</p>}
     {error && <p role="alert">{error}</p>}
     {conflict && onReload && <PixelButton type="button" emphasis="secondary" onClick={() => void reload()} disabled={busy || !online}>{t('shared.reference.reload')}</PixelButton>}
-    <PixelButton disabled={busy || !online || conflict}>{busy ? t('common.confirming') : t('common.addToLedger')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={busy || !online || conflict}>{busy ? t('common.confirming') : t('common.addToLedger')}</PixelButton>
   </form>;
 }

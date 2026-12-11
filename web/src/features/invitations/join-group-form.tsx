@@ -51,7 +51,7 @@ export function JoinGroupForm({ onSuccess }: JoinGroupFormProps) {
         spellCheck={false}
         value={entry}
       />
-      <PixelButton type="submit">{t("review")}</PixelButton>
+      <PixelButton emphasis="primary" type="submit">{t("review")}</PixelButton>
     </form>
   );
 }

@@ -38,6 +38,6 @@ export function SharedSpaceForm({ groupId, defaultCurrency, onCreated }: {
     </select></label>
     {!online && <p role="status">{t('shared.space.offline')}</p>}
     {error && <p role="alert">{error}</p>}
-    <PixelButton disabled={!online || busy}>{busy ? t('shared.space.creating') : t('shared.space.submit')}</PixelButton>
+    <PixelButton emphasis="primary" disabled={!online || busy}>{busy ? t('shared.space.creating') : t('shared.space.submit')}</PixelButton>
   </form>;
 }

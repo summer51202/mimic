@@ -93,7 +93,7 @@ export function InviteAcceptPanel({
         </div>
       ) : null}
       {authenticated && validCode ? (
-        <PixelButton disabled={pending} onClick={acceptInvite} type="button">
+        <PixelButton emphasis="primary" disabled={pending} onClick={acceptInvite} type="button">
           {t(pending ? "accepting" : "accept")}
         </PixelButton>
       ) : null}

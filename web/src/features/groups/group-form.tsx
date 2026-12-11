@@ -125,7 +125,7 @@ export function GroupForm({ group, mode, onSuccess }: GroupFormProps) {
           />
         </>
       ) : null}
-      <PixelButton disabled={pending} type="submit">
+      <PixelButton emphasis="primary" disabled={pending} type="submit">
         {t(isCreate ? "create" : "saveName")}
       </PixelButton>
     </form>

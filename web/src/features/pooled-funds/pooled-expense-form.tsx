@@ -75,7 +75,7 @@ export function PooledExpenseForm({ actorUserId, groupId, spaceId, spaceVersion,
     </div>
     {draft.storageError && <p role="alert">{t('draftStorageAlert')}</p>}
     {error && <p role="alert">{error}</p>}
-    <PixelButton disabled={!online || disabled || !writable || !title.trim() || !amount || (source === 'PARTICIPANT_ADVANCED' && !advancedBy)}>
+    <PixelButton emphasis="primary" disabled={!online || disabled || !writable || !title.trim() || !amount || (source === 'PARTICIPANT_ADVANCED' && !advancedBy)}>
       {draft.reviewed ? t('resendDraft') : t('recordExpense')}
     </PixelButton>
   </form>;
