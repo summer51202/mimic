@@ -130,7 +130,7 @@ img[src*="/pixel-ui/"] {
 }
 
 .pixel-button[data-emphasis="danger"] {
-  --px-face: var(--mimic-color-danger);
+  --px-face: var(--mimic-color-danger-action);
   --px-light: var(--mimic-color-heart-bevel-light);
   --px-dark: var(--mimic-color-heart-bevel-dark);
   color: var(--mimic-color-surface-raised);
