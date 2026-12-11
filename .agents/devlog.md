@@ -3033,3 +3033,14 @@
 - Merge checks: npm ci, typecheck, lint, Vitest (165 files / 958 tests), webpack build, web Dockerfile all pass; smoke checks of the 5A/5B seams (task landing, group page, settings language status, quick expense → toast) pass in three locales at 390 and 1440; real-backend e2e 56 passed / 2 failed.  
 **Decisions:** the class picker is intended onboarding, so this was a test-step fix, not a product bug.  
 **Known gaps / follow-ups:** `i18n-phase-2i` "defaults to Chinese…" times out intermittently on the public language menu (`POST /api/locale` never sent), equally on baseline eab86ce — pre-existing flake, not fixed. Report: `.tmp/ux5-merge/report.md`.
+
+## 2026-12-11 — Phase G: pixel components and V12 button hierarchy
+
+**Task:** run Phase G (`.tmp/g/prompt.md`; spec `docs/superpowers/specs/2026-12-11-phase-component-look-design.md`): pixel look for buttons, fields, checkboxes, radios and tag chips, then the V12 button hierarchy, with zero-tolerance pixel regression outside the restyled components.  
+**Scope:** `web/src/app/globals.css`, `web/src/styles/tokens.css`, `web/src/features/expense-form/expense-form.css`, `web/src/shared/ui/pixel-button.tsx` (+ test), 31 call-site files under `web/src/features/` and `web/src/shared/`.  
+**What changed:**
+- Buttons: a stepped ring and drop (`::before`, evenodd clip-path) and a bevelled face (`::after`) per emphasis (primary brass, secondary paper / dark iron on the board, danger red, ghost flat). Fields draw with a 9-slice `border-image`; checkboxes and radios use `appearance: none` with SVG data-URI art (stepped tick and dot at 12 px and 24 px). Component boxes are unchanged.
+- New token `--mimic-color-danger-action: #c44141` (white text 5.02:1) for danger buttons only; `--mimic-color-heart-critical` is unchanged.
+- V12: `emphasis` is required on `PixelButton`; all 122 buttons (115 `PixelButton`, 7 links/buttons with the `pixel-button` class) state their level (primary 38, secondary 43, danger 26, ghost 15). The expense edit dialog's delete uses `danger`; the `.expense-form__delete` custom look is removed.  
+**Decisions:** the token is not called `--mimic-color-danger`, because `group-management.module.css` already references that never-defined variable for `.dangerZone`'s border and defining it would draw a 2 px border there. Doubtful calls follow the nearest spec rule and are listed at the top of `.tmp/g/button-map.md` (e.g. 「開始結算」 is secondary because 「新增共同支出」 is that page's primary).  
+**Known gaps / follow-ups:** decide the primary on the shared chest page (#96); the undefined `--mimic-color-danger` in `.dangerZone` is a pre-existing bug; the toast close button keeps its own look. Pixel regression 360/360 pass; Vitest 958, e2e 44/0. Reports: `.tmp/g/report-1.md`, `.tmp/g/report.md`.
