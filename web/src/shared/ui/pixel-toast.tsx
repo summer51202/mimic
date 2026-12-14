@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { PixelButton } from "./pixel-button";
 import styles from "./pixel-toast.module.css";
 
 /** U5: how long a success or information toast stays on screen while nothing pauses it. */
@@ -61,9 +62,9 @@ export function PixelToast({ message, onDismiss }: { message: ToastMessage | nul
       onPointerLeave={() => pause({ pointer: false })}
     >
       <p aria-atomic="true" aria-live="polite" className={styles.text} role="status">{message?.text}</p>
-      {message && <button aria-label={t("dismissNotice")} className={styles.close} data-focus-ring="visible" onClick={onDismiss} type="button">
+      {message && <PixelButton className={styles.close} emphasis="ghost" iconOnlyLabel={t("dismissNotice")} onClick={onDismiss} type="button">
         <span aria-hidden="true">X</span>{/* // i18n-exempt: Decorative close glyph. */}
-      </button>}
+      </PixelButton>}
     </div>
   </div>;
 }

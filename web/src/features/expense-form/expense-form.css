@@ -126,4 +126,7 @@
   .expense-dialog .expense-form > :not(.expense-form__fields) { flex: none; }
   /* 5px = focus outline (3px) + offset (2px), which the scroll area would otherwise clip. */
   .expense-form__fields { margin: -5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px; }
+  /* Fix round 3: a control focused by keyboard scrolls in with its whole outline (3px + 3px offset +
+     2px) inside the scroll area; the 5px padding alone only helps at either end. */
+  .expense-form__fields { scroll-padding-block: 8px; }
 }

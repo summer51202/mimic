@@ -26,7 +26,9 @@ export function DraftRecovery({ load, reviewed, onReview, onDiscard }: {
   }
   return <div role="status" className="draft-recovery">
     <p>{t(load.state === 'STALE' ? 'stale' : reviewed ? 'reviewed' : 'found')}</p>
-    {!reviewed && <PixelButton type="button" emphasis="secondary" onClick={onReview}>{t('review')}</PixelButton>}
-    <PixelButton type="button" emphasis="danger" onClick={onDiscard}>{t('discard')}</PixelButton>
+    <div className="draft-recovery__actions">
+      {!reviewed && <PixelButton type="button" emphasis="secondary" onClick={onReview}>{t('review')}</PixelButton>}
+      <PixelButton type="button" emphasis="danger" onClick={onDiscard}>{t('discard')}</PixelButton>
+    </div>
   </div>;
 }

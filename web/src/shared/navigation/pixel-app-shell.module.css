@@ -101,6 +101,22 @@
   padding-bottom: var(--mimic-quick-action-clearance);
 }
 
+/* Fix round 3: keyboard focus brings a control in clear of the sticky top bar, the mobile bottom
+   navigation (4.5rem + safe area) and the floating record button, its focus outline included: 8px =
+   outline 3px + offset 3px + 2px. Zero specificity, so a row's own scroll-margin (task targets,
+   notebook rows) still wins. Dialogs scroll on their own (expense-form.css). Only scrolling changes; nothing is drawn differently. */
+:where(.main :is(a[href], button, input, select, textarea, summary, [tabindex]):not(dialog *)) {
+  scroll-margin-block: calc(var(--mimic-app-top-bar-height) + 8px) calc(4.5rem + env(safe-area-inset-bottom) + 8px);
+}
+:where(.main[data-quick-action] :is(a[href], button, input, select, textarea, summary, [tabindex]):not(dialog *)) {
+  scroll-margin-bottom: calc(var(--mimic-quick-action-clearance) + 8px);
+}
+@media (min-width: 48rem) {
+  :where(.main:not([data-quick-action]) :is(a[href], button, input, select, textarea, summary, [tabindex]):not(dialog *)) {
+    scroll-margin-bottom: 8px;
+  }
+}
+
 .main :global(.ledger-with-icon) {
   display: flex;
   align-items: center;
