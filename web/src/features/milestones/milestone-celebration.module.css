@@ -121,3 +121,21 @@
     padding: 36px 54px 48px;
   }
 }
+
+/* Fix round 3: on a short screen (320×568) the ja fund-archived text runs a line longer and pushed
+   「冒険日誌を見る」 below the fold. Tighter scrim, paper and row spacing keep both actions in the
+   first screen in every language; taller screens are unchanged. */
+@media (max-height: 37.5rem) {
+  .overlay {
+    padding-block: 8px;
+  }
+
+  .paper {
+    gap: var(--mimic-space-2);
+    padding-block: 12px 16px;
+  }
+
+  .actions {
+    margin-top: 0;
+  }
+}
