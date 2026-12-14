@@ -2,7 +2,9 @@
 
 import { Serwist } from "@serwist/window";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { type FormDirtyTracker, trackFormDirty } from "./form-dirty";
 
 import { UpdateNotice } from "./update-notice";
 
@@ -26,54 +28,15 @@ export function shouldReloadForControllerChange(wasControlled: boolean, dirty: b
   return wasControlled && !dirty;
 }
 
-function isFormDirty() {
-  for (const form of Array.from(document.forms)) {
-    if (form.matches('[data-dirty="true"]')) {
-      return true;
-    }
-  }
-
-  for (const element of Array.from(
-    document.querySelectorAll("input, textarea, select"),
-  )) {
-    if (element instanceof HTMLInputElement) {
-      if (element.type === "checkbox" || element.type === "radio") {
-        if (element.checked !== element.defaultChecked) {
-          return true;
-        }
-      } else if (element.value !== element.defaultValue) {
-        return true;
-      }
-    }
-
-    if (
-      element instanceof HTMLTextAreaElement &&
-      element.value !== element.defaultValue
-    ) {
-      return true;
-    }
-
-    if (element instanceof HTMLSelectElement) {
-      const hasChangedSelection = Array.from(element.options).some(
-        (option) => option.selected !== option.defaultSelected,
-      );
-
-      if (hasChangedSelection) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
 export function RegisterServiceWorker() {
   const pathname = usePathname();
   const [isUpdateWaiting, setIsUpdateWaiting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const tracker = useRef<FormDirtyTracker | null>(null);
 
+  // Fix round 3: only input the reader has not sent yet counts (see form-dirty.ts).
   const refreshDirtyState = useCallback(() => {
-    const nextDirtyState = isFormDirty();
+    const nextDirtyState = tracker.current?.isDirty() ?? false;
 
     setIsDirty(nextDirtyState);
     return nextDirtyState;
@@ -84,6 +47,8 @@ export function RegisterServiceWorker() {
       return;
     }
 
+    const dirtyTracker = trackFormDirty(document, refreshDirtyState);
+    tracker.current = dirtyTracker;
     const wasControlled = Boolean(navigator.serviceWorker.controller);
     const serwist =
       window.serwist ?? new Serwist("/sw.js", { scope: "/", type: "module" });
@@ -95,7 +60,7 @@ export function RegisterServiceWorker() {
     };
 
     const onControlling = () => {
-      const dirty = isFormDirty();
+      const dirty = dirtyTracker.isDirty();
       if (shouldReloadForControllerChange(wasControlled, dirty)) {
         window.location.reload();
       } else if (wasControlled && dirty) {
@@ -104,8 +69,6 @@ export function RegisterServiceWorker() {
       }
     };
 
-    window.addEventListener("input", refreshDirtyState, true);
-    window.addEventListener("change", refreshDirtyState, true);
     serwist.addEventListener("waiting", onWaiting);
     serwist.addEventListener("controlling", onControlling);
 
@@ -123,12 +86,36 @@ export function RegisterServiceWorker() {
       });
 
     return () => {
-      window.removeEventListener("input", refreshDirtyState, true);
-      window.removeEventListener("change", refreshDirtyState, true);
+      dirtyTracker.dispose();
+      tracker.current = null;
       serwist.removeEventListener("waiting", onWaiting);
       serwist.removeEventListener("controlling", onControlling);
     };
   }, [refreshDirtyState]);
+
+  // A new page: the old page's forms are gone.
+  useEffect(() => {
+    refreshDirtyState();
+  }, [pathname, refreshDirtyState]);
+
+  // While the notice waits on unsent input, a form leaving the page (a dialog unmounting after a
+  // successful save) also clears it.
+  useEffect(() => {
+    if (!isUpdateWaiting || !isDirty || typeof MutationObserver === "undefined") return;
+    let frame: number | undefined;
+    const observer = new MutationObserver(() => {
+      if (frame !== undefined) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = undefined;
+        refreshDirtyState();
+      });
+    });
+    observer.observe(document.body, { attributeFilter: ["open", "hidden"], attributes: true, childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
+  }, [isDirty, isUpdateWaiting, refreshDirtyState]);
 
   const activateWaitingWorker = useCallback(() => {
     if (refreshDirtyState()) {
