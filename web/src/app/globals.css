@@ -569,7 +569,7 @@ input[type="radio"]:focus-visible {
 
 /* U8: delete sits at the bottom left of the edit dialog; V12 draws it as danger (no custom look). */
 .expense-form__actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--mimic-space-3); justify-content: space-between; }
-/* Fix round 3: 檢查草稿／丟棄草稿 side by side with the button-row gap; they wrap on a narrow screen. */
+/* Fix round 3: the draft prompt's review and discard buttons side by side with the button-row gap; they wrap on a narrow screen. */
 .draft-recovery__actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--mimic-space-2); }
 .expense-form__actions > button[type='submit'] { flex: 1 1 auto; }
 

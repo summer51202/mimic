@@ -31,7 +31,12 @@ test("defaults to Chinese and keeps the public language across navigation", asyn
     new URL(response.url()).pathname === "/api/locale" && response.request().method() === "POST");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu")).toBeVisible();
+  // The menu moves focus to the current language one frame after it appears. Pressing ArrowDown
+  // before that reaches the trigger, which re-opens on 中文, and Enter then picks the current
+  // language: no POST, and waitForResponse times out (fix round 3).
+  await expect(page.getByRole("menuitemradio", { name: "中文（繁體）", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitemradio", { name: "English", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   expect((await switching).ok()).toBe(true);
   await expect(root).toHaveAttribute("lang", "en");

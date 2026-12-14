@@ -118,8 +118,14 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
   await first.goto(urls.shared);
   const celebration = first.locator("[data-milestone-celebration]");
   await expect(celebration).toBeVisible();
+  // Closing posts `celebrated` without waiting for it. Closing the page before that request lands
+  // (a cold server) cancels it, and the celebration then opens again in each viewport context below,
+  // where its modal makes the notebook inert and the first focus assertion fails (fix round 3).
+  const celebrated = first.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/api/app/me/milestones/celebrated" && response.request().method() === "POST");
   await celebration.getByRole("button", { name: "繼續冒險", exact: true }).click();
   await expect(celebration).toBeHidden();
+  expect((await celebrated).ok()).toBe(true);
   await first.close();
   const storageState = await context.storageState();
   if (process.env.MIMIC_PHASE_2F_CAPTURE) {

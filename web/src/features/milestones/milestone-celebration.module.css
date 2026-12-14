@@ -122,8 +122,8 @@
   }
 }
 
-/* Fix round 3: on a short screen (320×568) the ja fund-archived text runs a line longer and pushed
-   「冒険日誌を見る」 below the fold. Tighter scrim, paper and row spacing keep both actions in the
+/* Fix round 3: on a short screen (320×568) the ja fund-archived text runs a line longer and pushed the
+   adventure-log link below the fold. Tighter scrim, paper and row spacing keep both actions in the
    first screen in every language; taller screens are unchanged. */
 @media (max-height: 37.5rem) {
   .overlay {
