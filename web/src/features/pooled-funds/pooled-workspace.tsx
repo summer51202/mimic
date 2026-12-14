@@ -247,7 +247,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
               {contributionView && <PooledCorrectionLabel view={contributionView} currency={space.currency} />}</div>
             <div className="notebook-amount">
               <strong>{money(item.amount_minor)}</strong>
-              {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: item.due_on }))}
+              {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: formatDay(item.due_on) }))}
               {active && item.status === 'EXPECTED' && <div>
                 {item.participant_user_id === currentUserId && <><PixelButton emphasis="primary" type="button" data-task-action="POOLED_CONTRIBUTION" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
                   <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}

@@ -185,7 +185,6 @@
   },
   "shell": {
     "record": "記一筆支出",
-    "returnToLanding": "回到 mimic 入口頁",
     "returnHome": "回到首頁",
     "play": "播放動畫",
     "pause": "暫停動畫"
@@ -333,7 +332,6 @@
     "noPartyChest": "從群組頁建立共同分帳或共同基金寶箱。",
     "createChest": "前往建立寶箱",
     "chestList": "寶箱列表",
-    "governanceOnly": "你不是這個寶箱的參與者，所以看不到裡面的帳。",
     "latest": "最近：<title></title> · <date></date>",
     "scene": {
       "offline": "現在離線，我先幫你看著最後的狀態。",

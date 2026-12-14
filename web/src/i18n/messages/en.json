@@ -185,7 +185,6 @@
   },
   "shell": {
     "record": "Record expense",
-    "returnToLanding": "Return to mimic landing page",
     "returnHome": "Back to home",
     "play": "Play animation",
     "pause": "Pause animation"
@@ -333,7 +332,6 @@
     "noPartyChest": "Create a shared or fund chest from your party page.",
     "createChest": "Go create a chest",
     "chestList": "Chests",
-    "governanceOnly": "Party admin info only. Only participants can see this chest's finances.",
     "latest": "Latest: <title></title> · <nowrap><date></date></nowrap>",
     "scene": {
       "offline": "We're offline. I'll keep watch over the last update for you.",

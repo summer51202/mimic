@@ -185,7 +185,6 @@
   },
   "shell": {
     "record": "支出を記録",
-    "returnToLanding": "mimic のトップページに戻る",
     "returnHome": "ホームに戻る",
     "play": "アニメーションを再生",
     "pause": "アニメーションを一時停止"
@@ -333,7 +332,6 @@
     "noPartyChest": "パーティーのページから割り勘や共同資金の宝箱をつくれます。",
     "createChest": "宝箱をつくる",
     "chestList": "宝箱一覧",
-    "governanceOnly": "パーティー管理の情報のみ。この宝箱の参加者ではないため、お金の内容は表示されません。",
     "latest": "最新：<title></title> · <nowrap><date></date></nowrap>",
     "scene": {
       "offline": "いまはオフライン。最後の様子はボクが見張っておくね。",

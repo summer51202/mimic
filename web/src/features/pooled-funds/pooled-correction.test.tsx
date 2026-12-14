@@ -125,7 +125,7 @@ describe('pooled correction entry points', () => {
   it('offers corrections to a manager on confirmed contributions, sent repayments and sent returns only', () => {
     render(<PooledWorkspace initial={fixture()} />);
     expect(correctionButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
-      '更正：小明 2026-09-01 的投入', '更正：小美 2026-09-01 的投入', '更正：給小美的代墊還款（食材）', '更正：給小美的退回',
+      '更正：小明 9月1日 的投入', '更正：小美 9月1日 的投入', '更正：給小美的代墊還款（食材）', '更正：給小美的退回',
     ]);
     expect(correctionButtons().every((button) => button.textContent === '更正')).toBe(true);
   });
@@ -151,12 +151,12 @@ describe('pooled correction entry points', () => {
     render(<PooledWorkspace initial={data} />);
     const names = correctionButtons().map((button) => button.getAttribute('aria-label'));
     expect(names).toEqual([
-      '更正：小明 2026-09-01 的投入', '更正：小美 2026-09-01 的投入', '更正：小美 2026-10-01 的投入',
+      '更正：小明 9月1日 的投入', '更正：小美 9月1日 的投入', '更正：小美 10月1日 的投入',
       '更正：給小美的代墊還款（食材）', '更正：給小美的代墊還款（瓦斯罐）', '更正：給小美的退回',
     ]);
     expect(new Set(names).size).toBe(names.length);
-    await userEvent.click(screen.getByRole('button', { name: '更正：小美 2026-10-01 的投入' }));
-    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('小美 2026\u2060-\u206010\u2060-\u206001 的投入 · 原金額 $5')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: '更正：小美 10月1日 的投入' }));
+    expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('小美 10月1日 的投入 · 原金額 $5')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: '關閉' }));
     await userEvent.click(screen.getByRole('button', { name: '更正：給小美的代墊還款（瓦斯罐）' }));
     expect(within(screen.getByRole('dialog', { name: '更正這筆紀錄' })).getByText('給小美的代墊還款（瓦斯罐） · 原金額 $3')).toBeVisible();
@@ -218,7 +218,7 @@ describe('pooled correction dialog', () => {
   it('corrects a contribution to zero, shows mapped errors in the dialog and retries with the same request id', async () => {
     appFetchMock.mockRejectedValue(new AppClientError(404, 'POOLED_CORRECTION_SOURCE_NOT_FOUND'));
     render(<PooledWorkspace initial={fixture()} />);
-    await userEvent.click(screen.getByRole('button', { name: '更正：小明 2026-09-01 的投入' }));
+    await userEvent.click(screen.getByRole('button', { name: '更正：小明 9月1日 的投入' }));
     const dialog = screen.getByRole('dialog', { name: '更正這筆紀錄' });
     await userEvent.type(within(dialog).getByLabelText('正確金額（TWD）'), '0');
     expect(within(dialog).getByText('差額：-$8')).toBeVisible();

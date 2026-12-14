@@ -171,7 +171,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
         <div className="personal-month">
           <PixelButton type="button" emphasis="ghost" className="personal-month__previous" aria-label={t('previousMonthLabel', { month: monthName(previousMonth!, locale) })}
             onClick={() => router.push(`/app/personal?space=${space.id}&month=${previousMonth}`)}>{t('previousMonth')}</PixelButton>
-          <label className="pixel-field">{t('month')}<input className="pixel-field__input" type="month" value={monthData.month} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) router.push(`/app/personal?space=${space.id}&month=${e.target.value}`); }} /></label>
+          <label className="pixel-field">{t('month')}<input className="pixel-field__input" type="month" value={monthData.month} max={currentMonth} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) router.push(`/app/personal?space=${space.id}&month=${e.target.value}`); }} /></label>
           <PixelButton type="button" emphasis="ghost" className="personal-month__next" aria-label={t('nextMonthLabel', { month: monthName(nextMonth!, locale) })}
             disabled={nextMonth! > currentMonth} onClick={() => router.push(`/app/personal?space=${space.id}&month=${nextMonth}`)}>{t('nextMonth')}</PixelButton>
         </div>
