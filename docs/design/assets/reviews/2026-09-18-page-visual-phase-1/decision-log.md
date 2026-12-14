@@ -712,3 +712,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - V12: at most one bright gold per screen or dialog, except row confirmations (paid, received, contributed, reimbursement and return sent or received). Delete, discard, leave, archive, end participation and cancel are red, including the buttons that open those confirmations. `emphasis` is required. 122 buttons mapped: primary 38, secondary 43, danger 26, ghost 15. On a shared chest, "add shared expense" is the main action and "start settlement" is secondary.
 - The group danger zone never had a border (its colour variable was undefined); the dead declaration is removed.
 - Later: toast close button style; focus outlines that scroll partly out of the expense form or viewport (existing).
+
+### Fix round 3 — 2026-12-14
+
+- PWA update: only controls inside a `<form>` that the person has touched and changed count as unsent input; navigation controls (chest picker, month, context links) never do. The state is recomputed when the notice appears, on route change, after submit, reset or dialog close, and before updating. Opt-out attribute: `data-dirty-ignore`.
+- Draft recovery buttons have a gap; the toast close button is a ghost icon-only pixel button (44px); focusable elements in the app keep scroll room above the top bar and below the bottom navigation or floating button, and the expense form fields keep 8px scroll padding, so focus outlines are never clipped.
+- The milestone celebration tightens its vertical spacing on viewports up to 37.5rem tall, so both actions fit the first screen in Japanese at 320×568.
+- Pooled correction targets use the localised day; the month field has a `max`; two unused strings are removed.
+- Pixel standard §5.7: when the change itself moves where things scroll to, compare after aligning the scroll position.
+- Later: clear "unsent input" only after a successful submit (settings has no draft); the taxonomy rename field is outside a form; two old e2e specs still look for removed text 「回到 mimic 入口頁」.
