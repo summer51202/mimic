@@ -26,10 +26,10 @@ WITH required(name) AS (
          ('pooled_expense_payments'), ('pooled_reimbursements'),
          ('pooled_corrections'), ('pooled_return_plans'), ('pooled_returns'),
          ('pooled_transition_postings'), ('pooled_operation_receipts'),
-         ('milestones'), ('milestone_recipients')
+         ('milestones'), ('milestone_recipients'), ('import_batches')
 )
 SELECT bool_and(to_regclass(format('%I.%I', 'public', name)) IS NOT NULL)
-       AND count(*) = 38 AS required_tables_ok
+       AND count(*) = 39 AS required_tables_ok
 FROM required
 \gset
 \if :required_tables_ok
