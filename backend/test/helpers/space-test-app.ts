@@ -53,6 +53,7 @@ export async function createSpaceTestApp() {
     await prisma.expenseRecordTag.deleteMany({ where: { expense: { space: spaceWhere } } });
     await prisma.expenseMutationReceipt.deleteMany({ where: { space: spaceWhere } });
     await prisma.expenseRecord.deleteMany({ where: { space: spaceWhere } });
+    await prisma.importBatch.deleteMany({ where: { space: spaceWhere } });
     await prisma.spaceAuditEvent.deleteMany({ where: { space: spaceWhere } });
     await prisma.spaceParticipant.deleteMany({ where: { space: spaceWhere } });
     await prisma.financialSpace.deleteMany({ where: spaceWhere });

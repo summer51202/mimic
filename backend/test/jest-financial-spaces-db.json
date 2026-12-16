@@ -27,7 +27,8 @@
     "**/test/pooled-lifecycle.e2e-spec.ts",
     "**/test/pooled-lifecycle-concurrency.e2e-spec.ts",
     "**/test/home-tasks.e2e-spec.ts",
-    "**/test/milestones.e2e-spec.ts"
+    "**/test/milestones.e2e-spec.ts",
+    "**/test/personal-imports.e2e-spec.ts"
   ],
   "testTimeout": 30000,
   "transform": {

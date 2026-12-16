@@ -97,7 +97,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones']);
+    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones', '20261216000100_import_batches']);
   });
 
   // Phase milestones (spec §4.1). The backfill must never queue a celebration: every backfilled recipient
@@ -124,7 +124,24 @@ describe('Prisma migration contracts', () => {
     expect(statements).not.toMatch(/'QUEST_BOARD_CLEARED',|UPDATE "|DELETE FROM/);
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-    expect(names.at(-1)).toBe('20261201000100_milestones');
+    // Only later phases' migrations follow it, so it was not edited after deployment.
+    expect(names.slice(names.indexOf('20261201000100_milestones') + 1)).toEqual(['20261216000100_import_batches']);
+  });
+
+  // Import P1 (docs/superpowers/specs/2026-12-15-phase-import-p1-design.md §8). Only adds: a table, an enum, a
+  // nullable column and indexes. Existing expense records are not backfilled and nothing is rewritten.
+  it('adds import batches and a nullable expense import_batch_id without touching existing rows', () => {
+    const migration = readFileSync(join(__dirname, '20261216000100_import_batches', 'migration.sql'), 'utf8').replace(/\r\n/g, '\n');
+    const statements = migration.split('\n').filter(line => line && !line.trimStart().startsWith('--')).join('\n');
+    expect(statements).toContain(`CREATE TYPE "ImportSourceKind" AS ENUM ('CSV');`);
+    expect(statements).toContain('CREATE TABLE "import_batches"');
+    expect(statements).toContain('ALTER TABLE "expense_records" ADD COLUMN "import_batch_id" UUID;');
+    expect(statements).toContain('CREATE UNIQUE INDEX "import_batches_space_id_request_id_key" ON "import_batches"("space_id", "request_id");');
+    expect(statements).toContain('CREATE INDEX "expense_records_import_batch_id_idx" ON "expense_records"("import_batch_id");');
+    expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);
+    const names = readdirSync(__dirname, { withFileTypes: true })
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    expect(names.at(-1)).toBe('20261216000100_import_batches');
   });
   // Phase 2I-2S. Railway databases are built only by `prisma migrate deploy`, so system taxonomy must come
   // from migrations, not from prisma/seed.ts. NEVER edit a deployed taxonomy migration: when the catalog in

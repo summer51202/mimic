@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { FinancialSpacesModule } from './modules/financial-spaces/financial-spaces.module';
 import { TaxonomyModule } from './modules/taxonomy/taxonomy.module';
 import { PersonalExpensesModule } from './modules/personal-expenses/personal-expenses.module';
+import { PersonalImportsModule } from './modules/personal-imports/personal-imports.module';
 import { SharedExpensesModule } from './modules/shared-expenses/shared-expenses.module';
 import { SharedSettlementsModule } from './modules/shared-settlements/shared-settlements.module';
 import { PooledFundsModule } from './modules/pooled-funds/pooled-funds.module';
@@ -27,6 +28,7 @@ import { RouteNotFoundFilter } from './common/filters/route-not-found.filter';
     FinancialSpacesModule,
     TaxonomyModule,
     PersonalExpensesModule,
+    PersonalImportsModule,
     SharedExpensesModule,
     SharedSettlementsModule,
     PooledFundsModule,

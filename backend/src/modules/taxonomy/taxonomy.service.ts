@@ -133,8 +133,19 @@ export class TaxonomyService {
 
   async resolveSelection(tx: Prisma.TransactionClient, space: FinancialSpace, actorId: string, categoryId: string | undefined,
     tagIds: string[], previous?: { categoryId: string; tagIds: string[] }) {
+    return (await this.selectionResolver(tx, space, actorId))(categoryId, tagIds, previous);
+  }
+
+  /** The rules of resolveSelection with the terms read once, for callers that resolve many rows (import P1). */
+  async selectionResolver(tx: Prisma.TransactionClient, space: FinancialSpace, actorId: string) {
     const all = await this.terms(tx, actorId, space.groupId);
     const map = new Map(all.map(term => [term.id, term]));
+    return (categoryId: string | undefined, tagIds: string[], previous?: { categoryId: string; tagIds: string[] }) =>
+      this.resolveWith(map, categoryId, tagIds, previous);
+  }
+
+  private resolveWith(map: Map<string, TaxonomyTerm>, categoryId: string | undefined, tagIds: string[],
+    previous?: { categoryId: string; tagIds: string[] }) {
     const resolve = (id: string, kind: 'CATEGORY' | 'TAG', retained: boolean) => {
       const term = map.get(id);
       if (!term || term.kind !== kind) throw new BadRequestException('TAXONOMY_SELECTION_INVALID');

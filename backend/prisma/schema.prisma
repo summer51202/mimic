@@ -101,6 +101,8 @@ model User {
   createdExpenseRecords        ExpenseRecord[]                @relation("ExpenseRecordCreator")
   updatedExpenseRecords        ExpenseRecord[]                @relation("ExpenseRecordUpdater")
   expenseMutationReceipts      ExpenseMutationReceipt[]       @relation("ExpenseReceiptActor")
+  importBatches                ImportBatch[]                  @relation("ImportBatchActor")
+  undoneImportBatches          ImportBatch[]                  @relation("ImportBatchUndoer")
   personalExpenseReferences    PersonalExpenseReference[]     @relation("PersonalReferenceOwner")
   personalReferenceReceipts    PersonalReferenceReceipt[]     @relation("PersonalReferenceReceiptActor")
   personalSpaces               FinancialSpace[]               @relation("PersonalSpaceOwner")
@@ -280,6 +282,7 @@ model FinancialSpace {
   sharedOperationReceipts   SharedOperationReceipt[]
   expenseRecords            ExpenseRecord[]
   expenseReceipts           ExpenseMutationReceipt[]
+  importBatches             ImportBatch[]
   id                        String                     @id @default(uuid()) @db.Uuid
   name                      String                     @db.VarChar(100)
   mode                      FinancialSpaceMode
@@ -434,6 +437,9 @@ model ExpenseRecord {
   updatedById        String                     @map("updated_by_id") @db.Uuid
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Import P1: the batch that created this record; null for records written one at a time.
+  importBatchId      String?                    @map("import_batch_id") @db.Uuid
+  importBatch        ImportBatch?               @relation(fields: [importBatchId], references: [id])
   space              FinancialSpace             @relation(fields: [spaceId], references: [id])
   category           TaxonomyTerm               @relation("ExpenseCategory", fields: [categoryId], references: [id])
   creator            User                       @relation("ExpenseRecordCreator", fields: [createdById], references: [id])
@@ -441,6 +447,7 @@ model ExpenseRecord {
   tags               ExpenseRecordTag[]
 
   @@index([spaceId, status, occurredOn, id])
+  @@index([importBatchId])
   @@map("expense_records")
 }
 
@@ -988,4 +995,37 @@ model MilestoneRecipient {
   @@id([milestoneId, userId])
   @@index([userId, celebratedAt])
   @@map("milestone_recipients")
+}
+
+enum ImportSourceKind {
+  CSV
+}
+
+/// Import P1 (docs/superpowers/specs/2026-12-15-phase-import-p1-design.md §8): one import into a personal space.
+/// payload_hash/response make a resend of the same request_id return the first result; undo_request_id/undo_response
+/// do the same for the undo.
+model ImportBatch {
+  id            String           @id @default(uuid()) @db.Uuid
+  spaceId       String           @map("space_id") @db.Uuid
+  actorId       String           @map("actor_id") @db.Uuid
+  sourceKind    ImportSourceKind @map("source_kind")
+  sourceName    String           @map("source_name") @db.VarChar(200)
+  rowCount      Int              @map("row_count")
+  totalMinor    BigInt           @map("total_minor")
+  requestId     String           @map("request_id") @db.Uuid
+  payloadHash   String           @map("payload_hash") @db.VarChar(64)
+  response      Json
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  undoneAt      DateTime?        @map("undone_at") @db.Timestamptz(6)
+  undoneById    String?          @map("undone_by_id") @db.Uuid
+  undoRequestId String?          @map("undo_request_id") @db.Uuid
+  undoResponse  Json?            @map("undo_response")
+  space         FinancialSpace   @relation(fields: [spaceId], references: [id])
+  actor         User             @relation("ImportBatchActor", fields: [actorId], references: [id])
+  undoneBy      User?            @relation("ImportBatchUndoer", fields: [undoneById], references: [id])
+  expenses      ExpenseRecord[]
+
+  @@unique([spaceId, requestId])
+  @@index([spaceId, createdAt])
+  @@map("import_batches")
 }
