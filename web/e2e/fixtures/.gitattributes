@@ -1,0 +1,2 @@
+# Keep the fixtures byte-for-byte (BOM, CRLF, Big5).
+*.csv -text

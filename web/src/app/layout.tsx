@@ -27,13 +27,13 @@ export default async function RootLayout({
 }>) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   const { adventureLog, auth, avatar, brand, celebration, common, drafts, expenseForm, groups, home, invite, language, landing,
-    nav, personal, pooled, pwa, routeState, settings, settlement, shared, shell, tasks, taxonomy } = messages;
+    nav, personal, personalImport, pooled, pwa, routeState, settings, settlement, shared, shell, tasks, taxonomy } = messages;
   return (
     <html lang={htmlLang(locale)}>
       <body>
         <NextIntlClientProvider messages={{
-          adventureLog, auth, avatar, brand, celebration, common, drafts, expenseForm, groups, home, invite, language, personal, pooled,
-          pwa, routeState, settings, settlement, shared, shell, tasks, taxonomy,
+          adventureLog, auth, avatar, brand, celebration, common, drafts, expenseForm, groups, home, invite, language, personal,
+          personalImport, pooled, pwa, routeState, settings, settlement, shared, shell, tasks, taxonomy,
           nav: { home: nav.home, chests: nav.chests, parties: nav.parties, quests: nav.quests,
             settings: nav.settings, comingSoon: nav.comingSoon, header: { label: nav.header.label } },
           landing: {

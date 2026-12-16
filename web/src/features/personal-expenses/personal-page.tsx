@@ -2,6 +2,7 @@
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { appFetch } from '@/shared/api/app-fetch';
 import { expenseMutationSchema, personalMonthSchema, personalReferenceMutationSchema, type ExpenseMutation, type PersonalMonthEntry, type PersonalReferenceEntry, type PersonalReferenceMutation } from '@/shared/api/personal-expense-contracts';
@@ -188,7 +189,9 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
         </div>
         <div><h2 id="personal-breakdown-title">{t('breakdown')}</h2>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{category.category_name}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
       </PixelNotebook>
-      <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><PixelButton emphasis="primary" disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div>
+      <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><div className="personal-record-actions">{writable
+          ? <Link className="pixel-button" data-emphasis="secondary" data-focus-ring="visible" href={`/app/personal/import?space=${space.id}`}>{t('importExpenses')}</Link>
+          : <PixelButton emphasis="secondary" disabled>{t('importExpenses')}</PixelButton>}<PixelButton emphasis="primary" disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div></div>
         {!online && <NotebookOfflineNotice />}
         <ul className="notebook-list personal-records">{monthData.items.map(record => {
           // U8: a manual expense in an open chest is edited by clicking its row; delete lives in the edit dialog.

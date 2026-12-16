@@ -31,3 +31,5 @@
 .personal-month > .pixel-button { line-height: 1.2; min-width: 0; padding-block: .25rem; }
 @media (min-width: 30rem) { .personal-month { grid-template-areas: 'previous field next'; grid-template-columns: auto minmax(8rem, 1fr) auto; } }
 @media (min-width: 60rem) { .personal-controls { grid-template-columns: 2fr 1fr; } .personal-summary { grid-template-columns: 1fr 1fr; } .personal-page { padding: 2rem; } }
+/* Import P1: the record notebook's actions, "Import expenses" (secondary) before "Record an expense" (primary). */
+.personal-record-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; }
