@@ -36,7 +36,7 @@
 
 1. **E 的比對區域**（兩邊都算，取聯集）：
    - `[top, max(兩邊 E 的下緣))` × E 的左右範圍；
-   - E 自己的繪製外溢：每一層非 inset 的 `box-shadow`（平移 x、y，再往外擴 `spread＋ceil(1.5×blur)`）、可見 `outline`（`width＋offset`），用 `getComputedStyle` 算；
+   - E 自己和 E 裡面所有元素的繪製外溢（2026-12-16 匯入 P1 補寫：E 內新按鈕的落影畫到 E 外，也算 E）：每一層非 inset 的 `box-shadow`（平移 x、y，再往外擴 `spread＋ceil(1.5×blur)`）、可見 `outline`（`width＋offset`），用 `getComputedStyle` 算；
    - E 內每個文字節點用 `Range.getClientRects()` 量出的矩形，四邊各往外擴 2 px（字形可能畫出文字框外，例如 V、W）。
 2. **墊高**：E 的高度有變時，**較矮的那一邊**在 E 上把 `margin-bottom` 加 `|Δ|`，用小數、不四捨五入，寫成 `calc(<原值> + <小數>px)`。
    - **永遠不用負 margin**：較高那一邊的 E 內容會蓋到被拉上來的內容；

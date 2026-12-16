@@ -721,3 +721,11 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Pooled correction targets use the localised day; the month field has a `max`; two unused strings are removed.
 - Pixel standard §5.7: when the change itself moves where things scroll to, compare after aligning the scroll position.
 - Later: clear "unsent input" only after a successful submit (settings has no draft); the taxonomy rename field is outside a form; two old e2e specs still look for removed text 「回到 mimic 入口頁」.
+
+### Import P1 (CSV) — 2026-12-16
+
+- My chest gets an "import" button next to "add expense"; on phones the two buttons move under the heading.
+- CSV is parsed only in the browser (UTF-8/Big5, Minguo dates, header detection that tolerates an empty last column). The server classifies (your history → keywords → uncategorised), flags possible duplicates, writes a batch all-or-nothing, and can undo a batch within 30 days.
+- Existing expense responses do not expose `import_batch_id`: the web's strict response schemas would reject an unknown field while an older web runs against a newer API.
+- Pixel standard §4.1: overflow of elements inside E (a new button's drop shadow) counts as E.
+- Later: show which rows failed when a whole batch is rejected (the BFF passes only the error code); category names are not localised in en/ja on the personal page (existing); negative refund rows show the amount without a minus sign.
