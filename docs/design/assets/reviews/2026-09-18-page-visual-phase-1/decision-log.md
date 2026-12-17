@@ -729,3 +729,11 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Existing expense responses do not expose `import_batch_id`: the web's strict response schemas would reject an unknown field while an older web runs against a newer API.
 - Pixel standard §4.1: overflow of elements inside E (a new button's drop shadow) counts as E.
 - Later: show which rows failed when a whole batch is rejected (the BFF passes only the error code); category names are not localised in en/ja on the personal page (existing); negative refund rows show the amount without a minus sign.
+
+### Fix round 4 — 2026-12-18
+
+- Category and tag names follow the interface language: the web now sends `locale` to the taxonomy API, and the personal month list maps `category_name` through the localised terms. No API change.
+- A rejected import batch marks the rejected rows in red, unticks them and scrolls to the first; refund rows show a minus sign.
+- PWA update: a submitted form counts as saved only after success (`mimic:form-saved`); a failed save keeps the update button disabled. The taxonomy rename field is a form.
+- Railway: `mimic-api` also watches `/ops/backup/**` (applied by hand); after a red CI, use "Deploy Latest Commit".
+- Later: Home recent categories still follow the account language; four `polish-phase-2e` expectations predate Phase G; the category picker shows "Uncategorised" twice.
