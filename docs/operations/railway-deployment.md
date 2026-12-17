@@ -180,6 +180,21 @@ There are no trace-rate variables: Mimic Sentry telemetry is error-only. Do not 
    Require green CI before enabling GitHub autodeploy. Keep Production
    autodeploy disabled and require explicit approval.
 
+### Watch paths and skipped deploys
+
+- `mimic-api` watches `/backend/**` and `/ops/backup/**`. The backup and
+  restore table list in `ops/backup/` is tied to the backend schema, so a
+  commit that only changes `ops/backup/` must still redeploy the API.
+- `mimic-web` watches `/web/**`.
+- With "wait for CI", Railway skips the deploy of a commit whose CI failed,
+  and it does not deploy that commit later. If the next commit only touches
+  paths a service does not watch, that service stays on the older deployment.
+  After a CI failure is fixed, open each affected service in Railway and run
+  **Deploy Latest Commit**, then confirm the deployment SHA matches `main`.
+- `.railway/railway.ts` is applied by hand. A watch-path change takes effect
+  only after a reviewed `railway config plan` / `railway config apply` (or the
+  same edit in the service's Settings → Build → Watch Paths in the Railway UI).
+
 ## Staging verification gate
 
 Set the Web origin only in the operator shell, then run:

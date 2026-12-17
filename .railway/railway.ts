@@ -27,7 +27,9 @@ export default defineRailway((context) => {
     build: {
       builder: "DOCKERFILE",
       dockerfilePath: "Dockerfile",
-      watchPatterns: ["/backend/**"],
+      // The backup/restore table list in ops/backup is tied to the backend schema, so an ops-only fix must
+      // still redeploy the API.
+      watchPatterns: ["/backend/**", "/ops/backup/**"],
     },
     preDeploy: "npm run prisma:migrate:deploy",
     healthcheck: "/api/v1/health/ready",

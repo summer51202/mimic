@@ -66,7 +66,7 @@ for (const environmentName of ["staging", "production"]) {
     });
     assert.equal(api.build?.builder, "DOCKERFILE");
     assert.equal(api.build?.dockerfilePath, "Dockerfile");
-    assert.deepEqual(api.build?.watchPatterns, ["/backend/**"]);
+    assert.deepEqual(api.build?.watchPatterns, ["/backend/**", "/ops/backup/**"]);
     assert.deepEqual(api.deploy?.preDeployCommand, ["npm run prisma:migrate:deploy"]);
     assert.equal(api.deploy?.healthcheckPath, "/api/v1/health/ready");
     assert.equal(api.deploy?.restartPolicyType, "ON_FAILURE");
