@@ -4,6 +4,7 @@ import {
   ApiConfigurationError,
   ApiUnavailableError,
   mapApiError,
+  readRowErrors,
 } from "./errors";
 import { ApiContractError, readEnvelope } from "./read-envelope";
 
@@ -65,7 +66,10 @@ export async function requestToApi<T>(
   const payload = await readJson(response);
 
   if (!response.ok) {
-    throw mapApiError(response.status, readErrorCode(payload));
+    const error = mapApiError(response.status, readErrorCode(payload));
+    const rows = readRowErrors(payload);
+    if (rows) error.rows = rows;
+    throw error;
   }
 
   return readEnvelope<T>(payload);

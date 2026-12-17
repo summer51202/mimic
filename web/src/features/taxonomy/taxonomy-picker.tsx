@@ -1,5 +1,6 @@
 "use client";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { resolveLocale } from '@/i18n/config';
 import { useEffect, useRef, useState } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
 import { taxonomyPickerSchema, taxonomyTermSchema, type TaxonomyPickerResult, type TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
@@ -16,6 +17,7 @@ export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCatego
   onCategoryNameChange?: (name: string) => void;
 }) {
   const t = useTranslations();
+  const locale = resolveLocale(useLocale());
   const [categoryResult, setCategories] = useState<TaxonomyPickerResult>();
   const [tagResult, setTags] = useState<TaxonomyPickerResult>();
   const [search, setSearch] = useState('');
@@ -27,12 +29,12 @@ export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCatego
     let active = true;
     const params = categoryId ? `&category_id=${encodeURIComponent(categoryId)}` : '';
     void Promise.all(['CATEGORY', 'TAG'].map(async kind => {
-      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${spaceId}/taxonomy?kind=${kind}${params}`, { method: 'GET' });
+      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${spaceId}/taxonomy?kind=${kind}${params}&locale=${locale}`, { method: 'GET' });
       return taxonomyPickerSchema.parse(response.data);
     })).then(([categories, tags]) => { if (active) { setCategories(categories); setTags(tags); setError(''); } })
       .catch(() => { if (active) setError(t('taxonomy.readFailed')); });
     return () => { active = false; };
-  }, [spaceId, categoryId, t]);
+  }, [spaceId, categoryId, locale, t]);
   function label(id: string, name: string, result: TaxonomyPickerResult) {
     const hint = result.recent_ids.includes(id) ? t('taxonomy.recent') : result.frequent_ids.includes(id) ? t('taxonomy.frequent') : result.context_ids.includes(id) ? t('taxonomy.suggested') : '';
     return hint ? t('taxonomy.itemHint', { name, hint }) : name;

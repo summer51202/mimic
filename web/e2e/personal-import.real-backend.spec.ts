@@ -115,3 +115,57 @@ test('CSV import writes a batch to the month list and undo removes it', async ({
   await expect(page.getByRole('button', { name: '編輯 測試加油站', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '編輯 測試書店', exact: true })).toHaveCount(0);
 });
+
+// Fix round 4: a whole batch the server refuses marks the refused rows, unticks them and scrolls to the first one.
+test('a refused batch marks the rows that need fixing', async ({ page, context }, testInfo) => {
+  const base = process.env.MIMIC_API_BASE_URL;
+  if (!base || !['localhost', '127.0.0.1'].includes(new URL(base).hostname)) throw new Error('A local backend is required for import acceptance');
+  await requireBackend();
+  await signInWithApiSession(context, uniqueAccounts(testInfo).owner);
+  await page.goto('/app/personal');
+  await page.getByRole('button', { name: '新增寶箱', exact: true }).click();
+  await page.getByLabel('寶箱名稱').fill('匯入失敗測試');
+  await clickHydrated(page.getByRole('button', { name: '建立個人寶箱', exact: true }));
+  await expect(page).toHaveURL(/space=/);
+  const spaceId = await page.getByLabel('目前寶箱').inputValue();
+  const call = (path: string, body: unknown) => page.evaluate(async ({ path, body }) => {
+    const { token } = await (await fetch('/api/auth/csrf')).json() as { token: string };
+    const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': token }, body: JSON.stringify(body) });
+    return (await response.json()) as { data: { id: string; version: number } };
+  }, { path, body });
+  const term = (await call('/api/app/me/taxonomy', { kind: 'CATEGORY', name: '暫用類別' })).data;
+
+  await page.goto(`/app/personal/import?space=${spaceId}`);
+  await expect.poll(() => page.getByTestId('import-file').evaluate(node => Object.keys(node).some(key => key.startsWith('__reactProps')))).toBe(true);
+  await page.getByTestId('import-file').setInputFiles(fixture('import-utf8.csv'));
+  await page.getByRole('button', { name: '整理成清單', exact: true }).click();
+  await expect(page.getByLabel('匯入「捷運儲值」')).toBeChecked();
+  await page.getByRole('button', { name: '修改「捷運儲值」', exact: true }).click();
+  await page.locator('.import-item__editor').getByLabel('類別').selectOption(term.id);
+  await page.getByRole('button', { name: '修改「捷運儲值」', exact: true }).click();
+  await call(`/api/app/me/taxonomy/${term.id}/archive`, { version: term.version });
+
+  const bar = page.getByRole('region', { name: '匯入摘要' });
+  const write = page.waitForResponse(response => response.url().endsWith(`/spaces/${spaceId}/personal-imports`) && response.request().method() === 'POST');
+  await clickHydrated(bar.getByRole('button', { name: '匯入', exact: true }));
+  expect((await write).status()).toBe(400);
+  await expect(bar.getByRole('alert')).toHaveText('有 1 筆需要修正。標成紅色的帳目已取消勾選，修改後再匯入。');
+  const refused = page.locator('li.import-item', { hasText: '捷運儲值' });
+  await expect(refused).toHaveAttribute('data-rejected', 'true');
+  await expect(refused.getByText('沒通過匯入檢查，請修改這筆')).toBeVisible();
+  await expect(page.getByLabel('匯入「捷運儲值」')).not.toBeChecked();
+  await expect(page.getByLabel('匯入「捷運儲值」')).toBeDisabled();
+  await expect(page.getByLabel('匯入「全家便利商店 測試店」')).toBeChecked();
+  await expect(refused).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('import-refused.png'), fullPage: true });
+
+  // Fixing the row (back to uncategorized) clears the mark; the rest imports.
+  await page.getByRole('button', { name: '修改「捷運儲值」', exact: true }).click();
+  await page.locator('.import-item__editor').getByLabel('類別').selectOption({ label: '未分類' });
+  await expect(refused).not.toHaveAttribute('data-rejected');
+  await page.getByLabel('匯入「捷運儲值」').check();
+  const retry = page.waitForResponse(response => response.url().endsWith(`/spaces/${spaceId}/personal-imports`) && response.request().method() === 'POST');
+  await clickHydrated(bar.getByRole('button', { name: '匯入', exact: true }));
+  expect((await retry).ok()).toBe(true);
+  await expect(page.getByRole('heading', { name: '已匯入 3 筆帳目' })).toBeVisible();
+});

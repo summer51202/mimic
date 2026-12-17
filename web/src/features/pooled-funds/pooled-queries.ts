@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
+import { taxonomyLocaleParam } from '@/shared/i18n/taxonomy-locale';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { groupDetailSchema, memberSchema } from '@/shared/api/domain-contracts';
 import { ApiError } from '@/shared/api/errors';
@@ -23,13 +24,14 @@ export async function loadPooledWorkspace(spaceId: string) {
   if (space.access !== 'PARTICIPANT' || space.mode !== 'POOLED_FUND' || !space.group_id) {
     throw new ApiError(404, 'SPACE_NOT_FOUND');
   }
+  const localeParam = await taxonomyLocaleParam();
   const [workspace, participants, group, members, categories, tags] = await Promise.all([
     authenticatedServerApi(`/spaces/${spaceId}/pooled-funds/workspace`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/participants`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${space.group_id}`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${space.group_id}/members`, { method: 'GET' }),
-    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true`, { method: 'GET' }),
-    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true`, { method: 'GET' }),
+    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true${localeParam}`, { method: 'GET' }),
+    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
   ]);
   const categoryPicker = taxonomyPickerSchema.parse(categories);
   const tagPicker = taxonomyPickerSchema.parse(tags);

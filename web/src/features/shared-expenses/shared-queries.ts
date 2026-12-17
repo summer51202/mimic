@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
+import { taxonomyLocaleParam } from '@/shared/i18n/taxonomy-locale';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { groupDetailSchema, memberSchema } from '@/shared/api/domain-contracts';
 import { ApiError } from '@/shared/api/errors';
@@ -31,18 +32,19 @@ export async function loadSharedWorkspace(spaceId: string) {
     throw new ApiError(404, 'SPACE_NOT_FOUND');
   }
   const groupId = space.group_id;
+  const localeParam = await taxonomyLocaleParam();
   const [participants, group, members, categories, tags, expenses, summary, batches, corrections, personalSpaces, personalTags] = await Promise.all([
     authenticatedServerApi(`/spaces/${spaceId}/participants`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${groupId}`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${groupId}/members`, { method: 'GET' }),
-    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true`, { method: 'GET' }),
-    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true`, { method: 'GET' }),
+    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true${localeParam}`, { method: 'GET' }),
+    authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/shared-expenses`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/shared-expenses/summary`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/shared-settlements`, { method: 'GET' }),
     loadSharedCorrections(suffix => authenticatedServerApi(`/spaces/${spaceId}/shared-corrections${suffix}`, { method: 'GET' })),
     authenticatedServerApi('/me/spaces', { method: 'GET' }),
-    authenticatedServerApi('/me/taxonomy?kind=TAG&include_inactive=true', { method: 'GET' }),
+    authenticatedServerApi(`/me/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
   ]);
   const categoryPicker = taxonomyPickerSchema.parse(categories);
   const tagPicker = taxonomyPickerSchema.parse(tags);

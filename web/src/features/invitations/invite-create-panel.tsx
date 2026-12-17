@@ -11,6 +11,7 @@ import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelField } from "@/shared/ui/pixel-field";
 import { PixelFrame } from "@/shared/ui/pixel-frame";
 import { PixelNotice } from "@/shared/ui/pixel-notice";
+import { markFormSaved } from "@/shared/pwa/form-dirty";
 
 import { inviteErrorKey, type InviteErrorCode } from "./invite-errors";
 import { InviteSharePanel } from "./invite-share-panel";
@@ -34,6 +35,7 @@ export function InviteCreatePanel({ groupId, onCreated }: InviteCreatePanelProps
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
 
     if (pending) {
       return;
@@ -58,6 +60,7 @@ export function InviteCreatePanel({ groupId, onCreated }: InviteCreatePanelProps
       );
 
       setInvite(result.data);
+      markFormSaved(form);
       onCreated?.(result.data);
     } catch (caught) {
       if (caught instanceof ZodError) {

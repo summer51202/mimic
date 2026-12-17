@@ -26,6 +26,20 @@ describe("server API boundary", () => {
     vi.restoreAllMocks();
   });
 
+  it("keeps the refused rows of a batch error and drops malformed ones (fix round 4)", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ message: "IMPORT_ROWS_INVALID", statusCode: 400,
+      rows: [{ index: 0, code: "TAXONOMY_SELECTION_INVALID" }, { index: 3, code: "EXPENSE_DATE_INVALID" }] }, { status: 400 }));
+    const refused = await requestToApi("/spaces/s/personal-imports", { body: {}, method: "POST" }).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(ApiError);
+    expect(refused).toMatchObject({ code: "IMPORT_ROWS_INVALID", rows: [
+      { index: 0, code: "TAXONOMY_SELECTION_INVALID" }, { index: 3, code: "EXPENSE_DATE_INVALID" }] });
+
+    fetchMock.mockResolvedValueOnce(jsonResponse({ message: "IMPORT_ROWS_INVALID", rows: [{ index: -1, code: "X" }] }, { status: 400 }));
+    const malformed = await requestToApi("/spaces/s/personal-imports", { body: {}, method: "POST" }).catch((error: unknown) => error);
+    expect(malformed).toMatchObject({ code: "IMPORT_ROWS_INVALID" });
+    expect((malformed as ApiError).rows).toBeUndefined();
+  });
+
   it("uses the development API base URL fallback and normalizes paths", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ data: { ok: true } }));
 

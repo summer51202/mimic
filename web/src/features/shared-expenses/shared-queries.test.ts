@@ -4,6 +4,7 @@ import { listGroupSharedSpaces, loadSharedWorkspace } from './shared-queries';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/shared/api/authenticated-server-api', () => ({ authenticatedServerApi: vi.fn() }));
+vi.mock('@/shared/i18n/taxonomy-locale', () => ({ taxonomyLocaleParam: async () => '&locale=ja' }));
 const spaceId = '10000000-0000-4000-8000-000000000001';
 const groupId = '10000000-0000-4000-8000-000000000002';
 const userId = '10000000-0000-4000-8000-000000000003';
@@ -31,7 +32,7 @@ describe('shared server queries', () => {
     vi.mocked(authenticatedServerApi).mockImplementation(async path => {
       if (path === `/spaces/${spaceId}`) return participantSpace;
       if (path === '/me/spaces') return [personalSpace];
-      if (path === '/me/taxonomy?kind=TAG&include_inactive=true') return [privateTag];
+      if (path === '/me/taxonomy?kind=TAG&include_inactive=true&locale=ja') return [privateTag];
       if (path.endsWith('/participants')) return [{ id: userId, user_id: userId, display_name: '阿明', role: 'MANAGER', effective_from: '2026-09-01', effective_to: null, avatar_class: null }];
       if (path === `/groups/${groupId}`) return { id: groupId, name: '旅伴', group_type: 'GROUP', default_currency: 'TWD', status: 'ACTIVE', role: 'owner', current_user_id: userId };
       if (path.endsWith('/members')) return [{ user_id: userId, display_name: '阿明', mimic_id: 'MIMIC-2345-6789', role: 'owner', status: 'active', avatar_class: null }];
@@ -48,6 +49,10 @@ describe('shared server queries', () => {
     expect(result.personalTags).toEqual([privateTag]);
     expect(result.summary.positions[0].amount_minor).toBe('0');
     expect(vi.mocked(authenticatedServerApi).mock.calls[0][0]).toBe(`/spaces/${spaceId}`);
+    // Fix round 4: system terms follow the interface language.
+    expect(vi.mocked(authenticatedServerApi).mock.calls.map(call => call[0]).filter(path => path.includes('/taxonomy')))
+      .toEqual([`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true&locale=ja`,
+        `/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true&locale=ja`, '/me/taxonomy?kind=TAG&include_inactive=true&locale=ja']);
   });
 
   it('rejects invalid IDs, wrong modes and malformed finance instead of inventing empties', async () => {

@@ -789,7 +789,8 @@
       "errors": {
         "offline": "You’re offline, so nothing was imported. The list stays on this device.",
         "rows": "Some expenses didn’t pass the check (for example, a date is now after today or a category was archived). Check the list and import again.",
-        "unconfirmed": "We couldn’t confirm the import. The list is still here; pressing “Import” again won’t import anything twice."
+        "unconfirmed": "We couldn’t confirm the import. The list is still here; pressing “Import” again won’t import anything twice.",
+        "rowsCount": "{count, plural, one {# expense needs} other {# expenses need}} fixing. The rows marked in red were unticked; edit them, then import again."
       },
       "include": "Import “{title}”",
       "untitled": "(No name)",
@@ -821,7 +822,8 @@
         "deposit": "This row is a deposit",
         "fileDuplicate": "Same as another row in the file",
         "existingDuplicate": "May already be in the chest",
-        "truncated": "Name was over 200 characters and was shortened"
+        "truncated": "Name was over 200 characters and was shortened",
+        "rejected": "Didn’t pass the import check; edit this row"
       },
       "duplicateOf": "Already recorded: “{title}” {amount} ({date})",
       "editLabel": "Edit “{title}”",

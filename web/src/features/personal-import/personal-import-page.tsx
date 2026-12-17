@@ -11,7 +11,7 @@ import { useToast } from '@/shared/ui/pixel-toast';
 import { UNCATEGORIZED_CATEGORY_ID } from '../expense-form/more-values';
 import { useOnline } from '../personal-expenses/use-online';
 import { decodeCsv, detectHeaderRow, IMPORT_ENCODINGS, IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv, tableFrom, type ImportEncoding } from './csv-read';
-import { applyPreview, buildCandidates, filterCandidates, hasError, selectedTotal, writeRows, type BuildResult, type ImportCandidate, type ImportFilter } from './import-candidates';
+import { applyPreview, buildCandidates, filterCandidates, hasError, markRejected, selectedTotal, sentCandidates, writeRows, type BuildResult, type ImportCandidate, type ImportFilter } from './import-candidates';
 import { ImportHistory, undoErrorKey, useImportUndo } from './import-history';
 import { guessMapping, templateKey, type ImportMapping } from './import-mapping';
 import type { ImportPageData } from './import-queries';
@@ -52,6 +52,8 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [restored, setRestored] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  // Fix round 4: after a refused batch, bring the first refused row into view.
+  const [reveal, setReveal] = useState<{ row: number } | null>(null);
   const [bulkCategory, setBulkCategory] = useState(UNCATEGORIZED_CATEGORY_ID);
   const [busy, setBusy] = useState<'preview' | 'import' | null>(null);
   const [reviewError, setReviewError] = useState<string | null>(null);
@@ -73,6 +75,9 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
     return () => { active = false; };
   }, [space.id, writable]);
   useEffect(() => { if (draft && step === 'review') saveDraft(space.id, draft); }, [draft, space.id, step]);
+  useEffect(() => {
+    if (reveal) document.getElementById(`import-item-${reveal.row}`)?.scrollIntoView({ block: 'center' });
+  }, [reveal]);
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
     heading.current?.focus({ preventScroll: true });
@@ -150,6 +155,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   async function submit() {
     if (!draft || busy) return;
     const rows = writeRows(draft.candidates);
+    const sent = sentCandidates(draft.candidates);
     if (!rows.length) return;
     if (!online) { setReviewError(t('review.errors.offline')); return; }
     const fingerprint = JSON.stringify([draft.fileName, rows]);
@@ -169,6 +175,15 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
     } catch (caught) {
       const code = caught instanceof AppClientError ? caught.code : '';
       if (code === 'IDEMPOTENCY_KEY_REUSED') setDraft(current => current ? { ...current, attempt: null } : current);
+      const refusedIndexes = code === 'IMPORT_ROWS_INVALID' && caught instanceof AppClientError ? caught.rows?.map(row => row.index) ?? [] : [];
+      const marked = markRejected(draft.candidates, sent, refusedIndexes);
+      if (marked.rows.length) {
+        setDraft(current => current ? { ...current, candidates: markRejected(current.candidates, sent, refusedIndexes).candidates,
+          filter: current.filter === 'uncategorized' ? 'attention' : current.filter } : current);
+        setOpen(null); setReveal({ row: marked.rows[0] });
+        setReviewError(t('review.errors.rowsCount', { count: marked.rows.length }));
+        return;
+      }
       setReviewError(code === 'IMPORT_ROWS_INVALID' ? t('review.errors.rows') : code === 'SPACE_ARCHIVED' ? t('archived') : t('review.errors.unconfirmed'));
     } finally { setBusy(null); }
   }

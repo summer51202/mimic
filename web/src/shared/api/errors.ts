@@ -1,15 +1,44 @@
 export type ApiErrorCode = string;
 
+/** Fix round 4: a batch write that failed names its rows (`index` is the position in the sent array). */
+export interface ApiRowError {
+  index: number;
+  code: ApiErrorCode;
+}
+
 export class ApiError extends Error {
   readonly name: string = "ApiError";
   readonly status: number;
   readonly code: ApiErrorCode;
+  rows?: ApiRowError[];
 
   constructor(status: number, code: ApiErrorCode, message?: string) {
     super(message ?? code);
     this.status = status;
     this.code = code;
   }
+}
+
+const ROW_ERROR_LIMIT = 2000;
+
+/** Reads `rows: [{ index, code }]` from an error body; anything malformed is dropped, never thrown. */
+export function readRowErrors(value: unknown): ApiRowError[] | undefined {
+  if (!isRecord(value) || !Array.isArray(value.rows) || value.rows.length === 0 || value.rows.length > ROW_ERROR_LIMIT) {
+    return undefined;
+  }
+
+  const rows: ApiRowError[] = [];
+
+  for (const row of value.rows) {
+    if (!isRecord(row) || !Number.isSafeInteger(row.index) || (row.index as number) < 0
+      || typeof row.code !== "string" || row.code.trim().length === 0) {
+      return undefined;
+    }
+
+    rows.push({ index: row.index as number, code: sanitizeErrorCode(row.code) });
+  }
+
+  return rows;
 }
 
 export class ApiConfigurationError extends Error {

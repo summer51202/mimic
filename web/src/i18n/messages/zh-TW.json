@@ -789,7 +789,8 @@
       "errors": {
         "offline": "目前離線，還沒匯入。清單會保留在這個裝置。",
         "rows": "有帳目沒通過檢查（例如日期已晚於今天，或類別已封存）。請檢查清單後再匯入。",
-        "unconfirmed": "還沒確認是否匯入成功。清單還在，再按一次「匯入」不會重複寫入。"
+        "unconfirmed": "還沒確認是否匯入成功。清單還在，再按一次「匯入」不會重複寫入。",
+        "rowsCount": "有 {count} 筆需要修正。標成紅色的帳目已取消勾選，修改後再匯入。"
       },
       "include": "匯入「{title}」",
       "untitled": "（沒有名稱）",
@@ -821,7 +822,8 @@
         "deposit": "這列是存入",
         "fileDuplicate": "和檔案裡另一列相同",
         "existingDuplicate": "寶箱裡可能已經記過",
-        "truncated": "名稱超過 200 字，已截斷"
+        "truncated": "名稱超過 200 字，已截斷",
+        "rejected": "沒通過匯入檢查，請修改這筆"
       },
       "duplicateOf": "已有「{title}」{amount}（{date}）",
       "editLabel": "修改「{title}」",

@@ -4,7 +4,10 @@ import { type FormEvent, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { render } from "@/test/render-with-intl";
+import { AppClientError, appFetch } from "@/shared/api/app-fetch";
+import { SettingsForm } from "@/features/settings/settings-form";
 import { PixelDialog } from "@/shared/ui/pixel-dialog";
+import { markFormSaved } from "./form-dirty";
 
 // Fix round 3: the update button was disabled for good after the reader only moved around (a
 // controlled select keeps `defaultSelected`, and nothing re-read the state after a submit, a dialog
@@ -16,6 +19,11 @@ vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   usePathname: () => pathname.value,
 }));
+vi.mock("@/shared/api/app-fetch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api/app-fetch")>()),
+  appFetch: vi.fn(),
+}));
+const appFetchMock = vi.mocked(appFetch);
 vi.mock("@serwist/window", () => ({
   Serwist: class {
     addEventListener() {}
@@ -29,6 +37,7 @@ beforeEach(() => {
   vi.stubEnv("NODE_ENV", "production");
   vi.resetModules();
   skipWaiting.mockReset();
+  appFetchMock.mockReset();
   pathname.value = "/app";
   delete window.serwist;
   Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { controller: {} } });
@@ -39,7 +48,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 
 /** A page like Home / 我的寶箱: navigation controls outside any form, and the record dialog. */
-function Page({ onPage = true }: { onPage?: boolean }) {
+function Page({ onPage = true, saves = true }: { onPage?: boolean; saves?: boolean }) {
   const [chest, setChest] = useState("a");
   const [month, setMonth] = useState("2026-12");
   const [open, setOpen] = useState(false);
@@ -57,7 +66,7 @@ function Page({ onPage = true }: { onPage?: boolean }) {
       <option value="a">A</option><option value="b">B</option>
     </select></label>
     <label>month<input type="month" value={month} onChange={(event) => setMonth(event.target.value)} /></label>
-    <form aria-label="profile" onSubmit={(event) => event.preventDefault()}>
+    <form aria-label="profile" onSubmit={(event) => { event.preventDefault(); if (saves) markFormSaved(event.currentTarget); }}>
       <label>name<input value={name} onChange={(event) => setName(event.target.value)} /></label>
       <label>ignored<input data-dirty-ignore="" defaultValue="" /></label>
       <button type="submit">save profile</button>
@@ -72,9 +81,9 @@ function Page({ onPage = true }: { onPage?: boolean }) {
   </main>;
 }
 
-async function renderApp(onPage = true) {
+async function renderApp(onPage = true, saves = true) {
   const { RegisterServiceWorker } = await import("./register-service-worker");
-  const view = (page: boolean) => <><Page onPage={page} /><RegisterServiceWorker /></>;
+  const view = (page: boolean) => <><Page onPage={page} saves={saves} /><RegisterServiceWorker /></>;
   let result!: ReturnType<typeof render>;
   await act(async () => { result = render(view(onPage)); });
   await screen.findByRole("complementary");
@@ -147,6 +156,36 @@ describe("PWA update notice and unsent input", () => {
     await user.click(screen.getByRole("button", { name: "save profile" }));
     await expectReady();
     await user.type(screen.getByLabelText("name"), "?");
+    await expectHeld();
+  });
+
+  // Fix round 4: a submit alone no longer frees the notice; only a successful send does.
+  it("keeps holding a page form whose send did not succeed", async () => {
+    const user = userEvent.setup();
+    await renderApp(true, false);
+    await user.type(screen.getByLabelText("name"), "!");
+    await expectHeld();
+    await user.click(screen.getByRole("button", { name: "save profile" }));
+    await expectHeld();
+  });
+
+  it("holds after the settings page fails to save, and frees once it saves", async () => {
+    const user = userEvent.setup();
+    const { RegisterServiceWorker } = await import("./register-service-worker");
+    const profile = { id: "user-1", mimic_id: "MIMIC-2345-6789", email: "edward@example.com", display_name: "Edward",
+      locale: "zh-TW", timezone: "Asia/Taipei", avatar_class: null, avatar_prompt_dismissed: false };
+    await act(async () => { render(<><SettingsForm profile={profile} /><RegisterServiceWorker /></>); });
+    await screen.findByRole("complementary");
+    await user.type(screen.getByLabelText("顯示名稱"), " Lee");
+    await expectHeld();
+    appFetchMock.mockRejectedValueOnce(new AppClientError(503, "UPSTREAM_UNAVAILABLE"));
+    await user.click(screen.getByRole("button", { name: "儲存變更" }));
+    await waitFor(() => expect(appFetchMock).toHaveBeenCalledTimes(1));
+    await expectHeld();
+    appFetchMock.mockResolvedValueOnce({ data: { ...profile, display_name: "Edward Lee" } });
+    await user.click(screen.getByRole("button", { name: "儲存變更" }));
+    await expectReady();
+    await user.type(screen.getByLabelText("顯示名稱"), "!");
     await expectHeld();
   });
 

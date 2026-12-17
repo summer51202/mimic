@@ -7,8 +7,9 @@ import type { ImportMapping } from './import-mapping';
  */
 export type ImportFlag =
   | 'date' | 'futureDate' | 'amount' | 'precision' | 'currency' | 'title'
-  | 'refund' | 'deposit' | 'fileDuplicate' | 'existingDuplicate' | 'truncated';
-export const ERROR_FLAGS: readonly ImportFlag[] = ['date', 'futureDate', 'amount', 'precision', 'currency', 'title'];
+  | 'refund' | 'deposit' | 'fileDuplicate' | 'existingDuplicate' | 'truncated' | 'rejected';
+/** `rejected`: the server refused the row in a failed batch (fix round 4); any edit clears it. */
+export const ERROR_FLAGS: readonly ImportFlag[] = ['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'rejected'];
 export type ImportSource = 'HISTORY' | 'KEYWORD' | 'NONE' | 'USER';
 
 export interface ImportCandidate {
@@ -161,9 +162,25 @@ export function selectedTotal(candidates: ImportCandidate[]) {
   return candidates.filter(candidate => candidate.checked).reduce((sum, candidate) => sum + BigInt(candidate.amount_minor || '0'), BigInt(0)).toString();
 }
 
+/** The candidates a write sends, in the order of the body rows. */
+export function sentCandidates(candidates: ImportCandidate[]) {
+  return candidates.filter(candidate => candidate.checked && !hasError(candidate));
+}
+
+/**
+ * Fix round 4: a whole-batch failure names the refused rows by their position in the sent array. Those candidates
+ * get the `rejected` error (unticked, shown red). Returns the updated list and the refused data rows, in list order.
+ */
+export function markRejected(candidates: ImportCandidate[], sent: ImportCandidate[], indexes: number[]) {
+  const refused = new Set(indexes.flatMap(index => sent[index] ? [sent[index].row] : []));
+  const next = candidates.map(candidate => refused.has(candidate.row)
+    ? { ...candidate, flags: [...new Set([...candidate.flags, 'rejected' as const])], checked: false } : candidate);
+  return { candidates: next, rows: next.filter(candidate => refused.has(candidate.row)).map(candidate => candidate.row) };
+}
+
 /** The write body rows (spec §7.2). */
 export function writeRows(candidates: ImportCandidate[]) {
-  return candidates.filter(candidate => candidate.checked && !hasError(candidate)).map(candidate => ({
+  return sentCandidates(candidates).map(candidate => ({
     occurred_on: candidate.occurred_on, title: displayTitle(candidate.title), amount_minor: candidate.amount_minor,
     category_id: candidate.category_id, tag_ids: candidate.tag_ids,
   }));

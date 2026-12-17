@@ -63,4 +63,21 @@ describe('ImportItem', () => {
     expect(screen.queryByText('沒有金額')).not.toBeInTheDocument();
     expect(tick).toBeEnabled();
   });
+
+  it('shows a refund row with a minus sign (fix round 4)', () => {
+    const table = tableFrom(parseCsv('交易日期,摘要,金額\n2026/12/01,測試午餐,120\n2026/12/02,測試退款,-200'), 0);
+    const refund = buildCandidates(table.rows, guessMapping(table.header, table.rows, today, 'TWD'), { today, currency: 'TWD', uncategorizedId: UNC }).candidates[1];
+    expect(refund.amount_minor).toBe('20000');
+    render(<Harness initial={refund} seen={[]} />);
+    expect(screen.getByText('-$200')).toHaveClass('import-item__amount');
+  });
+
+  it('marks a row the server refused in red and keeps it unticked (fix round 4)', () => {
+    const refused: ImportCandidate = { ...candidates()[0], flags: ['rejected'], checked: false };
+    render(<Harness initial={refused} seen={[]} />);
+    expect(screen.getByRole('checkbox', { name: '匯入「測試午餐」' })).toBeDisabled();
+    expect(screen.getByRole('listitem')).toHaveAttribute('data-rejected', 'true');
+    expect(screen.getByRole('listitem')).toHaveAttribute('id', `import-item-${refused.row}`);
+    expect(screen.getByText('沒通過匯入檢查，請修改這筆')).toHaveAttribute('data-tone', 'error');
+  });
 });

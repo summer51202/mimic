@@ -8,6 +8,7 @@ import { LanguageSettings } from "@/shared/i18n/language-switch";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelField } from "@/shared/ui/pixel-field";
 import { PixelNotice } from "@/shared/ui/pixel-notice";
+import { markFormSaved } from "@/shared/pwa/form-dirty";
 
 import { SettingsAvatar } from "./settings-avatar";
 import { displayNameSchema, type SettingsProfile } from "./settings-schema";
@@ -35,6 +36,7 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
 
     if (saving || loggingOut) {
       return;
@@ -60,6 +62,7 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
       });
       setDisplayName(result.data.display_name);
       setNotice({ message: "saved", variant: "success" });
+      markFormSaved(form);
     } catch (error) {
       setNotice({ message: profileErrorMessage(error), variant: "error" });
     } finally {

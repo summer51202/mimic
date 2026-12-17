@@ -45,6 +45,25 @@ describe("app route BFF forwarding", () => {
     );
   });
 
+  it("passes the rows of a refused batch through with the error code (fix round 4)", async () => {
+    const error = new ApiError(400, "IMPORT_ROWS_INVALID");
+    error.rows = [{ index: 2, code: "EXPENSE_DATE_INVALID" }];
+    authenticatedApiMock.mockRejectedValueOnce(error);
+    authenticatedApiMock.mockRejectedValueOnce(new ApiError(409, "SPACE_ARCHIVED"));
+    const send = () => forwardAppRoute(
+      requestWithCsrf({ body: { rows: [] }, csrfCookie: "csrf-token", csrfHeader: "csrf-token", method: "POST" }),
+      "/spaces/s/personal-imports",
+      { body: "json" },
+    );
+
+    const refused = await send();
+    expect(refused.status).toBe(400);
+    await expect(refused.json()).resolves.toEqual({
+      error: { code: "IMPORT_ROWS_INVALID", rows: [{ index: 2, code: "EXPENSE_DATE_INVALID" }] },
+    });
+    await expect((await send()).json()).resolves.toEqual({ error: { code: "SPACE_ARCHIVED" } });
+  });
+
   it("validates CSRF and forwards JSON mutation bodies", async () => {
     authenticatedApiMock.mockResolvedValueOnce({ id: "group_1" });
 

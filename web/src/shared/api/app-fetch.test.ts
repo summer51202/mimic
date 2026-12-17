@@ -8,6 +8,20 @@ afterEach(() => {
 });
 
 describe("appFetch", () => {
+  it("exposes the rows of a refused batch and ignores malformed ones (fix round 4)", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ token: "csrf" }))
+      .mockResolvedValueOnce(Response.json({ error: { code: "IMPORT_ROWS_INVALID", rows: [{ index: 1, code: "EXPENSE_DATE_INVALID" }, { index: "x" }] } }, { status: 400 }))
+      .mockResolvedValueOnce(Response.json({ token: "csrf" }))
+      .mockResolvedValueOnce(Response.json({ error: { code: "SPACE_ARCHIVED" } }, { status: 409 })));
+
+    const refused = await appFetch("/api/app/spaces/s/personal-imports", { method: "POST" }).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(AppClientError);
+    expect((refused as AppClientError).rows).toEqual([{ index: 1, code: "EXPENSE_DATE_INVALID" }]);
+    const archived = await appFetch("/api/app/spaces/s/personal-imports", { method: "POST" }).catch((error: unknown) => error);
+    expect((archived as AppClientError).rows).toBeUndefined();
+  });
+
   it("refreshes once with the original csrf token and retries with a fresh token", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

@@ -69,6 +69,8 @@
 .import-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .375rem .75rem; align-items: start; padding: .625rem .75rem;
   border: 2px solid var(--mimic-color-hud-dark); background: var(--mimic-color-surface-raised); }
 .import-item[data-checked="false"] { border-style: dashed; background: var(--mimic-color-surface); }
+/* Fix round 4: a row the server refused in a failed batch is outlined in the danger color. */
+.import-item[data-rejected] { border-style: solid; border-color: var(--mimic-color-board-danger); }
 .import-item__check { width: 1.375rem; height: 1.375rem; margin-top: .25rem; }
 .import-item__main { display: grid; gap: .375rem; min-width: 0; }
 .import-item__main p { margin: 0; }

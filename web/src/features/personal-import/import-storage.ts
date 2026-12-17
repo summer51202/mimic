@@ -37,7 +37,7 @@ export function saveTemplate(key: string, template: ImportTemplate) {
   } catch { /* storage full or blocked */ }
 }
 
-const flagSchema = z.enum(['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'refund', 'deposit', 'fileDuplicate', 'existingDuplicate', 'truncated']);
+const flagSchema = z.enum(['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'refund', 'deposit', 'fileDuplicate', 'existingDuplicate', 'truncated', 'rejected']);
 const candidateSchema = z.object({
   row: z.number().int(), occurred_on: z.string(), title: z.string(), amount_minor: z.string(), category_id: z.string(),
   tag_ids: z.array(z.string()), source: z.enum(['HISTORY', 'KEYWORD', 'NONE', 'USER']),

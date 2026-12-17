@@ -16,3 +16,18 @@ it('creates a private category and refreshes authoritative vocabulary', async ()
   await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   expect(mocks.call).toHaveBeenCalledWith('/api/app/me/taxonomy', expect.objectContaining({ method: 'POST', body: JSON.stringify({ kind: 'CATEGORY', name: '咖啡' }) }));
 });
+it('renames a private term from a form, so Enter sends it (fix round 4)', async () => {
+  const id = '30000000-0000-4000-8000-000000000001';
+  const term = { id, canonical_id: id, kind: 'CATEGORY' as const, scope: 'PERSONAL' as const, name: '咖啡', status: 'ACTIVE' as const, version: 3 };
+  mocks.call.mockReset();
+  mocks.call.mockResolvedValue({ data: { ...term, name: '手沖', version: 4 } });
+  const refresh = vi.fn();
+  render(<TaxonomyManager terms={[term]} onChanged={refresh} />);
+  await userEvent.selectOptions(screen.getByLabelText('管理自訂項目'), id);
+  const field = screen.getByLabelText('新名稱');
+  expect(field.closest('form')).not.toBeNull();
+  await userEvent.clear(field);
+  await userEvent.type(field, '手沖{Enter}');
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+  expect(mocks.call).toHaveBeenCalledWith(`/api/app/me/taxonomy/${id}`, expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ version: 3, name: '手沖' }) }));
+});

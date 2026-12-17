@@ -40,7 +40,8 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
   const nav = useTranslations('nav');
   const formatMoney = useFormatMoney();
   const formatDay = useFormatDay();
-  const locale = intlLocale(resolveLocale(useLocale()));
+  const appLocale = resolveLocale(useLocale());
+  const locale = intlLocale(appLocale);
   const clock = useBrowserClock();
   const router = useRouter();
   const [monthData, setMonthData] = useState(data.monthData);
@@ -79,12 +80,16 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     const term = terms.find(item => item.id === id);
     return terms.find(item => item.id === term?.canonical_id)?.name ?? term?.name ?? t('uncategorized');
   }
+  // Fix round 4: month entries carry the account-locale name; prefer the interface-locale term (group-only terms keep the API name).
+  function categoryName(id: string, fallback: string) {
+    return terms.find(item => item.id === id)?.name ?? fallback;
+  }
   async function refresh() {
     if (!space || !monthData) return null;
     const [month, categories, tags] = await Promise.all([
       appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/personal-expenses?month=${monthData.month}`, { method: 'GET' }),
-      appFetch<{ data: unknown }>('/api/app/me/taxonomy?kind=CATEGORY&include_inactive=true', { method: 'GET' }),
-      appFetch<{ data: unknown }>('/api/app/me/taxonomy?kind=TAG&include_inactive=true', { method: 'GET' }),
+      appFetch<{ data: unknown }>(`/api/app/me/taxonomy?kind=CATEGORY&include_inactive=true&locale=${appLocale}`, { method: 'GET' }),
+      appFetch<{ data: unknown }>(`/api/app/me/taxonomy?kind=TAG&include_inactive=true&locale=${appLocale}`, { method: 'GET' }),
     ]);
     const latest = personalMonthSchema.parse(month.data);
     const latestTerms = [...taxonomyTermSchema.array().parse(categories.data), ...taxonomyTermSchema.array().parse(tags.data)];
@@ -187,7 +192,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
           <strong data-testid="monthly-spending">{money(monthData.spending_minor)}</strong>
           <p>{t.rich('onlyChest', { chest: () => <>{space.name}</> })}</p>
         </div>
-        <div><h2 id="personal-breakdown-title">{t('breakdown')}</h2>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{category.category_name}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
+        <div><h2 id="personal-breakdown-title">{t('breakdown')}</h2>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{categoryName(category.category_id, category.category_name)}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
       </PixelNotebook>
       <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><div className="personal-record-actions">{writable
           ? <Link className="pixel-button" data-emphasis="secondary" data-focus-ring="visible" href={`/app/personal/import?space=${space.id}`}>{t('importExpenses')}</Link>
@@ -198,7 +203,7 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
           const open = record.entry_type === 'MANUAL' && writable;
           return <li key={record.id} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
           <time dateTime={record.occurred_on}>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{formatDay(record.occurred_on)}</> }) : t.rich('referenceDate', { date: formatDay(record.occurred_on), nowrap: nowrapDate })}</time>
-          <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{record.category_name}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
+          <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{categoryName(record.category_id, record.category_name)}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
           {record.entry_type === 'MANUAL' ? !writable && <div><PixelButton emphasis="ghost" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</PixelButton>
           <PixelButton emphasis="danger" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><PixelButton emphasis="ghost" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
           <PixelButton emphasis="ghost" disabled={!writable} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</PixelButton></div>}

@@ -30,6 +30,11 @@ export function TaxonomyManager({ terms, onChanged }: { terms: TaxonomyTerm[]; o
     finally { setBusy(false); }
   }
   function create(event: FormEvent) { event.preventDefault(); if (!duplicate) void mutate('', 'POST', { kind, name: name.trim() }); }
+  // Fix round 4: the rename field sits in a form, so Enter renames and the PWA update notice sees unsent input.
+  function renameTerm(event: FormEvent) {
+    event.preventDefault();
+    if (selected && rename.trim()) void mutate(`/${selected.id}`, 'PATCH', { version: selected.version, name: rename.trim() });
+  }
   return <div className="personal-form">
     <p>{t('taxonomy.description')}</p>
     <label className="pixel-field">{t('taxonomy.itemType')}<select className="pixel-field__input" value={kind} onChange={e => { setKind(e.target.value as 'CATEGORY' | 'TAG'); setSelectedId(''); setTargetId(''); }} disabled={busy}>
@@ -45,16 +50,16 @@ export function TaxonomyManager({ terms, onChanged }: { terms: TaxonomyTerm[]; o
     <label className="pixel-field">{t('taxonomy.manage')}<select className="pixel-field__input" value={selectedId} onChange={e => { setSelectedId(e.target.value); setRename(terms.find(term => term.id === e.target.value)?.name ?? ''); }} disabled={busy}>
       <option value="">{t('taxonomy.chooseItem')}</option>{active.filter(term => term.scope === 'PERSONAL').map(term => <option key={term.id} value={term.id}>{term.name}</option>)}
     </select></label>
-    {selected && <div className="personal-form">
+    {selected && <form className="personal-form" onSubmit={renameTerm}>
       <PixelField label={t('taxonomy.newName')} maxLength={60} value={rename} onChange={e => setRename(e.target.value)} disabled={busy} />
-      <PixelButton emphasis="secondary" type="button" disabled={busy || !online || !rename.trim()} onClick={() => void mutate(`/${selected.id}`, 'PATCH', { version: selected.version, name: rename.trim() })}>{t('taxonomy.rename')}</PixelButton>
+      <PixelButton emphasis="secondary" type="submit" disabled={busy || !online || !rename.trim()}>{t('taxonomy.rename')}</PixelButton>
       <label className="pixel-field">{t('taxonomy.mergeInto')}<select className="pixel-field__input" value={targetId} onChange={e => setTargetId(e.target.value)} disabled={busy}>
         <option value="">{t('taxonomy.chooseTarget')}</option>{active.filter(term => term.id !== selected.id).map(term => <option key={term.id} value={term.id}>{term.name}</option>)}
       </select></label>
       <PixelButton type="button" emphasis="secondary" disabled={busy || !online || !targetId} onClick={() => void mutate(`/${selected.id}/merge`, 'POST', { version: selected.version, target_id: targetId, target_version: terms.find(term => term.id === targetId)!.version })}>{t('taxonomy.confirmMerge')}</PixelButton>
       <p>{t('taxonomy.archiveDescription')}</p>
       <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutate(`/${selected.id}/archive`, 'POST', { version: selected.version })}>{t('taxonomy.confirmArchive')}</PixelButton>
-    </div>}
+    </form>}
     {error && <><p role="alert">{error}</p><PixelButton type="button" emphasis="secondary" onClick={onChanged}>{t('taxonomy.reload')}</PixelButton></>}
     {!online && <p role="status">{t('taxonomy.offline')}</p>}
   </div>;

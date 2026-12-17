@@ -84,20 +84,22 @@ for (const viewport of viewports) {
         await expect(header).toHaveCSS("height", height);
       }
       await page.goto("/app/settings");
-      const mark = header.getByRole("link", { name: "回到 mimic 入口頁", exact: true });
-      await expect(mark).toHaveAttribute("href", "/");
+      // Fix round 4: the app shell logo now returns to the app home (`shell.returnHome`), not the public entry page.
+      const mark = header.getByRole("link", { name: "回到首頁", exact: true });
+      await expect(mark).toHaveAttribute("href", "/app");
       const bounds = (await mark.boundingBox())!;
       expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
       await expect(mark).toHaveCSS("text-decoration-line", "none");
       await page.keyboard.press("Tab");
       await expect(mark).toBeFocused();
-      await expect(mark).toHaveCSS("outline", "rgb(47, 130, 214) solid 3px");
+      // Fix round 4: the shorthand's serialization order differs between Chromium versions; check each part.
+      await expect(mark).toHaveCSS("outline-color", "rgb(47, 130, 214)");
+      await expect(mark).toHaveCSS("outline-style", "solid");
+      await expect(mark).toHaveCSS("outline-width", "3px");
       await expect(mark).toHaveCSS("outline-offset", "-3px");
       await mark.hover();
       await expect(mark.locator(".mimic-wordmark__character")).toHaveCSS("color", "rgb(240, 223, 196)");
       await mark.click();
-      await expect(page).toHaveURL(/\/$/);
-      await nav.getByRole("link", { name: "返回基地", exact: true }).click();
       await expect(page).toHaveURL(/\/app$/);
     });
 

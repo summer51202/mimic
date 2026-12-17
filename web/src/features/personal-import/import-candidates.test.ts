@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv, tableFrom } from './csv-read';
 import { guessMapping, templateKey } from './import-mapping';
-import { applyPreview, buildCandidates, editCandidate, filterCandidates, selectedTotal, writeRows } from './import-candidates';
+import { applyPreview, buildCandidates, editCandidate, filterCandidates, hasError, markRejected, selectedTotal, sentCandidates, writeRows } from './import-candidates';
 
 const today = '2026-12-16';
 const UNC = '20000000-0000-4000-8000-000000000016';
@@ -101,5 +101,23 @@ describe('review list', () => {
       { occurred_on: '2026-11-28', title: '全家便利商店-信義店', amount_minor: '8900', category_id: UNC, tag_ids: [] },
       { occurred_on: '2026-12-03', title: 'UBER EATS 台北', amount_minor: '35600', category_id: UNC, tag_ids: [] },
     ]);
+  });
+});
+
+describe('refused rows after a failed batch (fix round 4)', () => {
+  it('maps the server indexes back to the sent rows, unticks them and blocks them until edited', () => {
+    const { candidates } = build();
+    const sent = sentCandidates(candidates);
+    expect(sent.length).toBeGreaterThan(1);
+    const { candidates: marked, rows } = markRejected(candidates, sent, [1, 99]);
+    expect(rows).toEqual([sent[1].row]);
+    const refused = marked.find(candidate => candidate.row === sent[1].row)!;
+    expect(refused.flags).toContain('rejected');
+    expect(refused.checked).toBe(false);
+    expect(hasError(refused)).toBe(true);
+    expect(writeRows(marked)).toHaveLength(sent.length - 1);
+    const fixed = editCandidate(refused, { title: `${refused.title} 修正` }, today);
+    expect(fixed.flags).not.toContain('rejected');
+    expect(hasError(fixed)).toBe(false);
   });
 });

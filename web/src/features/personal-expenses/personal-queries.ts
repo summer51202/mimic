@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
+import { taxonomyLocaleParam } from '@/shared/i18n/taxonomy-locale';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { personalMonthSchema } from '@/shared/api/personal-expense-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
@@ -15,10 +16,11 @@ export async function loadPersonalPage(params: { space?: string; month?: string 
   const parts = new Intl.DateTimeFormat('en', { timeZone: selected.timezone, year: 'numeric', month: '2-digit' }).formatToParts(new Date());
   const month = params.month ?? `${parts.find(p => p.type === 'year')!.value}-${parts.find(p => p.type === 'month')!.value}`;
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new ApiError(400, 'EXPENSE_MONTH_INVALID');
+  const localeParam = await taxonomyLocaleParam();
   const [rawMonth, categories, tags] = await Promise.all([
     authenticatedServerApi(`/spaces/${selected.id}/personal-expenses?month=${month}`, { method: 'GET' }),
-    authenticatedServerApi('/me/taxonomy?kind=CATEGORY&include_inactive=true', { method: 'GET' }),
-    authenticatedServerApi('/me/taxonomy?kind=TAG&include_inactive=true', { method: 'GET' }),
+    authenticatedServerApi(`/me/taxonomy?kind=CATEGORY&include_inactive=true${localeParam}`, { method: 'GET' }),
+    authenticatedServerApi(`/me/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
   ]);
   return { spaces, selected, monthData: personalMonthSchema.parse(rawMonth), terms: [...taxonomyTermSchema.array().parse(categories), ...taxonomyTermSchema.array().parse(tags)] };
 }

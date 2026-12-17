@@ -106,7 +106,7 @@ function appRouteErrorResponse(
   }
 
   if (error instanceof ApiError) {
-    return appErrorResponse(error.code, error.status, requestId);
+    return appErrorResponse(error.code, error.status, requestId, error.rows);
   }
 
   if (error instanceof ApiConfigurationError) {
@@ -124,8 +124,9 @@ function appErrorResponse(
   code: string,
   status: number,
   requestId?: string,
+  rows?: ApiError["rows"],
 ): NextResponse {
-  return appJsonResponse({ error: { code } }, status, requestId);
+  return appJsonResponse({ error: rows ? { code, rows } : { code } }, status, requestId);
 }
 
 function appJsonResponse(

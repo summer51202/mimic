@@ -293,7 +293,7 @@ async function captureReview(browser: Browser, context: BrowserContext, urls: Aw
           await page.unroute(failMore);
           await open(page, urls.personal);
           await page.keyboard.press("Tab");
-          await expect(page.getByRole("link", { name: "回到 mimic 入口頁" })).toBeFocused();
+          await expect(page.getByRole("link", { name: "回到首頁" })).toBeFocused();
           await capture(page, "wordmark-focus", side, false);
           if (width === 1440) {
             await open(page, urls.shared);

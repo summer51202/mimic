@@ -8,11 +8,21 @@
  * Default values cannot tell: React keeps `defaultValue` in step with a controlled input and never
  * resets `defaultSelected` on a controlled select. So each form gets a baseline, read the moment the
  * reader first reaches into it (focus, pointer or key), and is dirty only while a control the reader
- * changed differs from that baseline. Submit, reset and closing the dialog it sits in forget it; a
- * form inside a closed dialog, a `[hidden]` subtree or no longer in the document never counts.
+ * changed differs from that baseline. Reset and closing the dialog it sits in forget it; a form inside
+ * a closed dialog, a `[hidden]` subtree or no longer in the document never counts.
+ *
+ * Fix round 4: submitting does not forget it, because the send can fail. A form forgets only once it is
+ * sent: it leaves the document, its dialog closes, or the component calls `markFormSaved` (for a form that
+ * stays on screen with the saved values).
  */
 
 const IGNORE = "[data-dirty-ignore]";
+const SAVED_EVENT = "mimic:form-saved";
+
+/** Tells the update notice that this form's input was sent successfully; the next edit starts a new baseline. */
+export function markFormSaved(form: HTMLFormElement | null | undefined) {
+  form?.dispatchEvent(new Event(SAVED_EVENT, { bubbles: true }));
+}
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -66,7 +76,7 @@ export type FormDirtyTracker = {
 
 /**
  * Watches the document. `onSettled` runs (after the page has had a moment to react) whenever the
- * answer may have changed: an edit, a submit or reset, a dialog closing.
+ * answer may have changed: an edit, a submit, a save, a reset, a dialog closing.
  */
 export function trackFormDirty(doc: Document, onSettled: () => void = () => {}): FormDirtyTracker {
   const states = new WeakMap<HTMLFormElement, FormState>();
@@ -130,7 +140,8 @@ export function trackFormDirty(doc: Document, onSettled: () => void = () => {}):
     ["keydown", reach],
     ["input", edit],
     ["change", edit],
-    ["submit", forget],
+    ["submit", settleSoon],
+    [SAVED_EVENT, forget],
     ["reset", forget],
     ["close", closed],
   ];

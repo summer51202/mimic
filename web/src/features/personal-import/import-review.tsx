@@ -10,6 +10,11 @@ import { TagChipFieldset } from '../expense-form/tag-chips';
 import { minorToMajorText } from './csv-values';
 import { editCandidate, hasError, isError, type CandidateEdit, type ImportCandidate } from './import-candidates';
 
+/** Fix round 4: a refund row keeps its minus sign on screen (amount_minor itself stays positive). */
+export function shownAmount(candidate: Pick<ImportCandidate, 'amount_minor' | 'flags'>) {
+  return candidate.flags.includes('refund') ? `-${candidate.amount_minor}` : candidate.amount_minor;
+}
+
 /** One card of the review list (spec §3.4): tick, title, date, amount, category and tags, why, flags, "Edit". */
 export function ImportItem({ candidate, open, onToggleOpen, onChange, categories, tags, currency, today, disabled }: {
   candidate: ImportCandidate; open: boolean; onToggleOpen: () => void; onChange: (next: ImportCandidate) => void;
@@ -23,7 +28,8 @@ export function ImportItem({ candidate, open, onToggleOpen, onChange, categories
   const tagName = (id: string) => tags.find(term => term.id === id)?.name;
   const title = candidate.title || t('review.untitled');
   const editId = `import-edit-${candidate.row}`;
-  return <li className="import-item" data-checked={candidate.checked} data-blocked={blocked || undefined}>
+  return <li className="import-item" id={`import-item-${candidate.row}`} data-checked={candidate.checked} data-blocked={blocked || undefined}
+    data-rejected={candidate.flags.includes('rejected') || undefined}>
     <input type="checkbox" className="import-item__check" checked={candidate.checked} disabled={blocked || disabled}
       aria-label={t('review.include', { title })} aria-describedby={`import-why-${candidate.row}`}
       onChange={event => onChange({ ...candidate, checked: event.target.checked })} />
@@ -40,7 +46,7 @@ export function ImportItem({ candidate, open, onToggleOpen, onChange, categories
           title: candidate.duplicate_of.title, amount: money(candidate.duplicate_of.amount_minor, currency), date: formatDay(candidate.duplicate_of.occurred_on) })}</span>}
       </p>
     </div>
-    <strong className="import-item__amount">{candidate.amount_minor ? money(candidate.amount_minor, currency) : t('review.noAmount')}</strong>
+    <strong className="import-item__amount">{candidate.amount_minor ? money(shownAmount(candidate), currency) : t('review.noAmount')}</strong>
     <PixelButton emphasis="ghost" type="button" className="import-item__edit-toggle" aria-expanded={open} aria-controls={editId}
       aria-label={t('review.editLabel', { title })} disabled={disabled} onClick={onToggleOpen}>{open ? t('review.collapse') : t('review.edit')}</PixelButton>
     {open && <ImportItemEditor id={editId} candidate={candidate} onChange={onChange} categories={categories} tags={tags} currency={currency} today={today} />}

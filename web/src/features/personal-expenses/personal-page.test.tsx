@@ -217,3 +217,17 @@ it('shows list dates in the reader language with an ISO machine value (U13)', ()
   expect(time).toHaveAttribute('dateTime', '2026-01-15');
   expect(time).toHaveTextContent(/^支出 · (2026年)?1月15日$/);
 });
+it('names categories from the interface-language vocabulary, keeping the API name for unknown terms (fix round 4)', () => {
+  const data = pageData();
+  const id = data.monthData!.items[0].category_id;
+  const groupOnly = '30000000-0000-4000-8000-000000000077';
+  data.terms = [{ id, canonical_id: id, kind: 'CATEGORY', scope: 'SYSTEM', name: 'Food', status: 'ACTIVE', version: 1 }];
+  data.monthData!.categories = [{ category_id: id, category_name: '飲食', spending_minor: '125' },
+    { category_id: groupOnly, category_name: '團購', spending_minor: '125' }];
+  render(<PersonalPage data={data} />);
+  const breakdown = screen.getByRole('heading', { name: '花在哪裡' }).parentElement!;
+  expect(within(breakdown).getByText('Food')).toBeVisible();
+  expect(within(breakdown).getByText('團購')).toBeVisible();
+  expect(screen.queryByText('飲食')).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '舊頁午餐' }).parentElement).toHaveTextContent('Food');
+});

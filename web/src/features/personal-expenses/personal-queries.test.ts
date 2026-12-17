@@ -3,6 +3,7 @@ import { loadPersonalPage } from './personal-queries';
 vi.mock('server-only', () => ({}));
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock('@/shared/api/authenticated-server-api', () => ({ authenticatedServerApi: mocks.read }));
+vi.mock('@/shared/i18n/taxonomy-locale', () => ({ taxonomyLocaleParam: async () => '&locale=en' }));
 describe('loadPersonalPage', () => {
   beforeEach(() => { mocks.read.mockReset(); });
   it('loads an empty owner list without requesting a group or invented zero total', async () => {

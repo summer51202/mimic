@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
+import { taxonomyLocaleParam } from '@/shared/i18n/taxonomy-locale';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
 import { ApiError } from '@/shared/api/errors';
@@ -11,9 +12,10 @@ export async function loadImportPage(params: { space?: string }) {
   const spaces = financialSpaceSchema.array().parse(await authenticatedServerApi('/me/spaces', { method: 'GET' }));
   const space = spaces.find(item => item.id === params.space);
   if (!space || space.access !== 'PARTICIPANT' || space.mode !== 'PERSONAL_EXPENSES') throw new ApiError(404, 'SPACE_NOT_FOUND');
+  const localeParam = await taxonomyLocaleParam();
   const [categories, tags] = await Promise.all([
-    authenticatedServerApi('/me/taxonomy?kind=CATEGORY', { method: 'GET' }),
-    authenticatedServerApi('/me/taxonomy?kind=TAG', { method: 'GET' }),
+    authenticatedServerApi(`/me/taxonomy?kind=CATEGORY${localeParam}`, { method: 'GET' }),
+    authenticatedServerApi(`/me/taxonomy?kind=TAG${localeParam}`, { method: 'GET' }),
   ]);
   return { space, categories: taxonomyTermSchema.array().parse(categories), tags: taxonomyTermSchema.array().parse(tags) };
 }

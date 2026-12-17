@@ -1,4 +1,4 @@
-import { render } from "@/test/render-with-intl";
+import { IntlTestProvider, render } from "@/test/render-with-intl";
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ call: vi.fn() }));
 vi.mock('@/shared/api/app-fetch', () => ({ appFetch: mocks.call }));
 const id = '20000000-0000-4000-8000-000000000001';
 describe('TaxonomyPicker', () => {
-  afterEach(cleanup);
+  afterEach(() => { cleanup(); mocks.call.mockReset(); });
   it('shows recent suggestions and selects a category without adding a transaction', async () => {
     mocks.call.mockImplementation(async (path: string) => ({ data: { terms: path.includes('kind=CATEGORY') ? [{ id, canonical_id: id, name: '餐飲', kind: 'CATEGORY', scope: 'SYSTEM', status: 'ACTIVE', version: 1 }] : [], recent_ids: [id], frequent_ids: [], context_ids: [] } }));
     const change = vi.fn();
@@ -17,6 +17,14 @@ describe('TaxonomyPicker', () => {
     await userEvent.selectOptions(screen.getByLabelText('類別'), id);
     expect(change).toHaveBeenCalledWith(id, []);
     await waitFor(() => expect(mocks.call.mock.calls.every(call => call[1].method === 'GET')).toBe(true));
+  });
+  it('asks for system terms in the interface language (fix round 4)', async () => {
+    mocks.call.mockResolvedValue({ data: { terms: [], recent_ids: [], frequent_ids: [], context_ids: [] } });
+    render(<TaxonomyPicker spaceId={id} categoryId="" tagIds={[]} onChange={vi.fn()} />, {
+      wrapper: ({ children }) => <IntlTestProvider locale="ja">{children}</IntlTestProvider> });
+    await waitFor(() => expect(mocks.call).toHaveBeenCalledTimes(2));
+    expect(mocks.call.mock.calls.map(call => call[0])).toEqual([
+      `/api/app/spaces/${id}/taxonomy?kind=CATEGORY&locale=ja`, `/api/app/spaces/${id}/taxonomy?kind=TAG&locale=ja`]);
   });
   it('offers custom creation only after a search has no matching choice', async () => {
     mocks.call.mockResolvedValue({ data: { terms: [], recent_ids: [], frequent_ids: [], context_ids: [] } });
