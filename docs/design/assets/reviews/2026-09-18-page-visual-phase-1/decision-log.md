@@ -737,3 +737,11 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - PWA update: a submitted form counts as saved only after success (`mimic:form-saved`); a failed save keeps the update button disabled. The taxonomy rename field is a form.
 - Railway: `mimic-api` also watches `/ops/backup/**` (applied by hand); after a red CI, use "Deploy Latest Commit".
 - Later: Home recent categories still follow the account language; four `polish-phase-2e` expectations predate Phase G; the category picker shows "Uncategorised" twice.
+
+### Import P2 (text and AI categories) — 2026-12-22
+
+- Spec `docs/superpowers/specs/2026-12-22-phase-import-p2-design.md`. Provider Groq: main model `qwen/qwen3.8-27b`. The LLM only reads; the server adds up `amount_parts`, and every number must appear in the text, otherwise the row is flagged "please check the amount" and left unticked.
+- Eval (60 fake sentences): qwen 100% amounts, 100% entry counts; `openai/gpt-oss-20b` 93.2% amounts (below the 98% target), so no separate fallback model: set `MIMIC_LLM_FALLBACK_MODEL=qwen/qwen3.8-27b` on Railway.
+- 20 AI uses per user per day (text and category suggestions together), table `ai_usage_days`; only successful calls count. The text is not stored or logged.
+- Railway variables `GROQ_API_KEY` and `MIMIC_LLM_*` are set by hand; `.railway/railway.ts` does not list them, so check before running `railway config apply`.
+- Later: text refunds show the amount without a minus sign (CSV refunds have one since fix round 4); "50 美金" is read as the space currency without a warning; idempotency, in-flight slots and the per-minute limit live in one process.
