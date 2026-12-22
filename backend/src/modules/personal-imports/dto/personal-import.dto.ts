@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { USER_LOCALES } from '../../taxonomy/term-locale';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Length, Matches, MaxLength,
   Min, ValidateNested } from 'class-validator';
 import { SpaceRequestDto } from '../../financial-spaces/dto/space-request.dto';
@@ -17,7 +18,7 @@ export class PreviewPersonalImportDto extends SpaceRequestDto {
 }
 
 export class ImportSourceDto {
-  @IsIn(['CSV']) kind: 'CSV';
+  @IsIn(['CSV', 'TEXT']) kind: 'CSV' | 'TEXT';
   @IsString() @Length(1, 200) name: string;
 }
 
@@ -29,6 +30,19 @@ export class CreatePersonalImportDto extends SpaceRequestDto {
   @IsUUID() request_id: string;
   @ValidateNested() @Type(() => ImportSourceDto) source: ImportSourceDto;
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(500) @IsObject({ each: true }) rows: Array<Record<string, unknown>>;
+}
+
+/** Import P2 (spec §6.2). `locale` is the interface language, for the category names; default: the account's. */
+export class ParseTextDto extends SpaceRequestDto {
+  @IsUUID() request_id: string;
+  @IsString() @Length(1, 1000) @Matches(/\S/) text: string;
+  @IsOptional() @IsIn(USER_LOCALES) locale?: string;
+}
+
+export class SuggestCategoriesDto extends SpaceRequestDto {
+  @IsUUID() request_id: string;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(50) @IsString({ each: true }) @Length(1, 200, { each: true }) titles: string[];
+  @IsOptional() @IsIn(USER_LOCALES) locale?: string;
 }
 
 export class UndoPersonalImportDto extends SpaceRequestDto {

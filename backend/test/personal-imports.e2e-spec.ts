@@ -82,7 +82,7 @@ describe('personal imports', () => {
     expect(await f.prisma.importBatch.count({ where: { spaceId } })).toBe(0);
     await f.call('post', `/spaces/${spaceId}/personal-imports`).send(body(Array.from({ length: 501 }, () => row('many')))).expect(400);
     await f.call('post', `/spaces/${spaceId}/personal-imports`).send(body([])).expect(400);
-    await f.call('post', `/spaces/${spaceId}/personal-imports`).send({ ...body([row('x')]), source: { kind: 'TEXT', name: 'x' } }).expect(400);
+    await f.call('post', `/spaces/${spaceId}/personal-imports`).send({ ...body([row('x')]), source: { kind: 'PHOTO', name: 'x' } }).expect(400);
   });
 
   it('accepts the 500-row limit in one transaction', async () => {

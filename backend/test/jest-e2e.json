@@ -32,7 +32,8 @@
     "user-avatar-migration.e2e-spec.ts",
     "milestones.e2e-spec.ts",
     "milestones-migration.e2e-spec.ts",
-    "personal-imports.e2e-spec.ts"
+    "personal-imports.e2e-spec.ts",
+    "personal-imports-ai.e2e-spec.ts"
   ],
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

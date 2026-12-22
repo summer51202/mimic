@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'crypto';
 import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { FinancialSpace, ImportBatch, Prisma } from '@prisma/client';
+import { FinancialSpace, ImportBatch, ImportSourceKind, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { FinancialSpacesService } from '../financial-spaces/financial-spaces.service';
 import { lockFinancialSpace } from '../financial-spaces/financial-space-lock';
@@ -11,7 +11,7 @@ import { UNCATEGORIZED_ID } from '../taxonomy/system-taxonomy';
 import { matchImportKeyword } from './import-keywords';
 import { pickHistory, similarTitles } from './import-matching';
 import { checkImportRow, ImportRateLimiter, ImportRowValue } from './import-rows';
-import { CreatePersonalImportDto, PreviewPersonalImportDto, UndoPersonalImportDto } from './dto/personal-import.dto';
+import { CreatePersonalImportDto, PreviewImportRowDto, PreviewPersonalImportDto, UndoPersonalImportDto } from './dto/personal-import.dto';
 
 type Tx = Prisma.TransactionClient;
 export const IMPORT_UNDO_DAYS = 30;
@@ -25,7 +25,7 @@ export interface ImportPreviewRow {
   duplicate_of?: { expense_id: string; occurred_on: string; title: string; amount_minor: string };
 }
 export interface ImportBatchProjection {
-  id: string; created_at: string; row_count: number; total_minor: string; source: { kind: 'CSV'; name: string };
+  id: string; created_at: string; row_count: number; total_minor: string; source: { kind: ImportSourceKind; name: string };
   undone_at: string | null; active_count: number; undo_until: string;
 }
 export interface ImportCreateResult { batch: ImportBatchProjection; expense_ids: string[] }
@@ -37,7 +37,7 @@ export class PersonalImportsService {
   constructor(private readonly prisma: PrismaService, private readonly spaces: FinancialSpacesService,
     private readonly taxonomy: TaxonomyService, private readonly records: ExpenseRecordsService) {}
 
-  private async requireOwnSpace(tx: Tx, spaceId: string, actorId: string) {
+  async requireOwnSpace(tx: Tx, spaceId: string, actorId: string) {
     const { space } = await this.spaces.requireParticipant(tx, spaceId, actorId);
     if (space.mode !== 'PERSONAL_EXPENSES' || space.ownerUserId !== actorId) throw new ConflictException('SPACE_MODE_MISMATCH');
     return space;
@@ -53,6 +53,11 @@ export class PersonalImportsService {
   /** Spec §6 and §7.1: classify and flag possible duplicates. Reads only. */
   preview(spaceId: string, actorId: string, dto: PreviewPersonalImportDto): Promise<{ rows: ImportPreviewRow[] }> {
     if (!this.limiter.take(actorId)) throw new HttpException('IMPORT_RATE_LIMITED', HttpStatus.TOO_MANY_REQUESTS);
+    return this.classify(spaceId, actorId, dto.rows).then(rows => ({ rows }));
+  }
+
+  /** History, then keywords, then uncategorized, plus possible duplicates; shared by the preview and by text entries (import P2). */
+  classify(spaceId: string, actorId: string, input: PreviewImportRowDto[]): Promise<ImportPreviewRow[]> {
     return this.prisma.$transaction(async tx => {
       const space = await this.requireOwnSpace(tx, spaceId, actorId);
       if (space.status !== 'ACTIVE') throw new ConflictException('SPACE_ARCHIVED');
@@ -71,14 +76,14 @@ export class PersonalImportsService {
         select: { title: true, categoryId: true, tags: { select: { tagId: true } } },
         orderBy: [{ occurredOn: 'desc' }, { updatedAt: 'desc' }, { id: 'desc' }], take: 5000,
       })).map(record => ({ title: record.title, categoryId: record.categoryId, tagIds: record.tags.map(tag => tag.tagId) }));
-      const dated = dto.rows.filter(row => row.occurred_on && row.amount_minor);
+      const dated = input.filter(row => row.occurred_on && row.amount_minor);
       const dates = [...new Set(dated.map(row => row.occurred_on!))].filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
       const existing = dates.length ? await tx.expenseRecord.findMany({
         where: { spaceId, status: 'ACTIVE', occurredOn: { in: dates.map(date => new Date(`${date}T00:00:00.000Z`)).filter(d => Number.isFinite(d.valueOf())) } },
         select: { id: true, title: true, amountMinor: true, occurredOn: true }, orderBy: [{ occurredOn: 'desc' }, { id: 'asc' }],
       }) : [];
       const tagList = (ids: string[]) => [...new Set(ids.map(id => active(id, 'TAG')).filter((id): id is string => id !== null))].slice(0, MAX_TAGS);
-      const rows = dto.rows.map((row): ImportPreviewRow => {
+      return input.map((row): ImportPreviewRow => {
         const found = pickHistory(row.title, history, record => active(record.categoryId, 'CATEGORY') !== null);
         let result: ImportPreviewRow;
         if (found) {
@@ -103,7 +108,6 @@ export class PersonalImportsService {
         }
         return result;
       });
-      return { rows };
     }, { isolationLevel: 'RepeatableRead', timeout: 30_000, maxWait: 10_000 });
   }
 

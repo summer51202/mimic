@@ -103,6 +103,7 @@ model User {
   expenseMutationReceipts      ExpenseMutationReceipt[]       @relation("ExpenseReceiptActor")
   importBatches                ImportBatch[]                  @relation("ImportBatchActor")
   undoneImportBatches          ImportBatch[]                  @relation("ImportBatchUndoer")
+  aiUsageDays                  AiUsageDay[]
   personalExpenseReferences    PersonalExpenseReference[]     @relation("PersonalReferenceOwner")
   personalReferenceReceipts    PersonalReferenceReceipt[]     @relation("PersonalReferenceReceiptActor")
   personalSpaces               FinancialSpace[]               @relation("PersonalSpaceOwner")
@@ -999,6 +1000,7 @@ model MilestoneRecipient {
 
 enum ImportSourceKind {
   CSV
+  TEXT
 }
 
 /// Import P1 (docs/superpowers/specs/2026-12-15-phase-import-p1-design.md §8): one import into a personal space.
@@ -1028,4 +1030,17 @@ model ImportBatch {
   @@unique([spaceId, requestId])
   @@index([spaceId, createdAt])
   @@map("import_batches")
+}
+
+/// Import P2 (docs/superpowers/specs/2026-12-22-phase-import-p2-design.md §6.3): successful AI calls per user and day
+/// (the day in the chest's time zone). Text and category suggestions share the count.
+model AiUsageDay {
+  userId    String   @map("user_id") @db.Uuid
+  usageDate DateTime @map("usage_date") @db.Date
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, usageDate])
+  @@map("ai_usage_days")
 }

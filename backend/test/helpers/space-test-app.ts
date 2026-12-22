@@ -12,6 +12,8 @@ export async function createSpaceTestApp() {
   const secrets = [process.env.JWT_ACCESS_SECRET, process.env.JWT_REFRESH_SECRET];
   process.env.JWT_ACCESS_SECRET = 'phase2-local-access-only';
   process.env.JWT_REFRESH_SECRET = 'phase2-local-refresh-only';
+  // Never the real vendor in tests, even when a local .env holds a key.
+  process.env.MIMIC_LLM_PROVIDER = 'fake';
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = module.createNestApplication();
   app.setGlobalPrefix('api/v1');

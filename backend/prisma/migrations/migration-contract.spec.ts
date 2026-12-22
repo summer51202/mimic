@@ -97,7 +97,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones', '20261216000100_import_batches']);
+    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones', '20261216000100_import_batches', '20261222000100_import_text_ai_usage']);
   });
 
   // Phase milestones (spec §4.1). The backfill must never queue a celebration: every backfilled recipient
@@ -125,7 +125,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261201000100_milestones') + 1)).toEqual(['20261216000100_import_batches']);
+    expect(names.slice(names.indexOf('20261201000100_milestones') + 1)).toEqual(['20261216000100_import_batches', '20261222000100_import_text_ai_usage']);
   });
 
   // Import P1 (docs/superpowers/specs/2026-12-15-phase-import-p1-design.md §8). Only adds: a table, an enum, a
@@ -141,7 +141,21 @@ describe('Prisma migration contracts', () => {
     expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-    expect(names.at(-1)).toBe('20261216000100_import_batches');
+    // Only later phases' migrations follow it, so it was not edited after deployment.
+    expect(names.slice(names.indexOf('20261216000100_import_batches') + 1)).toEqual(['20261222000100_import_text_ai_usage']);
+  });
+
+  // Import P2 (docs/superpowers/specs/2026-12-22-phase-import-p2-design.md §6.4). Only adds an enum value and a table.
+  it('adds the TEXT import source and the daily AI usage table without touching existing rows', () => {
+    const migration = readFileSync(join(__dirname, '20261222000100_import_text_ai_usage', 'migration.sql'), 'utf8').replace(/\r\n/g, '\n');
+    const statements = migration.split('\n').filter(line => line && !line.trimStart().startsWith('--')).join('\n');
+    expect(statements).toContain(`ALTER TYPE "ImportSourceKind" ADD VALUE 'TEXT';`);
+    expect(statements).toContain('CREATE TABLE "ai_usage_days"');
+    expect(statements).toContain('CONSTRAINT "ai_usage_days_pkey" PRIMARY KEY ("user_id","usage_date")');
+    expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);
+    const names = readdirSync(__dirname, { withFileTypes: true })
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    expect(names.at(-1)).toBe('20261222000100_import_text_ai_usage');
   });
   // Phase 2I-2S. Railway databases are built only by `prisma migrate deploy`, so system taxonomy must come
   // from migrations, not from prisma/seed.ts. NEVER edit a deployed taxonomy migration: when the catalog in
