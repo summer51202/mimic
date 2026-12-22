@@ -706,7 +706,8 @@
       "source": "Choose a source",
       "mapping": "Match columns",
       "review": "Review",
-      "done": "Done"
+      "done": "Done",
+      "text": "Write it down"
     },
     "source": {
       "csvTitle": "Import a CSV file",
@@ -801,7 +802,8 @@
         "HISTORY": "Your history",
         "KEYWORD": "Keyword",
         "NONE": "Uncategorized",
-        "USER": "Your choice"
+        "USER": "Your choice",
+        "AI": "AI suggestion"
       },
       "reason": {
         "HISTORY_EXACT": "You filed “{title}” under this category before",
@@ -809,7 +811,8 @@
         "KEYWORD": "The name has “{keyword}”",
         "NONE": "No rule matched",
         "USER": "You changed this; the same name will be sorted this way next time",
-        "PENDING": "Sorting"
+        "PENDING": "Sorting",
+        "AI": "Category suggested by AI from the name"
       },
       "flag": {
         "date": "Date not readable",
@@ -823,7 +826,10 @@
         "fileDuplicate": "Same as another row in the file",
         "existingDuplicate": "May already be in the chest",
         "truncated": "Name was over 200 characters and was shortened",
-        "rejected": "Didn’t pass the import check; edit this row"
+        "rejected": "Didn’t pass the import check; edit this row",
+        "amountUnverified": "Please check the amount",
+        "dateAssumed": "Please check the date",
+        "refundOrIncome": "Refund or income; not imported by default"
       },
       "duplicateOf": "Already recorded: “{title}” {amount} ({date})",
       "editLabel": "Edit “{title}”",
@@ -865,6 +871,32 @@
       "remaining": "{count} still in the chest",
       "undo": "Undo import",
       "undoLabel": "Undo the import of “{source}” from {when}"
+    },
+    "text": {
+      "intro": "For example, “Lunch yesterday 120, movie in the evening 600”. The expenses go to the review list, and nothing is imported until you confirm.",
+      "start": "Start writing",
+      "title": "Write it in a sentence",
+      "label": "What you bought and how much it cost",
+      "placeholder": "Ramen for lunch today 280, milk 95 and eggs 120 at the supermarket tonight",
+      "count": "{count}/{limit} characters",
+      "submit": "Make a list",
+      "working": "Making the list…",
+      "workingNote": "Making the list. This can take up to a minute.",
+      "empty": "No expenses found. Write what you bought and the amount, then try again."
+    },
+    "ai": {
+      "notice": "What you enter is sent to a third-party AI service. Don’t enter card or account numbers.",
+      "ack": "Got it",
+      "remaining": "{count, plural, one {# AI use} other {# AI uses}} left today",
+      "offline": "You’re offline. Connect to the internet to use AI.",
+      "suggest": "Fill in categories with AI ({count, plural, one {# expense} other {# expenses}})",
+      "suggesting": "AI is filling in categories…",
+      "filled": "AI filled in the category of {count, plural, one {# expense} other {# expenses}}. Please check.",
+      "noneFilled": "AI didn’t find a fitting category. Please choose one yourself.",
+      "errors": {
+        "limit": "You’ve used all of today’s AI uses. Come back tomorrow, or record the expense by hand.",
+        "unavailable": "The AI service isn’t available right now. Try again later."
+      }
     }
   },
   "settlement": {

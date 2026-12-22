@@ -18,6 +18,8 @@ type ApiRequestOptions = Parameters<typeof authenticatedApi>[2];
 
 interface ForwardAppRouteOptions {
   body: BodyMode;
+  /** Overrides the default API timeout for slow routes. */
+  timeoutMs?: number;
 }
 
 type ValidatedRouteId =
@@ -42,7 +44,8 @@ export async function forwardAppRoute<T>(
   }
 
   try {
-    const data = await authenticatedApi<T>(request, upstreamPath, apiOptions);
+    const data = await authenticatedApi<T>(request, upstreamPath,
+      options.timeoutMs === undefined ? apiOptions : { ...apiOptions, timeoutMs: options.timeoutMs });
 
     return appJsonResponse({ data }, 200, requestId);
   } catch (error) {

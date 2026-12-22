@@ -3,7 +3,7 @@ import { PersonalImportPage } from '@/features/personal-import/personal-import-p
 import { AppReadFailure } from '@/shared/ui/app-read-failure';
 import '@/features/personal-import/personal-import.css';
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ space?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ space?: string; mode?: string }> }) {
   const params = await searchParams;
   let data;
   try { data = await loadImportPage(params); }

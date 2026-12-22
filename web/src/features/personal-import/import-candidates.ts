@@ -7,10 +7,12 @@ import type { ImportMapping } from './import-mapping';
  */
 export type ImportFlag =
   | 'date' | 'futureDate' | 'amount' | 'precision' | 'currency' | 'title'
-  | 'refund' | 'deposit' | 'fileDuplicate' | 'existingDuplicate' | 'truncated' | 'rejected';
+  | 'refund' | 'deposit' | 'fileDuplicate' | 'existingDuplicate' | 'truncated' | 'rejected'
+  // Import P2: only rows made from a sentence have these.
+  | 'amountUnverified' | 'dateAssumed' | 'refundOrIncome';
 /** `rejected`: the server refused the row in a failed batch (fix round 4); any edit clears it. */
 export const ERROR_FLAGS: readonly ImportFlag[] = ['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'rejected'];
-export type ImportSource = 'HISTORY' | 'KEYWORD' | 'NONE' | 'USER';
+export type ImportSource = 'HISTORY' | 'KEYWORD' | 'NONE' | 'USER' | 'AI';
 
 export interface ImportCandidate {
   /** 1-based line in the data (after the header). */
@@ -22,7 +24,7 @@ export interface ImportCandidate {
   category_id: string;
   tag_ids: string[];
   source: ImportSource;
-  reason_key: 'HISTORY_EXACT' | 'HISTORY_PREFIX' | 'KEYWORD' | 'NONE' | 'USER' | 'PENDING';
+  reason_key: 'HISTORY_EXACT' | 'HISTORY_PREFIX' | 'KEYWORD' | 'NONE' | 'USER' | 'PENDING' | 'AI';
   reason_params: Record<string, string>;
   flags: ImportFlag[];
   checked: boolean;
@@ -98,9 +100,9 @@ export function buildCandidates(rows: string[][], mapping: ImportMapping, option
   return { candidates, stats };
 }
 
-/** Spec §5: only rows with no flag, or only the truncated-title note, start ticked. */
+/** Spec §5: only rows with no flag, or only the truncated-title or assumed-date note, start ticked. */
 export function defaultChecked(candidate: Pick<ImportCandidate, 'flags'>) {
-  return candidate.flags.every(flag => flag === 'truncated');
+  return candidate.flags.every(flag => flag === 'truncated' || flag === 'dateAssumed');
 }
 
 export interface PreviewRow {
@@ -127,7 +129,7 @@ export interface CandidateEdit { title?: string; occurred_on?: string; amount_mi
 
 /**
  * After an edit the errors are worked out again from the new values. Warnings stay (they describe the file),
- * except that a fixed title drops the truncation note. A category the reader picked becomes "USER".
+ * except that a fixed title drops the truncation note, and a new date or amount answers "please check". A category the reader picked becomes "USER".
  */
 export function editCandidate(candidate: ImportCandidate, edit: CandidateEdit, today: string): ImportCandidate {
   const next = { ...candidate };
@@ -140,6 +142,8 @@ export function editCandidate(candidate: ImportCandidate, edit: CandidateEdit, t
   }
   let flags = candidate.flags.filter(flag => !isError(flag) || flag === 'currency');
   if (edit.title !== undefined) flags = flags.filter(flag => flag !== 'truncated');
+  if (edit.occurred_on !== undefined) flags = flags.filter(flag => flag !== 'dateAssumed');
+  if (edit.amount_minor !== undefined) flags = flags.filter(flag => flag !== 'amountUnverified');
   const title = displayTitle(next.title);
   if (!title || title.length > TITLE_LIMIT) flags.push('title');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(next.occurred_on)) flags.push('date');

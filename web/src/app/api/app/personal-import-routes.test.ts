@@ -4,6 +4,9 @@ import { hasValidCsrf } from '@/shared/auth/session';
 import { GET, POST } from './spaces/[spaceId]/personal-imports/route';
 import { POST as PREVIEW } from './spaces/[spaceId]/personal-imports/preview/route';
 import { POST as UNDO } from './spaces/[spaceId]/personal-imports/[batchId]/undo/route';
+import { GET as AI_STATUS } from './spaces/[spaceId]/personal-imports/ai-status/route';
+import { POST as PARSE_TEXT } from './spaces/[spaceId]/personal-imports/parse-text/route';
+import { POST as SUGGEST } from './spaces/[spaceId]/personal-imports/suggest-categories/route';
 vi.mock('server-only', () => ({}));
 vi.mock('@/shared/api/authenticated-api', () => ({ authenticatedApi: vi.fn() }));
 vi.mock('@/shared/auth/session', () => ({ hasValidCsrf: vi.fn() }));
@@ -26,6 +29,17 @@ describe('personal import BFF boundary', () => {
     const undo = new Request('http://localhost', { method: 'POST', body: JSON.stringify({ request_id: id }) });
     await UNDO(undo, { params: Promise.resolve({ spaceId: id, batchId: batch }) });
     expect(authenticatedApi).toHaveBeenLastCalledWith(undo, `/spaces/${id}/personal-imports/${batch}/undo`, { method: 'POST', body: { request_id: id } });
+  });
+  it('forwards the AI routes, with a longer timeout for the two that call the model (import P2)', async () => {
+    const params = { params: Promise.resolve({ spaceId: id }) };
+    const status = new Request('http://localhost');
+    await AI_STATUS(status, params);
+    expect(authenticatedApi).toHaveBeenLastCalledWith(status, `/spaces/${id}/personal-imports/ai-status`, { method: 'GET' });
+    for (const [route, path] of [[PARSE_TEXT, 'parse-text'], [SUGGEST, 'suggest-categories']] as const) {
+      const request = new Request('http://localhost', { method: 'POST', body: JSON.stringify({ request_id: id }) });
+      await route(request, params);
+      expect(authenticatedApi).toHaveBeenLastCalledWith(request, `/spaces/${id}/personal-imports/${path}`, { method: 'POST', body: { request_id: id }, timeoutMs: 45_000 });
+    }
   });
   it('rejects bad ids, query keys and missing CSRF before forwarding', async () => {
     expect((await UNDO(new Request('http://localhost', { method: 'POST', body: '{}' }), { params: Promise.resolve({ spaceId: id, batchId: 'x/y' }) })).status).toBe(400);

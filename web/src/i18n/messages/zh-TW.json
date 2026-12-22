@@ -706,7 +706,8 @@
       "source": "選來源",
       "mapping": "欄位對應",
       "review": "確認帳目",
-      "done": "完成"
+      "done": "完成",
+      "text": "寫一段話"
     },
     "source": {
       "csvTitle": "匯入 CSV 檔",
@@ -801,7 +802,8 @@
         "HISTORY": "依你的紀錄",
         "KEYWORD": "關鍵字",
         "NONE": "未分類",
-        "USER": "你選的"
+        "USER": "你選的",
+        "AI": "AI 建議"
       },
       "reason": {
         "HISTORY_EXACT": "你之前把「{title}」記成這個類別",
@@ -809,7 +811,8 @@
         "KEYWORD": "名稱有「{keyword}」",
         "NONE": "找不到規則",
         "USER": "你改過，下次同名稱會照這樣分",
-        "PENDING": "分類中"
+        "PENDING": "分類中",
+        "AI": "AI 依名稱建議的類別"
       },
       "flag": {
         "date": "日期看不懂",
@@ -823,7 +826,10 @@
         "fileDuplicate": "和檔案裡另一列相同",
         "existingDuplicate": "寶箱裡可能已經記過",
         "truncated": "名稱超過 200 字，已截斷",
-        "rejected": "沒通過匯入檢查，請修改這筆"
+        "rejected": "沒通過匯入檢查，請修改這筆",
+        "amountUnverified": "金額請確認",
+        "dateAssumed": "日期請確認",
+        "refundOrIncome": "退款或收入，預設不匯入"
       },
       "duplicateOf": "已有「{title}」{amount}（{date}）",
       "editLabel": "修改「{title}」",
@@ -865,6 +871,32 @@
       "remaining": "目前還有 {count} 筆",
       "undo": "復原整批",
       "undoLabel": "復原 {when} 匯入的「{source}」"
+    },
+    "text": {
+      "intro": "例如「昨天午餐便當 120，晚上看電影 600」。整理好的帳目會進到確認清單，你確認後才會匯入。",
+      "start": "開始寫",
+      "title": "用一段話記帳",
+      "label": "花了什麼、花了多少",
+      "placeholder": "今天午餐拉麵 280，晚上全聯買牛奶 95、雞蛋 120",
+      "count": "{count}／{limit} 字",
+      "submit": "整理成清單",
+      "working": "整理中…",
+      "workingNote": "正在整理成清單，可能需要幾十秒。",
+      "empty": "沒有找到可以記的帳目。請寫出買了什麼和金額，再試一次。"
+    },
+    "ai": {
+      "notice": "內容會送到第三方 AI 服務整理，請不要輸入卡號或帳號。",
+      "ack": "我知道了",
+      "remaining": "今天還可以用 {count} 次",
+      "offline": "目前離線，連上網路後才能使用 AI。",
+      "suggest": "用 AI 補類別（{count} 筆）",
+      "suggesting": "AI 正在補類別…",
+      "filled": "AI 補了 {count} 筆的類別，請確認。",
+      "noneFilled": "AI 沒有找到合適的類別，請自己選。",
+      "errors": {
+        "limit": "今天的 AI 次數用完了。明天再來，或用手動記帳。",
+        "unavailable": "AI 服務暫時不能用，請稍後再試。"
+      }
     }
   },
   "settlement": {

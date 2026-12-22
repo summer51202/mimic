@@ -37,21 +37,25 @@ export function saveTemplate(key: string, template: ImportTemplate) {
   } catch { /* storage full or blocked */ }
 }
 
-const flagSchema = z.enum(['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'refund', 'deposit', 'fileDuplicate', 'existingDuplicate', 'truncated', 'rejected']);
+const flagSchema = z.enum(['date', 'futureDate', 'amount', 'precision', 'currency', 'title', 'refund', 'deposit', 'fileDuplicate', 'existingDuplicate', 'truncated', 'rejected',
+  'amountUnverified', 'dateAssumed', 'refundOrIncome']);
 const candidateSchema = z.object({
   row: z.number().int(), occurred_on: z.string(), title: z.string(), amount_minor: z.string(), category_id: z.string(),
-  tag_ids: z.array(z.string()), source: z.enum(['HISTORY', 'KEYWORD', 'NONE', 'USER']),
-  reason_key: z.enum(['HISTORY_EXACT', 'HISTORY_PREFIX', 'KEYWORD', 'NONE', 'USER', 'PENDING']), reason_params: z.record(z.string(), z.string()),
+  tag_ids: z.array(z.string()), source: z.enum(['HISTORY', 'KEYWORD', 'NONE', 'USER', 'AI']),
+  reason_key: z.enum(['HISTORY_EXACT', 'HISTORY_PREFIX', 'KEYWORD', 'NONE', 'USER', 'PENDING', 'AI']), reason_params: z.record(z.string(), z.string()),
   flags: z.array(flagSchema), checked: z.boolean(), original: z.string(),
   duplicate_of: z.object({ occurred_on: z.string(), title: z.string(), amount_minor: z.string() }).optional(),
 });
 const draftSchema = z.object({
-  version: z.literal(1), fileName: z.string(), encoding: z.string(), candidates: z.array(candidateSchema),
+  version: z.literal(1), kind: z.enum(['CSV', 'TEXT']).default('CSV'), fileName: z.string(), encoding: z.string(), candidates: z.array(candidateSchema),
   filter: z.enum(['all', 'attention', 'uncategorized']), previewFailed: z.boolean(),
   attempt: z.object({ fingerprint: z.string(), requestId: z.string().uuid() }).nullable(),
 });
 export interface ImportDraft {
-  version: 1; fileName: string; encoding: ImportEncoding | string; candidates: ImportCandidate[]; filter: ImportFilter;
+  version: 1;
+  /** Drafts saved before import P2 have no kind and read as CSV. */
+  kind: 'CSV' | 'TEXT';
+  fileName: string; encoding: ImportEncoding | string; candidates: ImportCandidate[]; filter: ImportFilter;
   previewFailed: boolean;
   /** The request id of the last import attempt and the rows it sent, so a retry of the same rows reuses it. */
   attempt: { fingerprint: string; requestId: string } | null;

@@ -27,6 +27,12 @@
 .import-drop { display: grid; gap: .75rem; justify-items: center; padding: 1.25rem 1rem; border: 3px dashed var(--mimic-color-wood); text-align: center; }
 .import-drop[data-over="true"] { background: var(--mimic-color-surface-raised); border-color: var(--mimic-color-hud-dark); }
 .import-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.import-textarea { width: 100%; min-height: 8.5rem; padding-block: .625rem; line-height: 1.6; resize: vertical; }
+.import-text-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; margin: 0; }
+.import-ai-notice p { margin: 0; }
+.import-ai { display: grid; gap: .5rem; justify-items: start; }
+.import-ai p { margin: 0; }
+.import-card__action { justify-self: start; }
 .import-encoding { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 
 /* Badges: a source (history / keyword / none / yours) or a tone (ok / warning / error / muted). Text colors are
@@ -37,7 +43,7 @@
 .import-badge[data-tone="warning"], .import-badge[data-source="KEYWORD"] { border-color: var(--mimic-color-coin-deep, var(--mimic-color-wood)); border-style: solid; }
 .import-badge[data-tone="error"] { border-color: var(--mimic-color-board-danger); color: var(--mimic-color-board-danger); }
 .import-badge[data-tone="muted"], .import-badge[data-source="NONE"] { border-style: dashed; color: var(--mimic-color-ink-soft); }
-.import-badge[data-source="USER"] { border-color: var(--mimic-color-sky-info); }
+.import-badge[data-source="USER"], .import-badge[data-source="AI"] { border-color: var(--mimic-color-sky-info); }
 .import-detect { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
 .import-note { margin: 0; padding: .625rem .875rem; border: 2px solid var(--mimic-color-line); background: var(--mimic-color-surface); font-size: .875rem; display: grid; gap: .5rem; justify-items: start; }
 .import-warning { margin: 0; font-weight: 700; color: var(--mimic-color-board-danger); }

@@ -1,9 +1,9 @@
 "use client";
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
-import { importCreateSchema, importPreviewSchema, type ImportBatch } from '@/shared/api/personal-import-contracts';
+import { importCreateSchema, importPreviewSchema, importSuggestSchema, importTextSchema, type ImportBatch } from '@/shared/api/personal-import-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
 import { PixelButton } from '@/shared/ui/pixel-button';
@@ -16,10 +16,13 @@ import { ImportHistory, undoErrorKey, useImportUndo } from './import-history';
 import { guessMapping, templateKey, type ImportMapping } from './import-mapping';
 import type { ImportPageData } from './import-queries';
 import { ImportItem } from './import-review';
+import { aiErrorKey, applySuggestions, loadNoticeSeen, loadText, saveNoticeSeen, saveText, suggestTargets, textCandidates, textName } from './import-text';
+import { AiNotice, ImportTextStep } from './import-text-step';
 import { clearDraft, loadDraft, loadTemplate, saveDraft, saveTemplate, type ImportDraft } from './import-storage';
 
-type Step = 'source' | 'mapping' | 'review' | 'done';
-const STEPS: Step[] = ['source', 'mapping', 'review', 'done'];
+type Step = 'source' | 'mapping' | 'text' | 'review' | 'done';
+const CSV_STEPS: Step[] = ['source', 'mapping', 'review', 'done'];
+const TEXT_STEPS: Step[] = ['source', 'text', 'review', 'done'];
 interface LoadedFile { name: string; bytes: ArrayBuffer; text: string; encoding: ImportEncoding; rows: string[][] }
 interface Done { batch: ImportBatch; skipped: number; undone: boolean }
 
@@ -35,10 +38,11 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   const money = useFormatMoney();
   const online = useOnline();
   const { toast, showToast } = useToast();
+  const locale = useLocale();
   const { space, categories, tags } = data;
   const writable = space.status === 'ACTIVE';
   const today = useMemo(() => chestToday(space.timezone), [space.timezone]);
-  const [step, setStep] = useState<Step>('source');
+  const [step, setStep] = useState<Step>(writable && data.ai.available && data.mode === 'text' ? 'text' : 'source');
   const [file, setFile] = useState<LoadedFile | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [needsEncoding, setNeedsEncoding] = useState<{ name: string; bytes: ArrayBuffer } | null>(null);
@@ -55,7 +59,18 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   // Fix round 4: after a refused batch, bring the first refused row into view.
   const [reveal, setReveal] = useState<{ row: number } | null>(null);
   const [bulkCategory, setBulkCategory] = useState(UNCATEGORIZED_CATEGORY_ID);
-  const [busy, setBusy] = useState<'preview' | 'import' | null>(null);
+  const [busy, setBusy] = useState<'preview' | 'import' | 'text' | 'ai' | null>(null);
+  // Import P2: the sentence, today's AI count, and the names the AI was already asked about.
+  const [text, setText] = useState('');
+  const [textError, setTextError] = useState<string | null>(null);
+  const [textAttempt, setTextAttempt] = useState<{ text: string; requestId: string } | null>(null);
+  const [aiUsed, setAiUsed] = useState(data.ai.used);
+  const [noticeSeen, setNoticeSeen] = useState(false);
+  const [aiPrompted, setAiPrompted] = useState(false);
+  const [aiAsked, setAiAsked] = useState<ReadonlySet<string>>(new Set());
+  const [aiMessage, setAiMessage] = useState<{ tone: 'error' | 'status'; text: string } | null>(null);
+  const [suggestAttempt, setSuggestAttempt] = useState<{ key: string; requestId: string } | null>(null);
+  const [doneKind, setDoneKind] = useState<'CSV' | 'TEXT'>('CSV');
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [discardArmed, setDiscardArmed] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -68,9 +83,14 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   useEffect(() => {
     let active = true;
     const saved = writable ? loadDraft(space.id) : null;
+    const savedText = writable ? loadText(space.id) : '';
+    const seen = loadNoticeSeen();
     // Deferred so the first client render matches the server render.
     queueMicrotask(() => {
-      if (active && saved) { setDraft(saved); setRestored(true); setStep('review'); }
+      if (!active) return;
+      setNoticeSeen(seen);
+      if (savedText) setText(current => current || savedText);
+      if (saved) { setDraft(saved); setRestored(true); setStep('review'); }
     });
     return () => { active = false; };
   }, [space.id, writable]);
@@ -132,9 +152,57 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
     if (remember && templateName.trim()) saveTemplate(templateKey(table.header), { name: templateName.trim().slice(0, 80), mapping, headerIndex, encoding: file.encoding });
     const built = buildCandidates(table.rows, mapping, { today, currency: space.currency, uncategorizedId: UNCATEGORIZED_CATEGORY_ID });
     setStats(built.stats);
-    const next: ImportDraft = { version: 1, fileName: file.name, encoding: file.encoding, candidates: built.candidates, filter: 'all', previewFailed: false, attempt: null };
-    setDraft(next); setRestored(false); setReviewError(null); setOpen(null); setStep('review');
+    const next: ImportDraft = { version: 1, kind: 'CSV', fileName: file.name, encoding: file.encoding, candidates: built.candidates, filter: 'all', previewFailed: false, attempt: null };
+    openReview(next);
     await classify(next.candidates);
+  }
+
+  function openReview(next: ImportDraft) {
+    setDraft(next); setRestored(false); setReviewError(null); setOpen(null); setAiAsked(new Set()); setAiMessage(null); setStep('review');
+  }
+
+  function seeNotice() { setNoticeSeen(true); saveNoticeSeen(); }
+
+  /** An AI failure as a message; the daily limit also updates the count on screen. */
+  function aiFailure(caught: unknown) {
+    const key = aiErrorKey(caught instanceof AppClientError ? caught.code : '');
+    if (key === 'limit') setAiUsed(data.ai.limit);
+    return key === 'archived' ? t('archived') : t(`ai.errors.${key}`);
+  }
+
+  async function parseText() {
+    if (busy) return;
+    // The same sentence keeps its request id, so a retry is not counted twice.
+    const attempt = textAttempt?.text === text ? textAttempt : { text, requestId: crypto.randomUUID() };
+    setTextAttempt(attempt); setBusy('text'); setTextError(null);
+    try {
+      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/personal-imports/parse-text`, {
+        method: 'POST', body: JSON.stringify({ request_id: attempt.requestId, text, locale }) });
+      const result = importTextSchema.parse(response.data);
+      setAiUsed(result.usage.used);
+      if (!result.rows.length) { setTextError(t('text.empty')); return; }
+      saveText(space.id, ''); setStats(null); setFile(null);
+      openReview({ version: 1, kind: 'TEXT', fileName: textName(text), encoding: 'UTF-8', candidates: textCandidates(result.rows, text),
+        filter: 'all', previewFailed: false, attempt: null });
+    } catch (caught) { setTextError(aiFailure(caught)); } finally { setBusy(null); }
+  }
+
+  async function suggestCategories(titles: string[]) {
+    if (!noticeSeen) { setAiPrompted(true); return; }
+    if (busy || !titles.length) return;
+    const key = JSON.stringify(titles);
+    const attempt = suggestAttempt?.key === key ? suggestAttempt : { key, requestId: crypto.randomUUID() };
+    setSuggestAttempt(attempt); setBusy('ai'); setAiMessage(null);
+    try {
+      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/personal-imports/suggest-categories`, {
+        method: 'POST', body: JSON.stringify({ request_id: attempt.requestId, titles, locale }) });
+      const result = importSuggestSchema.parse(response.data);
+      setAiUsed(result.usage.used);
+      setAiAsked(current => new Set([...current, ...titles]));
+      const { changed } = applySuggestions(candidates, result.suggestions, UNCATEGORIZED_CATEGORY_ID);
+      setCandidates(list => applySuggestions(list, result.suggestions, UNCATEGORIZED_CATEGORY_ID).candidates);
+      setAiMessage({ tone: 'status', text: changed ? t('ai.filled', { count: changed }) : t('ai.noneFilled') });
+    } catch (caught) { setAiMessage({ tone: 'error', text: aiFailure(caught) }); } finally { setBusy(null); }
   }
 
   async function classify(list: ImportCandidate[]) {
@@ -164,11 +232,12 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
     setBusy('import'); setReviewError(null);
     try {
       const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/personal-imports`, {
-        method: 'POST', body: JSON.stringify({ request_id: attempt.requestId, source: { kind: 'CSV', name: draft.fileName.slice(0, 200) || 'CSV' }, rows }),
+        method: 'POST', body: JSON.stringify({ request_id: attempt.requestId, source: { kind: draft.kind, name: draft.fileName.slice(0, 200) || draft.kind }, rows }),
       });
       const result = importCreateSchema.parse(response.data);
       clearDraft(space.id);
       setDone({ batch: result.batch, skipped: draft.candidates.length - rows.length, undone: false });
+      setDoneKind(draft.kind); setText(''); setTextAttempt(null);
       setDraft(null); setFile(null); setHistoryKey(key => key + 1); setStep('done');
       // Spec §9: one toast; no record confirmation and no celebration for an import.
       showToast(t('done.toast', { count: result.batch.row_count }));
@@ -190,7 +259,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
 
   function discard() {
     if (!discardArmed) { setDiscardArmed(true); return; }
-    clearDraft(space.id); setDraft(null); setDiscardArmed(false); setRestored(false); setStep(file ? 'mapping' : 'source');
+    clearDraft(space.id); setDraft(null); setDiscardArmed(false); setRestored(false); setStep(file && draft?.kind !== 'TEXT' ? 'mapping' : 'source');
   }
 
   const undo = useImportUndo(space.id, (batch, deleted) => {
@@ -205,6 +274,9 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
   const uncategorizedSelected = selected.filter(candidate => candidate.category_id === UNCATEGORIZED_CATEGORY_ID).length;
   const counts = { all: candidates.length, attention: filterCandidates(candidates, 'attention', UNCATEGORIZED_CATEGORY_ID).length,
     uncategorized: filterCandidates(candidates, 'uncategorized', UNCATEGORIZED_CATEGORY_ID).length };
+  const ai = suggestTargets(candidates, UNCATEGORIZED_CATEGORY_ID, aiAsked);
+  const aiRemaining = Math.max(0, data.ai.limit - aiUsed);
+  const steps = step === 'text' || (step === 'review' && draft?.kind === 'TEXT') || (step === 'done' && doneKind === 'TEXT') ? TEXT_STEPS : CSV_STEPS;
   const columnName = (index: number) => table?.header[index]?.trim() || t('mapping.column', { number: index + 1 });
   const role = (index: number) => !mapping ? 'skip' : index === mapping.date ? 'date' : index === mapping.amount ? 'amount'
     : index === mapping.title ? 'title' : index === mapping.income ? 'income' : 'skip';
@@ -219,7 +291,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
         {step === 'source' && writable && <a className="pixel-link" href="#import-history">{t('history.title')}</a>}</p>
     </header>
     <ol className="import-steps" aria-label={t('steps.label')}>
-      {STEPS.map((item, index) => <li key={item} data-state={item === step ? 'current' : STEPS.indexOf(step) > index ? 'done' : 'next'}
+      {steps.map((item, index) => <li key={item} data-state={item === step ? 'current' : steps.indexOf(step) > index ? 'done' : 'next'}
         aria-current={item === step ? 'step' : undefined}>{t('steps.item', { number: index + 1, name: t(`steps.${item}`) })}</li>)}
     </ol>
     {!writable && <p role="alert" className="import-panel">{t('archived')}</p>}
@@ -248,12 +320,20 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
             <PixelButton emphasis="secondary" type="button" onClick={() => openBytes(needsEncoding.name, needsEncoding.bytes, encodingChoice)}>{t('source.retryEncoding')}</PixelButton>
           </div>}
         </div>
-        <div className="import-card" data-disabled="true">
+        {data.ai.available ? <div className="import-card">
+          <h3>{t('source.textTitle')}</h3>
+          <p className="import-muted">{t('text.intro')}</p>
+          <PixelButton emphasis="secondary" type="button" className="import-card__action" onClick={() => setStep('text')}>{t('text.start')}</PixelButton>
+        </div> : <div className="import-card" data-disabled="true">
           <h3>{t('source.textTitle')} <span className="import-badge" data-tone="muted">{t('source.soon')}</span></h3>
           <p className="import-muted">{t('source.textIntro')}</p>
-        </div>
+        </div>}
       </div>
     </section>}
+
+    {step === 'text' && <ImportTextStep heading={heading} text={text} busy={busy === 'text'} remaining={aiRemaining} seen={noticeSeen} onSeen={seeNotice}
+      online={online} error={textError} onText={value => { setText(value); saveText(space.id, value); setTextError(null); }}
+      onBack={() => setStep('source')} onSubmit={() => void parseText()} />}
 
     {step === 'mapping' && file && table && mapping && <section className="import-panel" aria-labelledby="import-step-title">
       <p className="personal-eyebrow">{t('steps.mapping')}</p>
@@ -332,6 +412,16 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
           }}>{t('review.bulkApply')}</PixelButton>
         </div>
       </div>
+      {data.ai.available && (ai.rows > 0 || aiMessage) && <div className="import-ai">
+        {ai.rows > 0 && <PixelButton id="import-ai-button" emphasis="ghost" type="button" disabled={busy !== null || !online || aiRemaining <= 0}
+          aria-describedby="import-ai-notice" onClick={() => void suggestCategories(ai.titles)}>
+          {busy === 'ai' ? t('ai.suggesting') : t('ai.suggest', { count: ai.rows })}</PixelButton>}
+        {ai.rows > 0 && <AiNotice id="import-ai-notice" seen={noticeSeen || !aiPrompted} onSeen={() => { seeNotice(); document.getElementById('import-ai-button')?.focus(); }} />}
+        {ai.rows > 0 && <p className="import-muted import-small">{t('ai.remaining', { count: aiRemaining })}</p>}
+        {busy === 'ai' && <p className="import-visually-hidden" role="status">{t('ai.suggesting')}</p>}
+        {aiMessage ? <p role={aiMessage.tone === 'error' ? 'alert' : 'status'}>{aiMessage.text}</p>
+          : aiRemaining <= 0 && <p role="status">{t('ai.errors.limit')}</p>}
+      </div>}
       {visible.length === 0 ? <p className="import-muted">{t('review.emptyFilter')}</p>
         : <ul className="import-items">{visible.map(candidate => <ImportItem key={candidate.row} candidate={candidate} open={open === candidate.row}
           onToggleOpen={() => setOpen(open === candidate.row ? null : candidate.row)} categories={categories} tags={tags} currency={space.currency}
@@ -347,7 +437,8 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
           {uncategorizedSelected > 0 && <span className="import-bar__warn">{t('review.uncategorizedSelected', { count: uncategorizedSelected })}</span>}</p>
         {reviewError && <p className="import-bar__error" role="alert">{reviewError}</p>}
         <div className="import-bar__actions">
-          {file && <PixelButton emphasis="secondary" type="button" className="import-bar__back" disabled={busy !== null} onClick={() => setStep('mapping')}>{t('previous')}</PixelButton>}
+          {(draft.kind === 'TEXT' ? text !== '' : file) && <PixelButton emphasis="secondary" type="button" className="import-bar__back" disabled={busy !== null}
+            onClick={() => setStep(draft.kind === 'TEXT' ? 'text' : 'mapping')}>{t('previous')}</PixelButton>}
           <PixelButton emphasis="primary" type="button" disabled={!selected.length || busy !== null || !online} aria-describedby={busy === 'import' ? 'import-progress' : undefined}
             onClick={() => void submit()}>{busy === 'import' ? t('review.importing', { count: selected.length }) : t('review.import')}</PixelButton>
         </div>

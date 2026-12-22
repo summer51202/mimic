@@ -3085,3 +3085,18 @@
 - Railway: `mimic-api` also watches `/ops/backup/**`; the doc explains skipped deploys after a red CI and "Deploy Latest Commit".  
 **Decisions:** no API change: `locale` was already a taxonomy query parameter, and `rows` was already in the 400 body. Only forms that stay on screen with the saved values call `markFormSaved`; dialog and navigate-away forms are covered by close/unmount. New strings: `personalImport.review.flag.rejected`, `personalImport.review.errors.rowsCount` (three languages).  
 **Known gaps / follow-ups:** Home's "top categories" line still uses the account-locale name from `/home` (not in this round's list; needs the API to take `locale` or the web to look terms up). `.railway/railway.ts` must be applied by hand (see the report). Report: `.tmp/fix4/report.md`.
+
+## 2026-12-22 — Import P2: record expenses from a sentence, AI category suggestions
+
+**Task:** run import P2 (`.tmp/imp2/prompt.md`; spec `docs/superpowers/specs/2026-12-22-phase-import-p2-design.md`): turn a short note into the P1 review list with a Groq model, let the same model fill in missing categories, and keep a daily limit per user.  
+**Scope:** backend `prisma/schema.prisma`, migration `20261222000100_import_text_ai_usage`, `src/modules/llm/` (new), `src/modules/personal-imports/` (`text-numbers.ts`, `text-parse.ts`, `ai-usage.ts`, `personal-imports-ai.service.ts`, controller, DTO, service), tests, `test/llm-eval/`, `.env.example`; `ops/backup/verify-restore.sql`; web `src/features/personal-import/`, BFF `ai-status` / `parse-text` / `suggest-categories`, `src/shared/api/` (contracts, per-route timeout), three message files, `e2e/personal-import-text.real-backend.spec.ts`.  
+**What changed:**
+- API: `GET /spaces/:id/personal-imports/ai-status`, `POST …/parse-text` (≤1,000 characters), `POST …/suggest-categories`. No existing response has a new field; the batch write also accepts source kind `TEXT`.
+- Data: `ai_usage_days` (user, day, count) and enum value `TEXT`; additive only, no backfill.
+- LLM module: `LlmProvider` with Groq (strict JSON schema, temperature 0, one fallback model on 429 / 5xx / timeout / network failure) and a fake provider for every test. Logs hold the model, status, time and token counts only.
+- The server adds up amounts and checks them against the numbers written in the text; dates and category ids are checked too. Own history and the keyword table still come before the model's category.
+- 20 successful uses per user per day, counted in the chest's time zone; failed calls are not counted; the same `request_id` is answered again without a second call.
+- Web: the "write it in a sentence" card, the text step, a one-time notice, the AI source badge, three new row flags, and "fill in categories with AI" on the review list. Without a configured provider the card stays as it was.
+- `npm run llm:eval`: 60 made-up sentences against the real models, run by hand, never in CI.  
+**Decisions:** the two POST bodies take an optional `locale` so category names reach the model in the interface language. Uncategorized is not offered to the model (null means it). A table of recent dates and weekdays is sent so the model looks days up. AI routes use a 45 s BFF timeout; all others keep 8 s. An answer that breaks the schema fails and is not retried.  
+**Known gaps / follow-ups:** the fallback model `openai/gpt-oss-20b` misses the amount target in the eval (93.2 % against 98 %); the main model passes. Request replay, in-flight counting and the rate limiter are in memory (one process). Foreign currency in the text is not detected. `.railway/railway.ts` does not list `GROQ_API_KEY` or `MIMIC_LLM_*`. Report: `.tmp/imp2/report.md`.

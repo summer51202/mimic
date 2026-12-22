@@ -12,6 +12,7 @@ interface ApiRequestOptions {
   accessToken?: string;
   requestId?: string;
   headers?: HeadersInit;
+  timeoutMs?: number;
 }
 
 export async function postToApi<T>(
@@ -53,7 +54,7 @@ export async function requestToApi<T>(
         ? undefined
         : JSON.stringify(options.body),
     cache: "no-store",
-    signal: AbortSignal.timeout(readApiTimeoutMs()),
+    signal: AbortSignal.timeout(options.timeoutMs ?? readApiTimeoutMs()),
   };
   let response: Response;
 
