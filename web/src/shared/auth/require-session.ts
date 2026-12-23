@@ -12,12 +12,10 @@ export type AuthenticatedSession = {
 };
 
 const appReturnTo = "/app";
-const loginRedirectPath = `/login?returnTo=${encodeURIComponent(appReturnTo)}`;
-const refreshRedirectPath = `/api/auth/refresh?returnTo=${encodeURIComponent(
-  appReturnTo,
-)}`;
 
-export async function requireSession(): Promise<AuthenticatedSession> {
+export async function requireSession(
+  returnTo = appReturnTo,
+): Promise<AuthenticatedSession> {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(authCookies.access)?.value;
 
@@ -28,8 +26,8 @@ export async function requireSession(): Promise<AuthenticatedSession> {
   const refreshToken = cookieStore.get(authCookies.refresh)?.value;
 
   if (!refreshToken) {
-    redirect(loginRedirectPath);
+    redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
   }
 
-  redirect(refreshRedirectPath);
+  redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
 }

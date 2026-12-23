@@ -1,7 +1,7 @@
 "use client";
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { appFetch } from '@/shared/api/app-fetch';
@@ -20,6 +20,8 @@ import { PixelPanel } from '@/shared/ui/pixel-panel';
 import { useToast } from '@/shared/ui/pixel-toast';
 import { TaxonomyManager } from '../taxonomy/taxonomy-manager';
 import { PersonalBoxForm } from './personal-box-form';
+import { readRecent, readRecentRaw } from '../quick-expense/recent-spaces';
+import { PersonalExpenseEntry } from './personal-expense-entry';
 import { PersonalExpenseForm } from './personal-expense-form';
 import { PersonalReferenceForm } from './personal-reference-form';
 import type { PersonalPageData } from './personal-queries';
@@ -33,7 +35,12 @@ function chestToday(timezone: string | undefined) {
   } catch { return new Date().toISOString().slice(0, 10); }
 }
 
-export function PersonalPage({ data, quick = false }: { data: PersonalPageData; quick?: boolean }) {
+const noSubscription = () => () => undefined;
+
+/** `entry="text"` opens the dialog on the sentence; `preferRecentChest` (the app shortcut names no chest) picks the last one used. */
+export function PersonalPage({ data, quick = false, entry, preferRecentChest = false }: {
+  data: PersonalPageData; quick?: boolean; entry?: 'text'; preferRecentChest?: boolean;
+}) {
   const t = useTranslations('personal');
   const common = useTranslations('common');
   const form = useTranslations('expenseForm');
@@ -66,6 +73,17 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     }
     previousQuick.current = quick;
   }, [quick, space?.status]);
+  // undefined until the browser storage can be read, so the dialog never opens on a chest it is about to leave.
+  const recentChest = useSyncExternalStore<string | null | undefined>(noSubscription, () => preferRecentChest
+    ? readRecent(readRecentRaw()).find(id => data.spaces.some(item => item.id === id && item.status === 'ACTIVE'
+      && item.access === 'PARTICIPANT' && item.mode === 'PERSONAL_EXPENSES')) ?? null : null, () => preferRecentChest ? undefined : null);
+  const changingChest = recentChest === undefined || (recentChest !== null && recentChest !== space?.id);
+  useEffect(() => {
+    if (changingChest && recentChest) router.replace(`/app/personal?space=${recentChest}&quick=1${entry ? `&entry=${entry}` : ''}`);
+  }, [changingChest, entry, recentChest, router]);
+  // Today's AI count: the server's, or a newer one from a sentence sent on this page.
+  const [aiUse, setAiUse] = useState({ status: data.ai, used: data.ai?.used ?? 0 });
+  const aiUsed = aiUse.status === data.ai ? aiUse.used : data.ai?.used ?? 0;
   useEffect(() => {
     if (dialog === 'expense' && !editing) preload();
   }, [dialog, editing, preload]);
@@ -163,6 +181,9 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     } catch { setError(t('moreFailed')); }
     finally { setBusy(false); }
   }
+  const expenseOpen = dialog === 'expense' && !changingChest;
+  const expenseForm = space && { actorUserId: space.owner_user_id!, spaceId: space.id, spaceVersion: monthData?.space_version ?? space.version,
+    writable: space.status === 'ACTIVE', currency: space.currency, timezone: space.timezone, terms, onSaved: (result: ExpenseMutation) => void saved(result, !editing) };
   return <div className="personal-page">
     <header className="personal-heading"><div><p className="personal-eyebrow ledger-with-icon"><LedgerIcon name="mode-personal" />{t('eyebrow')}</p><h1>{nav('chests')}</h1><p>{t('intro')}</p></div>
       <PixelButton emphasis="secondary" onClick={() => setDialog('box')}>{t('addChest')}</PixelButton></header>
@@ -216,13 +237,13 @@ export function PersonalPage({ data, quick = false }: { data: PersonalPageData; 
     <PixelDialog open={dialog === 'box'} title={t('addPersonalChest')} onClose={() => setDialog(null)} closeLabel={common('close')}>
       {dialog === 'box' && <PersonalBoxForm onCreated={created => { setDialog(null); router.push(`/app/personal?space=${created.id}`); }} />}
     </PixelDialog>
-    <PixelDialog open={dialog === 'expense'} className="expense-dialog" title={editing ? t('editExpense') : t('record')} onClose={closeExpense} closeLabel={common('close')}>
-      {dialog === 'expense' && space && <PersonalExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'}
-        actorUserId={space.owner_user_id!} spaceId={space.id} spaceVersion={monthData?.space_version ?? space.version}
-        writable={space.status === 'ACTIVE'} currency={space.currency} timezone={space.timezone}
-        record={editing?.entry_type === 'MANUAL' ? editing : undefined} terms={terms} onSaved={result => void saved(result, !editing)}
+    <PixelDialog open={expenseOpen} className="expense-dialog" title={editing ? t('editExpense') : t('record')} onClose={closeExpense} closeLabel={common('close')}>
+      {expenseOpen && expenseForm && (!editing && data.ai?.available ? <PersonalExpenseEntry key="new" {...expenseForm} startWithText={entry === 'text'}
+        remaining={Math.max(0, data.ai.limit - aiUsed)} onUsed={used => setAiUse({ status: data.ai, used })} aiLimit={data.ai.limit} onCancel={closeExpense} />
+        : <PersonalExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'} {...expenseForm}
+        record={editing?.entry_type === 'MANUAL' ? editing : undefined}
         onDelete={editing?.entry_type === 'MANUAL' ? () => { setError(''); setDialog('delete'); } : undefined}
-        onReload={async () => (await refresh())?.items.find(item => item.id === editing?.id && item.entry_type === 'MANUAL') as Extract<PersonalMonthEntry, { entry_type: 'MANUAL' }> | undefined} />}
+        onReload={async () => (await refresh())?.items.find(item => item.id === editing?.id && item.entry_type === 'MANUAL') as Extract<PersonalMonthEntry, { entry_type: 'MANUAL' }> | undefined} />)}
     </PixelDialog>
     <PixelDialog open={dialog === 'reference'} title={t('editSharedDetails')} onClose={() => setDialog(null)} closeLabel={common('close')}>
       {dialog === 'reference' && space && editing?.entry_type === 'SHARED_REFERENCE' && <PersonalReferenceForm key={`${editing.id}:${editing.version}`} spaceId={space.id} reference={editing} terms={terms} onSaved={result => void referenceSaved(result)} onReload={async () => (await refresh())?.items.find((item): item is PersonalReferenceEntry => item.id === editing.id && item.entry_type === 'SHARED_REFERENCE')} />}

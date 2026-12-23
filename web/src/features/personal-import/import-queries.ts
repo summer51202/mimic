@@ -4,7 +4,7 @@ import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
 import { taxonomyLocaleParam } from '@/shared/i18n/taxonomy-locale';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
-import { aiStatusSchema, type AiStatus } from '@/shared/api/personal-import-contracts';
+import { loadAiStatus } from './ai-status';
 import { ApiError } from '@/shared/api/errors';
 
 /** Import P1: the chest to import into (`?space=`, required) and the active categories and tags to choose from. */
@@ -22,12 +22,4 @@ export async function loadImportPage(params: { space?: string; mode?: string }) 
   return { space, categories: taxonomyTermSchema.array().parse(categories), tags: taxonomyTermSchema.array().parse(tags), ai, mode: params.mode === 'text' ? 'text' as const : null };
 }
 
-/** Import P2: whether AI is on and today's count. CSV import must keep working without it, so a failure means "off". */
-async function loadAiStatus(spaceId: string): Promise<AiStatus> {
-  try { return aiStatusSchema.parse(await authenticatedServerApi(`/spaces/${spaceId}/personal-imports/ai-status`, { method: 'GET' })); }
-  catch (error) {
-    if (error instanceof ApiError && error.status === 401) throw error;
-    return { available: false, used: 0, limit: 20 };
-  }
-}
 export type ImportPageData = Awaited<ReturnType<typeof loadImportPage>>;

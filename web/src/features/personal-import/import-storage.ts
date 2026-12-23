@@ -50,6 +50,7 @@ const draftSchema = z.object({
   version: z.literal(1), kind: z.enum(['CSV', 'TEXT']).default('CSV'), fileName: z.string(), encoding: z.string(), candidates: z.array(candidateSchema),
   filter: z.enum(['all', 'attention', 'uncategorized']), previewFailed: z.boolean(),
   attempt: z.object({ fingerprint: z.string(), requestId: z.string().uuid() }).nullable(),
+  fresh: z.boolean().optional(),
 });
 export interface ImportDraft {
   version: 1;
@@ -59,6 +60,8 @@ export interface ImportDraft {
   previewFailed: boolean;
   /** The request id of the last import attempt and the rows it sent, so a retry of the same rows reuses it. */
   attempt: { fingerprint: string; requestId: string } | null;
+  /** Import P2.1: just made in the expense dialog; the import page drops the mark when it opens the list. */
+  fresh?: boolean;
 }
 
 export function loadDraft(spaceId: string): ImportDraft | null {

@@ -8,27 +8,11 @@ import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { PixelNotice } from '@/shared/ui/pixel-notice';
 import { useOnline } from '../personal-expenses/use-online';
 import { loadContextCards } from './load-context-cards';
-import { orderQuickExpenseSections, parseRecent, pushRecent, type QuickExpenseContext, type QuickExpenseSection } from './quick-expense-sections';
+import { readRecent, readRecentRaw, rememberRecent } from './recent-spaces';
+import { orderQuickExpenseSections, type QuickExpenseContext, type QuickExpenseSection } from './quick-expense-sections';
 
 type EligibleCard = Extract<HomeCard, { access: 'PARTICIPANT' }>;
 
-// Most recently used chests, newest first. The earlier build kept one id under `legacyRecentKey`.
-const recentKey = 'mimic_recent_expense_spaces';
-const legacyRecentKey = 'mimic_recent_expense_space';
-function readRecentRaw() {
-  try { return `${window.localStorage.getItem(recentKey) ?? ''}\n${window.localStorage.getItem(legacyRecentKey) ?? ''}`; }
-  catch { return ''; }
-}
-function readRecent(raw: string) {
-  const [list = '', legacy = ''] = raw.split('\n');
-  return parseRecent(list, legacy);
-}
-function rememberRecent(id: string) {
-  try {
-    window.localStorage.setItem(recentKey, JSON.stringify(pushRecent(readRecent(readRecentRaw()), id)));
-    window.localStorage.setItem(legacyRecentKey, id);
-  } catch { /* A storage policy cannot prevent navigation. */ }
-}
 function destination(card: EligibleCard) {
   return card.mode === 'PERSONAL_EXPENSES' ? `/app/personal?space=${card.id}&quick=1` : `/app/spaces/${card.id}?quick=1`;
 }

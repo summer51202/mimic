@@ -252,7 +252,8 @@
     "updateTitle": "mimic の新しいバージョンがあります",
     "updateDirty": "入力内容を失わないよう、フォームの送信を完了するか、入力内容を消去してから更新してください。",
     "updateReady": "新しいバージョンの準備ができました。更新するとすぐに使えます。",
-    "update": "更新"
+    "update": "更新",
+    "shortcutText": "文章で記録する"
   },
   "invite": {
     "metaTitle": "招待 | mimic",
@@ -691,7 +692,30 @@
     "nextMonth": "次の月",
     "previousMonthLabel": "前の月：{month}",
     "nextMonthLabel": "次の月：{month}",
-    "importExpenses": "支出を取り込む"
+    "importExpenses": "支出を取り込む",
+    "entry": {
+      "modeLabel": "記録のしかた",
+      "form": "フォームに入力",
+      "text": "文章で書く",
+      "new": "新機能",
+      "textLabel": "文章で記録する",
+      "submit": "まとめる",
+      "working": "まとめています。1 分ほどかかることがあります。",
+      "filled": "文章をもとに入力しました。確認してから保存してください。",
+      "amountUnverified": "金額を確認してください。書かれた金額を合計したものです。元の文章と見比べてください。",
+      "dateAssumed": "日付を確認してください。文章に日付がないため、今日の日付にしました。",
+      "dateInvalid": "日付を確認してください。文章の日付を読み取れなかったため、今日の日付にしました。",
+      "dateFuture": "日付が今日より後です。変更してください。",
+      "amountMissing": "金額が見つかりませんでした。入力してください。",
+      "titleMissing": "名前が見つかりませんでした。入力してください。",
+      "duplicateToday": "この宝箱には、今日よく似た支出がすでにあります。",
+      "duplicateOn": "この宝箱には、{date} によく似た支出がすでにあります。",
+      "refund": "ここで記録できるのは支出だけです。返金は「支出を取り込む」から処理してください。",
+      "many": "{count} 件にまとめました。確認一覧でチェックしてから、まとめて取り込みます。",
+      "toReview": "確認一覧へ",
+      "unfinished": "この宝箱には、まだ取り込んでいない一覧があります。「確認一覧へ」を押すと、今回の結果に置き換わります。",
+      "openUnfinished": "前の一覧を見る"
+    }
   },
   "personalImport": {
     "chestLine": "{chest} · {currency}",

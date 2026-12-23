@@ -252,7 +252,8 @@
     "updateTitle": "A new version of mimic is available",
     "updateDirty": "Finish or clear the form before updating to keep what you've entered.",
     "updateReady": "A new version is ready. Update to start using it.",
-    "update": "Update"
+    "update": "Update",
+    "shortcutText": "Record in a sentence"
   },
   "invite": {
     "metaTitle": "Invite | mimic",
@@ -691,7 +692,30 @@
     "nextMonth": "Next month",
     "previousMonthLabel": "Previous month: {month}",
     "nextMonthLabel": "Next month: {month}",
-    "importExpenses": "Import expenses"
+    "importExpenses": "Import expenses",
+    "entry": {
+      "modeLabel": "How to record",
+      "form": "Fill in a form",
+      "text": "Use a sentence",
+      "new": "New",
+      "textLabel": "Record in a sentence",
+      "submit": "Organize",
+      "working": "Organizing. This can take up to a minute.",
+      "filled": "Filled in from your sentence. Check it before saving.",
+      "amountUnverified": "Please check the amount: it’s the sum of the amounts found. Compare it with what you wrote.",
+      "dateAssumed": "Please check the date: you didn’t write one, so it’s set to today.",
+      "dateInvalid": "Please check the date: we couldn’t read the one you wrote, so it’s set to today.",
+      "dateFuture": "The date is after today. Please change it.",
+      "amountMissing": "No amount found. Please enter it.",
+      "titleMissing": "No name found. Please enter it.",
+      "duplicateToday": "This chest already has a very similar expense today.",
+      "duplicateOn": "This chest already has a very similar expense on {date}.",
+      "refund": "This form records spending only. For refunds, use “Import expenses”.",
+      "many": "{count, plural, one {# expense} other {# expenses}} found. Check the review list, then import them together.",
+      "toReview": "Go to the review list",
+      "unfinished": "This chest still has a list that wasn’t imported. “Go to the review list” replaces it with this one.",
+      "openUnfinished": "Open the earlier list"
+    }
   },
   "personalImport": {
     "chestLine": "{chest} · {currency}",

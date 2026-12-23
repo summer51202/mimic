@@ -106,10 +106,12 @@ export function trackFormDirty(doc: Document, onSettled: () => void = () => {}):
     if (form) stateOf(form);
   };
 
+  // Settled after the event: a state change here would render before React's own handler reads the new value,
+  // and a controlled field with a render pending would lose the character just typed.
   const edit = (event: Event) => {
     const control = event.target;
     if (!isControl(control) || !control.form || !counts(control)) {
-      onSettled();
+      settleSoon();
       return;
     }
     const known = states.has(control.form);
@@ -118,7 +120,7 @@ export function trackFormDirty(doc: Document, onSettled: () => void = () => {}):
     // control counts as changed.
     if (!known) state.baseline.delete(control);
     state.touched.add(control);
-    onSettled();
+    settleSoon();
   };
 
   const forget = (event: Event) => {

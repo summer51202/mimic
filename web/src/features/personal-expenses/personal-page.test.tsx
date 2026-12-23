@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: calls.push, refres
 beforeEach(() => { calls.request.mockReset(); calls.push.mockReset(); calls.refresh.mockReset(); });
 afterEach(cleanup);
 it('offers a usable personal box without requiring a group', async () => {
-  render(<PersonalPage data={{ spaces: [], selected: null, monthData: null, terms: [] }} />);
+  render(<PersonalPage data={{ spaces: [], selected: null, monthData: null, terms: [], ai: null }} />);
   expect(screen.getByRole('heading', { name: '我的寶箱' })).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: '新增寶箱' }));
   expect(screen.getByRole('button', { name: '建立個人寶箱' })).toBeVisible();
@@ -24,7 +24,7 @@ it('navigates to a newly created box without refreshing the stale route', async 
   calls.request.mockResolvedValue({ data: { id, name: '新生活', access: 'PARTICIPANT', mode: 'PERSONAL_EXPENSES', status: 'ACTIVE',
     currency: 'TWD', timezone: 'Asia/Taipei', opened_on: '2026-09-12', group_id: null, owner_user_id: id,
     role: 'MANAGER', version: 1, first_formal_record_at: null } });
-  render(<PersonalPage data={{ spaces: [], selected: null, monthData: null, terms: [] }} />);
+  render(<PersonalPage data={{ spaces: [], selected: null, monthData: null, terms: [], ai: null }} />);
   await userEvent.click(screen.getByRole('button', { name: '新增寶箱' }));
   await userEvent.type(screen.getByLabelText('寶箱名稱'), '新生活');
   await userEvent.click(screen.getByRole('button', { name: '建立個人寶箱' }));
@@ -41,7 +41,7 @@ function pageData(): PersonalPageData {
     category_id: id, tag_ids: [], version: 1, status: 'ACTIVE' as const, created_by: id, updated_by: id,
     created_at: '2026-01-15T00:00:00.000Z', updated_at: '2026-01-15T00:00:00.000Z',
     entry_type: 'MANUAL' as const, category_name: '午餐' };
-  return { spaces: [space], selected: space, terms: [], monthData: { space_id: id, mode: 'PERSONAL_EXPENSES', currency: 'TWD', month: '2026-01', space_version: 2,
+  return { spaces: [space], selected: space, terms: [], ai: null, monthData: { space_id: id, mode: 'PERSONAL_EXPENSES', currency: 'TWD', month: '2026-01', space_version: 2,
     view_version: 'a'.repeat(64), spending_minor: '250', categories: [], items: [record], next_cursor: id } };
 }
 it('opens the personal expense form from quick entry', () => {

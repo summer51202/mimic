@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@/test/render-with-intl';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import type { ImportPageData } from './import-queries';
+import { saveDraft } from './import-storage';
+import { textCandidates, type TextRow } from './import-text';
 import { PersonalImportPage } from './personal-import-page';
 
 // Import P2: the sentence step and AI categories on the page, with the API mocked. Made-up entries.
@@ -101,5 +103,20 @@ describe('AI categories in the review list', () => {
     expect(within(screen.getByRole('checkbox', { name: '匯入「木盒」' }).closest('li')!).getByText('AI 建議')).toBeInTheDocument();
     expect(within(editor).getByText('你選的')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /用 AI 補類別/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('a list handed over from the expense dialog (P2.1)', () => {
+  it('opens on the review list without asking the AI, and only a later visit calls it restored', async () => {
+    saveDraft(SPACE, { version: 1, kind: 'TEXT', fileName: '木盒 300', encoding: 'UTF-8', candidates: textCandidates([row(1, '木盒') as TextRow, row(2, '竹籃') as TextRow], '木盒 300'),
+      filter: 'all', previewFailed: false, attempt: null, fresh: true });
+    const { unmount } = render(<PersonalImportPage data={data()} />);
+    expect(await screen.findByRole('heading', { name: '要匯入的帳目' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: '匯入「竹籃」' })).toBeChecked();
+    expect(screen.queryByText('已恢復上次還沒匯入的清單。')).not.toBeInTheDocument();
+    expect(sent('parse-text')).toHaveLength(0);
+    unmount();
+    render(<PersonalImportPage data={data()} />);
+    expect(await screen.findByText('已恢復上次還沒匯入的清單。')).toBeInTheDocument();
   });
 });

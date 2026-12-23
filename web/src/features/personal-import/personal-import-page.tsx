@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
-import { importCreateSchema, importPreviewSchema, importSuggestSchema, importTextSchema, type ImportBatch } from '@/shared/api/personal-import-contracts';
+import { importCreateSchema, importPreviewSchema, importSuggestSchema, type ImportBatch } from '@/shared/api/personal-import-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
 import { PixelButton } from '@/shared/ui/pixel-button';
@@ -18,6 +18,7 @@ import type { ImportPageData } from './import-queries';
 import { ImportItem } from './import-review';
 import { aiErrorKey, applySuggestions, loadNoticeSeen, loadText, saveNoticeSeen, saveText, suggestTargets, textCandidates, textName } from './import-text';
 import { AiNotice, ImportTextStep } from './import-text-step';
+import { requestTextRows } from './parse-text-request';
 import { clearDraft, loadDraft, loadTemplate, saveDraft, saveTemplate, type ImportDraft } from './import-storage';
 
 type Step = 'source' | 'mapping' | 'text' | 'review' | 'done';
@@ -90,7 +91,8 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
       if (!active) return;
       setNoticeSeen(seen);
       if (savedText) setText(current => current || savedText);
-      if (saved) { setDraft(saved); setRestored(true); setStep('review'); }
+      // P2.1: a list handed over from the expense dialog is new, not one left from an earlier visit.
+      if (saved) { const { fresh, ...list } = saved; setDraft(list); setRestored(!fresh); setStep('review'); }
     });
     return () => { active = false; };
   }, [space.id, writable]);
@@ -176,9 +178,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
     const attempt = textAttempt?.text === text ? textAttempt : { text, requestId: crypto.randomUUID() };
     setTextAttempt(attempt); setBusy('text'); setTextError(null);
     try {
-      const response = await appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}/personal-imports/parse-text`, {
-        method: 'POST', body: JSON.stringify({ request_id: attempt.requestId, text, locale }) });
-      const result = importTextSchema.parse(response.data);
+      const result = await requestTextRows(space.id, { request_id: attempt.requestId, text, locale });
       setAiUsed(result.usage.used);
       if (!result.rows.length) { setTextError(t('text.empty')); return; }
       saveText(space.id, ''); setStats(null); setFile(null);

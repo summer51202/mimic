@@ -252,7 +252,8 @@
     "updateTitle": "mimic 有新版本",
     "updateDirty": "先保留目前輸入內容，完成或清空表單後再更新。",
     "updateReady": "新版本已準備好，更新後就能使用。",
-    "update": "更新"
+    "update": "更新",
+    "shortcutText": "用一段話記帳"
   },
   "invite": {
     "metaTitle": "邀請 | mimic",
@@ -691,7 +692,30 @@
     "nextMonth": "下一月",
     "previousMonthLabel": "上一月：{month}",
     "nextMonthLabel": "下一月：{month}",
-    "importExpenses": "匯入帳目"
+    "importExpenses": "匯入帳目",
+    "entry": {
+      "modeLabel": "記帳方式",
+      "form": "填表格",
+      "text": "用一段話",
+      "new": "新",
+      "textLabel": "用一段話記帳",
+      "submit": "整理",
+      "working": "正在整理，可能需要幾十秒。",
+      "filled": "已照你寫的填好，請檢查後再儲存。",
+      "amountUnverified": "金額請確認：這是把你寫的金額加起來的結果，請和原文核對。",
+      "dateAssumed": "日期請確認：原文沒寫日期，先填今天。",
+      "dateInvalid": "日期請確認：看不懂原文的日期，先填今天。",
+      "dateFuture": "日期晚於今天，請修改。",
+      "amountMissing": "沒有找到金額，請自己填。",
+      "titleMissing": "沒有找到名稱，請自己填。",
+      "duplicateToday": "這個寶箱今天已經有一筆很像的帳目。",
+      "duplicateOn": "這個寶箱在 {date} 已經有一筆很像的帳目。",
+      "refund": "記一筆只記支出，退款請到匯入帳目處理。",
+      "many": "整理出 {count} 筆，到確認清單檢查後一次匯入。",
+      "toReview": "到確認清單",
+      "unfinished": "這個寶箱還有一份沒匯入的清單，「到確認清單」會用這次的結果取代它。",
+      "openUnfinished": "先看原本的清單"
+    }
   },
   "personalImport": {
     "chestLine": "{chest} · {currency}",

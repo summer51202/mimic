@@ -75,11 +75,11 @@ export function aiErrorKey(code: string): AiErrorKey {
   return code === 'AI_DAILY_LIMIT' ? 'limit' : code === 'SPACE_ARCHIVED' ? 'archived' : 'unavailable';
 }
 
-function read(key: string) { try { return window.localStorage.getItem(key); } catch { return null; } }
-function write(key: string, value: string | null) {
+export function readStored(key: string) { try { return window.localStorage.getItem(key); } catch { return null; } }
+export function writeStored(key: string, value: string | null) {
   try { if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value); } catch { /* full or blocked */ }
 }
-export const loadText = (spaceId: string) => (read(textDraftKey(spaceId)) ?? '').slice(0, TEXT_LIMIT);
-export const saveText = (spaceId: string, text: string) => write(textDraftKey(spaceId), text.trim() ? text : null);
-export const loadNoticeSeen = () => read(ACK_KEY) === '1';
-export const saveNoticeSeen = () => write(ACK_KEY, '1');
+export const loadText = (spaceId: string) => (readStored(textDraftKey(spaceId)) ?? '').slice(0, TEXT_LIMIT);
+export const saveText = (spaceId: string, text: string) => writeStored(textDraftKey(spaceId), text.trim() ? text : null);
+export const loadNoticeSeen = () => readStored(ACK_KEY) === '1';
+export const saveNoticeSeen = () => writeStored(ACK_KEY, '1');

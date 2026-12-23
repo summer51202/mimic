@@ -2,11 +2,11 @@
 import { nowrapDate } from '@/shared/i18n/nowrap-date';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import { expenseMutationSchema, type ExpenseMutation, type PersonalExpense } from '@/shared/api/personal-expense-contracts';
 import { DraftRecovery } from '@/shared/drafts/draft-recovery';
-import type { PersonalExpenseDraftPayload } from '@/shared/drafts/expense-draft';
+import type { DraftLoadResult, PersonalExpenseDraftPayload } from '@/shared/drafts/expense-draft';
 import { useExpenseDraft } from '@/shared/drafts/use-expense-draft';
 import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
@@ -19,30 +19,39 @@ import { hasMoreValues, isChosenCategory } from '../expense-form/more-values';
 import '../expense-form/expense-form.css';
 import { useOnline } from './use-online';
 
-function editAmount(record: PersonalExpense | undefined, currency: string) {
-  if (!record) return '';
+export function minorToInput(minor: string, currency: string) {
   const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  const raw = record.amount_minor.padStart(digits + 1, '0');
+  const raw = minor.padStart(digits + 1, '0');
   return digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
 }
-function today(timezone: string) {
+export function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');
 }
-export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writable, currency, timezone, record, onSaved, onReload, onDelete, terms }: {
+export type ExpenseFill = Pick<PersonalExpenseDraftPayload, 'title' | 'amount' | 'occurred_on' | 'category_id' | 'tag_ids'>;
+export interface PersonalExpenseFormHandle { fill: (values: ExpenseFill) => void; reviewDraft: () => void; discardDraft: () => void }
+
+export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writable, currency, timezone, record, onSaved, onReload, onDelete, terms, hidden, notice, onRecovery, ref }: {
   actorUserId: string; spaceId: string; spaceVersion: number; writable: boolean;
   currency: string; timezone: string; record?: PersonalExpense;
   terms?: TaxonomyTerm[];
   onSaved: (result: ExpenseMutation) => void; onReload?: () => Promise<PersonalExpense | undefined>;
   /** U8: editing shows "Delete" at the bottom left; it opens the delete confirmation. */
   onDelete?: () => void;
+  /** Import P2.1 (`PersonalExpenseEntry`): kept mounted but hidden while the sentence is shown, so nothing typed is lost. */
+  hidden?: boolean;
+  /** Shown above the fields. */
+  notice?: ReactNode;
+  /** The saved draft the reader still has to review or discard, or null. */
+  onRecovery?: (load: DraftLoadResult | null) => void;
+  ref?: Ref<PersonalExpenseFormHandle>;
 }) {
   const t = useTranslations('personal.expense');
   const common = useTranslations('common');
   const drafts = useTranslations('drafts');
   const formatMoney = useFormatMoney();
   const [title, setTitle] = useState(record?.title ?? '');
-  const [amount, setAmount] = useState(() => editAmount(record, currency));
+  const [amount, setAmount] = useState(() => record ? minorToInput(record.amount_minor, currency) : '');
   const [date, setDate] = useState(record?.occurred_on ?? today(timezone));
   const [note, setNote] = useState(record?.note ?? '');
   const [category, setCategory] = useState(record?.category_id ?? '');
@@ -81,6 +90,17 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     setCategory(value.category_id); setTags(value.tag_ids); setDirty(true);
     if (hasMoreValues(value)) setMoreOpen(true);
   }
+  useEffect(() => { onRecovery?.(recoveryPending ? draft.load : null); }, [draft.load, onRecovery, recoveryPending]);
+  useImperativeHandle(ref, () => ({
+    // Like typing: the values become the draft. A note already written stays.
+    fill(values) {
+      setTitle(values.title); setAmount(values.amount); setDate(values.occurred_on);
+      setCategory(values.category_id); setTags(values.tag_ids); setDirty(true); setError('');
+      if (hasMoreValues(values)) setMoreOpen(true);
+    },
+    reviewDraft,
+    discardDraft: draft.discard,
+  }));
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!online || busy || conflict) return;
@@ -121,8 +141,9 @@ export function PersonalExpenseForm({ actorUserId, spaceId, spaceVersion, writab
     finally { setBusy(false); }
   }
   const submitButton = <PixelButton emphasis="primary" type="submit" disabled={!online || busy || conflict || !writable || recoveryPending}>{busy ? common('confirming') : draft.reviewed ? drafts('resend') : record ? common('saveChanges') : t('save')}</PixelButton>;
-  return <form onSubmit={submit} className="personal-form expense-form">
+  return <form onSubmit={submit} className="personal-form expense-form" hidden={hidden}>
     <div className="expense-form__fields">
+    {notice}
     <DraftRecovery load={draft.load} reviewed={draft.reviewed} onReview={reviewDraft} onDiscard={draft.discard} />
     <PixelField label={t('title')} value={title} onChange={e => change(setTitle, e.target.value)} required maxLength={200} disabled={busy || recoveryPending} />
     <PixelField label={t('amount', { currency })} inputMode="decimal" value={amount} onChange={e => change(setAmount, e.target.value)} required disabled={busy || recoveryPending} />
