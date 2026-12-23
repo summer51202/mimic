@@ -745,3 +745,10 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - 20 AI uses per user per day (text and category suggestions together), table `ai_usage_days`; only successful calls count. The text is not stored or logged.
 - Railway variables `GROQ_API_KEY` and `MIMIC_LLM_*` are set by hand; `.railway/railway.ts` does not list them, so check before running `railway config apply`.
 - Later: text refunds show the amount without a minus sign (CSV refunds have one since fix round 4); "50 美金" is read as the space currency without a warning; idempotency, in-flight slots and the per-minute limit live in one process.
+
+### Import P2.1 (sentence entry in the record dialog) — 2026-12-22
+
+- Spec `docs/superpowers/specs/2026-12-22-phase-import-p2-1-entry-design.md`. The personal "record an expense" dialog has "Fill in a form | Use a sentence" when the API reports AI available; otherwise the dialog is unchanged. One entry fills the form and is saved through the normal expense API (confirmation animation and milestones as usual); several go to the import review list with the same result, without asking the LLM again.
+- "New" badge until the sentence mode is first opened on that device. App shortcut (Android) `/api/shortcuts/text-entry` refreshes the session before opening the dialog, because the access cookie lasts 15 minutes and `/app` would otherwise land on Home.
+- `form-dirty.ts` now settles after the input event: settling during capture could re-render a controlled field before React read the new value and drop the character just typed.
+- Later: try the shortcut on a real Android phone (does the keyboard open by itself); the amount field shows `281.00` (same helper as editing an expense).
