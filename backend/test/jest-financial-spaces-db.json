@@ -29,7 +29,8 @@
     "**/test/home-tasks.e2e-spec.ts",
     "**/test/milestones.e2e-spec.ts",
     "**/test/personal-imports.e2e-spec.ts",
-    "**/test/personal-imports-ai.e2e-spec.ts"
+    "**/test/personal-imports-ai.e2e-spec.ts",
+    "**/test/analysis.e2e-spec.ts"
   ],
   "testTimeout": 30000,
   "transform": {

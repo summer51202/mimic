@@ -10,6 +10,7 @@ import { PersonalImportsModule } from './modules/personal-imports/personal-impor
 import { SharedExpensesModule } from './modules/shared-expenses/shared-expenses.module';
 import { SharedSettlementsModule } from './modules/shared-settlements/shared-settlements.module';
 import { PooledFundsModule } from './modules/pooled-funds/pooled-funds.module';
+import { AnalysisModule } from './modules/analysis/analysis.module';
 import { HomeModule } from './modules/home/home.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
 import { GroupsModule } from './modules/groups/groups.module';
@@ -32,6 +33,7 @@ import { RouteNotFoundFilter } from './common/filters/route-not-found.filter';
     SharedExpensesModule,
     SharedSettlementsModule,
     PooledFundsModule,
+    AnalysisModule,
     HomeModule,
     MilestonesModule,
   ],
