@@ -23,6 +23,16 @@ describe('text entries', () => {
     expect(build({ amount_parts: [1.234] }, '1.234')).toMatchObject({ amountMinor: null, flags: ['AMOUNT_PRECISION'] });
     expect([toMinor(12.5, 2), toMinor(12.5, 0), toMinor(1e21, 2)]).toEqual([1250n, null, null]);
   });
+  it('flags an amount in another currency than the chest, row by row', () => {
+    expect(build({ amount_parts: [50] }, '咖啡 50 美金')).toMatchObject({ amountMinor: '5000', flags: ['CURRENCY_MISMATCH'] });
+    expect(build({ amount_parts: [50] }, '咖啡 50 美金', 'USD').flags).toEqual([]);
+    expect(build({ amount_parts: [980] }, 'ラーメン 980円', 'JPY').flags).toEqual([]);
+    expect(build({ amount_parts: [100] }, '便當 100 台幣', 'JPY').flags).toEqual(['CURRENCY_MISMATCH']);
+    const rows = buildTextRows([entry({ amount_parts: [50] }), entry({ amount_parts: [50] })], { text: '早餐 50，咖啡 50 美金', today: '2026-12-22', currency: 'TWD' });
+    expect(rows.map(row => row.flags)).toEqual([[], ['CURRENCY_MISMATCH']]);
+    // "3 at 5 dollars each" repeats one place in the text.
+    expect(build({ amount_parts: [5, 5, 5] }, '三杯咖啡每杯 5 美金').flags).toEqual(['CURRENCY_MISMATCH']);
+  });
   it('checks dates itself', () => {
     expect(build({ date: '2020-01-01', date_stated: false })).toMatchObject({ occurredOn: '2026-12-22', flags: ['DATE_ASSUMED'] });
     expect(build({ date: '2026-02-30' })).toMatchObject({ occurredOn: null, flags: ['DATE_INVALID'] });
