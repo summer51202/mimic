@@ -3183,3 +3183,27 @@
 - `showsBuddy(pathname)`: every page with the floating record button, plus import and analysis.  
 **Decisions:** the shell measures the mobile menu, because its labels take two lines on small phones in English. Whole pixels keep the art sharp.  
 **Known gaps / follow-ups:** waiting for the decision on size before the interactions of §5. Hiding for dialogs and the keyboard, and the settings checkbox (§3), are not done either. At the end of a chest page Mimiku lies over the last button on the left; that has to be settled before Mimiku takes taps. Frames 2 and 3 of the idle sheet have stray dark pixels above the lid. Report: `.tmp/buddy/report.md`.
+
+## 2026-12-25 — Shared split: record an expense from one sentence
+
+**Task:** run `.tmp/shtext/prompt.md` (spec `docs/superpowers/specs/2026-12-25-phase-shared-text-entry-design.md`): the new-expense dialog of a shared-split chest gets the "one sentence" entry, with the payer read from the sentence.  
+**Scope:** backend `personal-imports` (`ai-calls.*` extracted), `shared-expenses` (`shared-text*`, two routes), `llm/fake.provider.ts`, `test/llm-eval/shared-*`; web `features/expense-form/expense-entry-shell.tsx`, `features/shared-expenses`, `personal-expenses` (entry and `text-entry.ts`), two BFF routes, three message files, tests and one e2e spec. No schema change.  
+**What changed:**
+- `GET .../shared-expenses/ai-status` and `POST .../shared-expenses/parse-text`: one entry with amount, date, category and payer. Nothing is written and the sentence is not stored.
+- `AiCallsService` holds the idempotent gate, the per-minute limit and the daily count; personal and shared use the same instance, so 20 a day is the total of both.
+- `ExpenseEntryShell` holds the two tabs, the sentence box, the notice and the draft recovery; the personal and the shared dialog both use it. The chosen tab and the badge are remembered per dialog.
+- The form is filled with one payer and an equal split between the members of that day; the reader checks it and saves as usual.
+- `npm run llm:eval:shared`: 30 made-up sentences in three languages.  
+**Decisions:** member names never go to the model: it copies the payer's words and the backend matches them. No match or several matches fall back to the caller, with a note. Only members who had joined by the expense date can be matched, the same rule as saving. Words for "me" that the model copies are read as the caller. A refund or more than one expense fills nothing.  
+**Known gaps / follow-ups:** the currency check (`CURRENCY_MISMATCH`, branch `ana2`) is a TODO: after both branches are merged the backend sends the flag by itself, but `shared-text-entry.ts` must leave the amount empty and show the note. A one-letter name can match by "contains". Japanese strings go to the next review batch. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Shared split sentence entry: merged with main, currency check connected
+
+**Task:** run `.tmp/shtext/prompt-merge.md`: merge `main` (analysis colour, fix round 5) into `shtext` and connect the currency check to the shared dialog.  
+**Scope:** web `features/shared-expenses` (`shared-text-entry.ts`, `shared-expense-entry.tsx`), `personal-expenses` (conflicts only), tests; backend test and one comment.  
+**What changed:**
+- An amount written in another currency is left empty in the shared dialog, with the note 幣別和寶箱不同, as in the personal dialog. This closes the first gap of the entry above.
+- `minorToInput` comes from `shared/finance`; whole amounts are filled as `900`.
+- The two `it.todo` are real tests, and one e2e covers "50 美金".  
+**Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
+**Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.

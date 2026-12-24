@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import { sharedBatchPageSchema, sharedExpenseMutationSchema, sharedExpensePageSchema,
-  sharedParticipantSchema, sharedSummarySchema, type SharedExpense } from '@/shared/api/shared-finance-contracts';
+  sharedParticipantSchema, sharedSummarySchema, type SharedExpense, type SharedExpenseMutation } from '@/shared/api/shared-finance-contracts';
 import { parseMinorUnit } from '@/shared/finance/minor-unit';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
@@ -19,6 +19,7 @@ import { useToast } from '@/shared/ui/pixel-toast';
 import { parseTaskId, useTaskLanding } from '@/shared/navigation/task-target';
 import { LedgerIcon, NotebookOfflineNotice, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { useOnline } from '../personal-expenses/use-online';
+import { SharedExpenseEntry } from './shared-expense-entry';
 import { SharedExpenseForm } from './shared-expense-form';
 import { SharedExpenseList } from './shared-expense-list';
 import { loadSharedCorrections } from './load-shared-corrections';
@@ -40,6 +41,7 @@ export function SharedWorkspace({ initial, quick: requested = false, task }: { i
   const { toast, showToast: setNotice } = useToast();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [aiUsed, setAiUsed] = useState(initial.ai?.used ?? 0);
   const deleteAttempt = useRef({ fingerprint: '', id: '' });
   const previousQuick = useRef(quick);
   const online = useOnline();
@@ -71,6 +73,15 @@ export function SharedWorkspace({ initial, quick: requested = false, task }: { i
     const batch = data.batches.items.find(item => item.status !== 'CANCELED' && item.period_start <= record.occurred_on && item.period_end >= record.occurred_on);
     return batch?.status === 'PENDING' ? 'PENDING' as const : batch?.status === 'COMPLETED' ? 'PERMANENT' as const : undefined;
   };
+  const expenseForm = { groupId: group.id, spaceId: space.id, spaceVersion: space.version, writable: active, currency: space.currency, timezone: space.timezone,
+    currentUserId: group.current_user_id, participants: data.participants, terms: data.terms,
+    onSaved: async ({ record }: SharedExpenseMutation) => {
+      closeExpense();
+      setNotice(t('shared.saved', { title: record.title, amount: money(record.amount_minor) }));
+      if (!editing) celebrate({ context: group.id, record });
+      try { await refresh(); } catch { setError(t('shared.updateFailed')); }
+    },
+    onReload: async () => (await refresh()).expenses.items.find(item => item.id === editing?.id) };
   async function refresh() {
     const [spaceResponse, participantResponse, expenseResponse, summaryResponse, batchResponse, corrections] = await Promise.all([
       appFetch<{ data: unknown }>(`/api/app/spaces/${space.id}`, { method: 'GET' }),
@@ -148,18 +159,12 @@ export function SharedWorkspace({ initial, quick: requested = false, task }: { i
       {data.expenses.next_cursor && <PixelButton emphasis="secondary" disabled={busy || !online} onClick={() => void moreExpenses()}>{t('shared.moreExpenses')}</PixelButton>}
     </PixelNotebook>
     <PixelDialog open={dialog === 'expense'} className="expense-dialog" title={editing ? t('shared.editExpense') : t('shared.addExpense')} closeLabel={t('common.close')} onClose={closeExpense} closeDisabled={busy}>
-      {dialog === 'expense' && <SharedExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'} groupId={group.id} spaceId={space.id} spaceVersion={space.version} writable={active} currency={space.currency} timezone={space.timezone}
-        currentUserId={group.current_user_id} participants={data.participants} terms={data.terms} record={editing}
-        lockKind={lockKind(editing)}
-        onDelete={editing ? () => { setError(''); setDialog('delete'); } : undefined}
-        onCorrection={record => { setEditing(applyExpenseCorrections(record, data.corrections.items)); setDialog('correction'); }}
-        onSaved={async ({ record }) => {
-          closeExpense();
-          setNotice(t('shared.saved', { title: record.title, amount: money(record.amount_minor) }));
-          if (!editing) celebrate({ context: group.id, record });
-          try { await refresh(); } catch { setError(t('shared.updateFailed')); }
-        }}
-        onReload={async () => (await refresh()).expenses.items.find(item => item.id === editing?.id)} />}
+      {dialog === 'expense' && (!editing && data.ai?.available ? <SharedExpenseEntry key="new" {...expenseForm}
+        remaining={Math.max(0, data.ai.limit - aiUsed)} aiLimit={data.ai.limit} onUsed={setAiUsed} onCancel={closeExpense} />
+        : <SharedExpenseForm key={editing ? `${editing.id}:${editing.version}` : 'new'} {...expenseForm} record={editing}
+          lockKind={lockKind(editing)}
+          onDelete={editing ? () => { setError(''); setDialog('delete'); } : undefined}
+          onCorrection={record => { setEditing(applyExpenseCorrections(record, data.corrections.items)); setDialog('correction'); }} />)}
     </PixelDialog>
     <PixelDialog open={dialog === 'reference'} title={t('common.addToLedger')} closeLabel={t('common.close')} closeDisabled={busy} onClose={() => setDialog(null)}>
       {dialog === 'reference' && editing && <PersonalReferenceForm sourceExpenseId={editing.id}

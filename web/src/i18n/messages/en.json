@@ -399,6 +399,13 @@
     "resend": "Resend draft"
   },
   "shared": {
+    "entry": {
+      "payerMatched": "Paid by {name} (from your note)",
+      "payerNotFound": "No member called “{text}”, so you are set as the payer",
+      "payerAmbiguous": "Several members match “{text}”, so you are set as the payer",
+      "tooMany": "One expense at a time, please. This note has {count}.",
+      "refund": "Shared splits record spending only"
+    },
     "reference": {
       "conflict": "This expense is already linked or has changed. Reload shared expenses before confirming.",
       "unconfirmed": "The link isn't confirmed. Retrying with the same details won't create a duplicate.",

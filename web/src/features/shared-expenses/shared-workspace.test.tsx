@@ -31,7 +31,7 @@ function data(role: 'MANAGER' | 'PARTICIPANT' = 'MANAGER'): SharedWorkspaceData 
     personalSpaces: [{ id: groupId, name: '我的日常', access: 'PARTICIPANT', mode: 'PERSONAL_EXPENSES', status: 'ACTIVE',
       currency: 'TWD', timezone: 'Asia/Taipei', opened_on: '2026-01-01', group_id: null, owner_user_id: a,
       role: 'MANAGER', version: 1, first_formal_record_at: null }],
-    personalTags: [] };
+    personalTags: [], ai: null };
 }
 beforeEach(() => { mocks.request.mockReset(); });
 afterEach(cleanup);
