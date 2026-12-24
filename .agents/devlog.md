@@ -3172,3 +3172,14 @@
 - Found by the old specs and fixed: on Home the offline record button had light stripes on dark, which hid its words; a fund return row broke its button into three lines at 360px and below.  
 **Decisions:** a calendar cell only shows its amount and leads nowhere, because the entries API has no day filter. Places have no colour, because they have no category. Records stored with the system "uncategorized" term keep it until another category is picked. The review-index snapshot allows 0.4% difference, because Edge and Chrome draw scaled art and text differently from Playwright's own Chromium.  
 **Known gaps / follow-ups:** a web tab from before this release rejects the new row flag while the backend is already new. "yen", "¥" and "NTD" are not recognised as another currency. With a single chest the floating button on other pages leads to Home, where the record button has to be pressed once more (unchanged). Japanese strings go to the next review batch. Report: `.tmp/ana2/report.md`.
+
+## 2026-12-25 — Mimiku buddy, stop point 1: art promoted, static version
+
+**Task:** run `.tmp/buddy/prompt.md` up to stop point 1 (spec `docs/superpowers/specs/2026-12-25-phase-mimiku-buddy-design.md`, §2 and §4): promote the buddy art and show a static, blinking Mimiku in the bottom left corner, so that its size can be judged.  
+**Scope:** web only: `shared/buddy/` (new), `shared/navigation/pixel-app-shell.tsx` and `app-section.ts`, `scripts/promote-page-visual-assets.mjs`, seven files under `public/pixel-ui/v1/mimiku/`, the asset manifest, tests. No new text.  
+**What changed:**
+- `assets:promote -- --phase-mimiku-buddy` serves `buddy-{held,sleep,lookbase}-{desktop,phone}.png` and `buddy-eyes.json`, byte for byte as reviewed.
+- `MimikuBuddy` draws the idle sheet on a canvas at 1× (96×100, from 768px 118×123) and blinks every 2.6–5.8 seconds. It is decorative, lets every tap through, and is not printed.
+- `showsBuddy(pathname)`: every page with the floating record button, plus import and analysis.  
+**Decisions:** the shell measures the mobile menu, because its labels take two lines on small phones in English. Whole pixels keep the art sharp.  
+**Known gaps / follow-ups:** waiting for the decision on size before the interactions of §5. Hiding for dialogs and the keyboard, and the settings checkbox (§3), are not done either. At the end of a chest page Mimiku lies over the last button on the left; that has to be settled before Mimiku takes taps. Frames 2 and 3 of the idle sheet have stray dark pixels above the lid. Report: `.tmp/buddy/report.md`.
