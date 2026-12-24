@@ -23,10 +23,11 @@ export function SharedExpenseList({ expenses, corrections = [], currency, curren
     const history = corrections.filter(item => item.source_expense_id === expense.id);
     const latest = history.reduce<SharedCorrection | undefined>((current, item) => !current || item.revision > current.revision ? item : current, undefined);
     const open = !readOnly && (manager || expense.created_by === currentUserId);
-    return <li key={expense.id} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}>
+    return <li key={expense.id} data-task-entity={expense.id} data-task-action={open ? undefined : 'SHARED_EXPENSE'} tabIndex={open ? undefined : -1}
+      className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}>
     <LedgerIcon name="event-expense" />
     <div><time dateTime={expense.occurred_on}>{t.rich('shared.list.date', { nowrap: nowrapDate, date: () => <>{formatDay(expense.occurred_on)}</> })}</time>
-      <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('shared.list.edit', { title: expense.title })} onClick={() => onEdit(expense)}>{expense.title}</button> : expense.title}</h3>
+      <h3>{open ? <button type="button" className="notebook-row__open" data-task-action="SHARED_EXPENSE" aria-label={t('shared.list.edit', { title: expense.title })} onClick={() => onEdit(expense)}>{expense.title}</button> : expense.title}</h3>
       <p>{t.rich('shared.list.payments', {
         items: () => <>{expense.payers.map(row => namedAmount(row.user_id, row.amount_minor)).join(t('common.listSeparator'))}</>,
       })}</p>

@@ -11,8 +11,8 @@ const items = [
   ["首頁", "nav-home", "/app"],
   ["我的寶箱", "nav-adventure-log", "/app/personal"],
   ["共同群組", "nav-guild", "/app/groups"],
+  ["分析", "nav-analysis", "/app/analysis"],
   ["任務", "nav-tasks", "/app/tasks"],
-  ["設定", "nav-settings", "/app/settings"],
 ] as const;
 const dark = "rgb(33, 26, 24)";
 const raised = "rgb(58, 44, 36)";
@@ -82,8 +82,8 @@ for (const [width, height] of viewports) {
       const client = await browser.newContext({ baseURL, storageState, viewport: { width, height }, deviceScaleFactor: dpr });
       try {
         const page = await client.newPage();
-        await page.goto("/app/settings");
-        await expect(page.getByRole("heading", { name: "設定" })).toBeVisible();
+        await page.goto("/app/tasks");
+        await expect(page.getByRole("heading", { name: "任務中心" })).toBeVisible();
         const header = page.locator("header").first();
         const nav = page.locator("nav[data-app-navigation]:visible");
         await expect(header).toHaveCSS("height", "64px");
@@ -102,7 +102,7 @@ for (const [width, height] of viewports) {
 
         for (const [label, icon, href] of items) {
           const link = nav.getByRole("link", { name: label, exact: true });
-          const current = href === "/app/settings";
+          const current = href === "/app/tasks";
           await expect(link).toHaveAttribute("href", href);
           await expect(link).toHaveCSS("color", current ? text : speaker);
           await expect(link).toHaveCSS("background-color", current ? raised : "rgba(0, 0, 0, 0)");
@@ -118,12 +118,20 @@ for (const [width, height] of viewports) {
           }
         }
 
+        // Settings sits in the top bar at every width, as a 44 pixel target.
+        const settings = header.getByRole("link", { name: "設定", exact: true });
+        await expect(settings).toHaveAttribute("href", "/app/settings");
+        await expect(settings).not.toHaveAttribute("aria-current");
+        await verifyIcon(settings, "nav-settings", 32, dpr >= 2 ? "pixelated" : "auto");
+        const settingsBox = (await settings.boundingBox())!;
+        expect([settingsBox.width, settingsBox.height]).toEqual([44, 44]);
+
         const quick = page.getByRole("link", { name: "記一筆支出", exact: true });
         await verifyIcon(quick, "action-record-expense", 32, dpr >= 2 ? "pixelated" : "auto");
         await expect(quick).toHaveCSS("background-color", "rgb(244, 184, 63)");
         if (desktop) {
           await expect(nav).toHaveCSS("width", "240px");
-          await page.locator("main").evaluate((main) => { main.style.minHeight = "200vh"; });
+          await page.locator("main").first().evaluate((main) => { main.style.minHeight = "200vh"; });
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
           await expect.poll(() => nav.evaluate((element) => element.getBoundingClientRect().top)).toBe(64);
           await page.evaluate(() => window.scrollTo(0, 0));

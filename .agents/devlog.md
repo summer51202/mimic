@@ -3113,3 +3113,15 @@
 - Fix in `form-dirty.ts`: the first character typed in a form could be lost. The PWA dirty check changed state in the capture phase of `input`, so React rendered the old value before its own handler ran. It now reports after the event.  
 **Decisions:** the shortcut goes through its own route because the `/app` layout sends an expired session back to `/app` (the access cookie lasts 15 minutes) and would drop the dialog. Falling back to the form offline is not remembered as a choice, and a sentence already being written stays on screen.  
 **Known gaps / follow-ups:** the keyboard opening by itself after the shortcut needs a check on a real Android phone. Opened while fully offline, the shortcut shows the existing offline page. Japanese strings go to the next review batch. Report: `.tmp/imp21/report.md`.
+
+## 2026-12-24 — Spending analysis page (week, month, year)
+
+**Task:** run the analysis phase (`.tmp/analysis/prompt.md`; spec `docs/superpowers/specs/2026-12-23-phase-analysis-design.md`): a page that adds up personal spending and the reader's share of shared spending, with Analysis in the menus and Settings moved to the top bar.  
+**Scope:** backend: `modules/analysis/` (new), `app.module.ts`, `test/analysis.e2e-spec.ts` and two Jest configs. Web: `features/analysis/`, `app/app/analysis/`, `shared/api/analysis-contracts.ts` (new); `shared/navigation/` (menus, top bar, sections, task targets); links to one record in `features/personal-expenses/` and `features/shared-expenses/`; `app/layout.tsx`; three message files; icon `nav-analysis` with its manifest entry; tests and `e2e/analysis.real-backend.spec.ts`. No migration.  
+**What changed:**
+- API, read-only: `GET /me/analysis` (totals, categories, six-period trend, top places, pooled contributions) and `GET /me/analysis/entries` (records of one category). Sums are done in SQL.
+- Page `/app/analysis`: period, scope and currency live in the address. A category opens the list of its records, and each record leads to where it was entered.
+- Menus: Home, My chests, Groups, Analysis, Tasks. Settings is a 44×44 gear in the top bar at every width.
+- New links: `/app/personal?space=&month=&expense=` opens the edit dialog of that record; `/app/spaces/<id>?task=SHARED_EXPENSE:<id>` lands on that row. Both read further pages until the record is found.  
+**Decisions:** corrections count on their own date as a signed difference, as in the shared balance. A shared expense linked into a chest counts once, as shared. Shared and pooled chests count only while the reader can open them. Pooled contributions use the due date the fund shows, and stay out of the total. The default currency is the one with the largest amount as a plain number, because there are no exchange rates.  
+**Known gaps / follow-ups:** the previous period is compared in full with a current period still in progress (spec). `e2e/polish-phase-2e`, `i18n-phase-2i2` and `home-phase-2c` have failures that are also on `ba1b281`. Japanese strings go to the next review batch. Report: `.tmp/analysis/report.md`.

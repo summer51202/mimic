@@ -27,16 +27,11 @@ const navigationItems = [
     label: "parties",
     status: "available",
   },
+  { icon: "nav-analysis", href: "/app/analysis", label: "analysis", status: "available" },
   {
     icon: "nav-tasks",
     href: "/app/tasks",
     label: "quests",
-    status: "available",
-  },
-  {
-    icon: "nav-settings",
-    href: "/app/settings",
-    label: "settings",
     status: "available",
   },
 ] as const;

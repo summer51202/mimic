@@ -1,0 +1,125 @@
+import { cleanup, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
+import { analysisSchema } from '@/shared/api/analysis-contracts';
+import { render } from '@/test/render-with-intl';
+import { AnalysisPage } from './analysis-page';
+import type { AnalysisParams } from './analysis-params';
+
+const calls = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => calls }));
+beforeEach(() => { Object.values(calls).forEach(call => call.mockReset()); });
+afterEach(cleanup);
+
+const id = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
+function overview(change: Partial<Analysis> = {}): Analysis {
+  return analysisSchema.parse({ period: 'month', scope: 'all', currency: 'TWD', currencies: ['TWD'],
+    range: { start: '2026-12-01', end: '2026-12-31', days_elapsed: 23, current: true, today: '2026-12-23' },
+    summary: { total: '2130000', personal: '1430000', shared: '700000', previous_total: '2000000', count: 41 },
+    categories: [
+      { category_id: id(1), name: '飲食', personal_minor: '700000', shared_minor: '300000', previous_minor: '900000' },
+      { category_id: id(2), name: '交通', personal_minor: '500000', shared_minor: '0', previous_minor: '500000' },
+    ],
+    trend: ['07', '08', '09', '10', '11', '12'].map((month, index) => ({ start: `2026-${month}-01`, amount_minor: String(index * 400000) })),
+    places: [{ name: '全聯', count: 6, amount_minor: '320000', has_shared: false }, { name: '家樂福', count: 2, amount_minor: '180000', has_shared: true }],
+    pools: [{ space_id: id(3), name: '蜜月基金', amount_minor: '500000' }], deduped_count: 3, ...change });
+}
+const show = (data = overview(), entries: AnalysisEntries | null = null, params: AnalysisParams = { period: 'month', scope: 'all' }) =>
+  render(<AnalysisPage data={data} entries={entries} params={params} />);
+const query = (name: string | RegExp, scope: HTMLElement = document.body) =>
+  Object.fromEntries(new URL(within(scope).getByRole('link', { name }).getAttribute('href')!, 'http://x').searchParams);
+
+it('shows the total, how it compares, and both sources', () => {
+  show();
+  expect(screen.getByRole('heading', { level: 1, name: '花費分析' })).toBeVisible();
+  expect(screen.getByTestId('analysis-total')).toHaveTextContent('21,300');
+  expect(screen.getByTestId('analysis-compare')).toHaveTextContent(/1,300.*6\.5%/);
+  expect(screen.getByText(/我的寶箱.*14,300/)).toBeVisible();
+  expect(screen.getByText(/共同分攤.*7,000/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: '共同基金' })).toBeVisible();
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-emphasis="primary"]')).toBeNull();
+});
+
+it('keeps every switch in the address', () => {
+  show();
+  expect(query('週')).toEqual({ period: 'week', anchor: '2026-12-23', scope: 'all' });
+  expect(query('共同分攤')).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'shared' });
+  expect(query('上一期')).toEqual({ period: 'month', anchor: '2026-11-01', scope: 'all' });
+  expect(screen.getByRole('button', { name: '下一期' })).toBeDisabled();
+  expect(screen.getByRole('link', { name: '月' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('link', { name: '全部' })).toHaveAttribute('aria-current', 'true');
+});
+
+it('moves on from a past period, and switches period from its first day', () => {
+  show(overview({ range: { start: '2026-11-01', end: '2026-11-30', days_elapsed: 30, current: false, today: '2026-12-23' } }));
+  expect(query('下一期')).toMatchObject({ anchor: '2026-12-01' });
+  expect(query('年')).toMatchObject({ period: 'year', anchor: '2026-11-01' });
+});
+
+it('offers a currency only when there is a choice, and then keeps it', async () => {
+  show(overview({ currencies: ['TWD', 'JPY'] }));
+  expect(query('週')).not.toHaveProperty('currency');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: '幣別' }), 'JPY');
+  expect(calls.push).toHaveBeenCalledWith('/app/analysis?period=month&anchor=2026-12-01&scope=all&currency=JPY', { scroll: false });
+  cleanup();
+  show(overview({ currency: 'JPY', currencies: ['TWD', 'JPY'] }), null, { period: 'month', scope: 'all', currency: 'JPY' });
+  expect(query('週')).toMatchObject({ currency: 'JPY' });
+});
+
+it('leaves out the split for one source, and the pooled funds when there are none', () => {
+  show(overview({ scope: 'personal', pools: [], deduped_count: 0 }));
+  expect(document.querySelector('.analysis-split')).toBeNull();
+  expect(screen.queryByRole('heading', { name: '共同基金' })).not.toBeInTheDocument();
+  expect(document.querySelector('.analysis-note')).toBeNull();
+});
+
+it('says once that nothing was recorded, and still shows the trend', () => {
+  show(overview({ summary: { total: '0', personal: '0', shared: '0', previous_total: '2000000', count: 0 }, categories: [], places: [], pools: [], deduped_count: 0 }));
+  expect(screen.getByTestId('analysis-total')).toHaveTextContent('$0');
+  expect(screen.getAllByText('這期還沒有帳目')).toHaveLength(1);
+  expect(screen.queryByRole('heading', { name: '常去的地方' })).not.toBeInTheDocument();
+  expect(document.querySelectorAll('.analysis-trend li')).toHaveLength(6);
+});
+
+it('reads the trend as text, with short numbers for the eye only', () => {
+  show();
+  expect(document.querySelector('.analysis-trend')).toHaveAttribute('aria-hidden', 'true');
+  expect(document.querySelector('.analysis-trend')).toHaveTextContent('12月20k');
+  expect(document.querySelector('.analysis-hidden')).toHaveTextContent(/12月 .*20,000/);
+});
+
+it('opens a category as a list of its records, and closes it out of the address', async () => {
+  show();
+  expect(query(/飲食/)).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'all', category: id(1) });
+  cleanup();
+  const entry = { occurred_on: '2026-12-03', correction_id: null, total_minor: null };
+  show(overview(), { category: { id: id(1), name: '飲食' }, currency: 'TWD', truncated: false, entries: [
+    { ...entry, kind: 'PERSONAL', space_id: id(4), expense_id: id(5), title: '午餐', amount_minor: '12000' },
+    { ...entry, kind: 'SHARED', space_id: id(6), expense_id: id(7), title: '晚餐', amount_minor: '40000', total_minor: '100000' },
+    { ...entry, kind: 'SHARED', space_id: id(6), expense_id: id(7), title: '晚餐', amount_minor: '-10000', total_minor: '-20000', correction_id: id(8) },
+  ] }, { period: 'month', scope: 'all', category: id(1) });
+  const dialog = screen.getByRole('dialog', { name: '飲食 · 2026 年 12 月' });
+  expect(query(/午餐/, dialog)).toEqual({ space: id(4), month: '2026-12', expense: id(5) });
+  const [shared, correction] = within(dialog).getAllByRole('link', { name: /晚餐/ });
+  expect(shared).toHaveTextContent(/共同.*我的分攤 \$400／總額 \$1,000/);
+  expect(shared).toHaveAttribute('href', `/app/spaces/${id(6)}?task=SHARED_EXPENSE:${id(7)}`);
+  expect(correction).toHaveTextContent('更正');
+  await userEvent.click(within(dialog).getByRole('button', { name: '關閉' }));
+  expect(calls.replace).toHaveBeenCalledWith('/app/analysis?period=month&anchor=2026-12-01&scope=all', { scroll: false });
+});
+
+it('reads the page again after an entry was opened from it', async () => {
+  const open = overview();
+  const entries: AnalysisEntries = { category: { id: id(1), name: '飲食' }, currency: 'TWD', truncated: false, entries: [
+    { kind: 'PERSONAL', space_id: id(4), expense_id: id(5), title: '午餐', amount_minor: '12000', occurred_on: '2026-12-03', correction_id: null, total_minor: null }] };
+  show(open, entries);
+  expect(calls.refresh).not.toHaveBeenCalled();
+  const link = screen.getByRole('link', { name: /午餐/ });
+  link.addEventListener('click', event => event.preventDefault());
+  await userEvent.click(link);
+  cleanup();
+  show(open, entries);
+  expect(calls.refresh).toHaveBeenCalledTimes(1);
+});

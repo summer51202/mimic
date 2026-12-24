@@ -20,6 +20,7 @@ interface PixelAppShellProps {
 
 export function PixelAppShell({ children }: PixelAppShellProps) {
   const t = useTranslations("shell");
+  const nav = useTranslations("nav");
   const brandText = useTranslations("brand");
   const pathname = usePathname();
   // Import P1: the import page has its own bottom bar with the page's main action, so no floating record button.
@@ -45,6 +46,11 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
       <header className={styles.topBar}>
         <Link aria-label={t("returnHome")} className={styles.wordmarkLink} href="/app">
           <Wordmark as="span" className="mimic-wordmark--dark" subtitle={brandText("speaker")} />
+        </Link>
+        {/* Settings left the menus when Analysis joined them; it sits here at every width. */}
+        <Link aria-current={currentSection === "/app/settings" ? "page" : undefined} aria-label={nav("settings")}
+          className={styles.settingsLink} href="/app/settings">
+          <NavigationIcon eager name="nav-settings" size={32} />
         </Link>
       </header>
       <div className={styles.body}>

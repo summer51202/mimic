@@ -11,6 +11,7 @@ describe("currentAppSection", () => {
     ["/app/personal", "/app/personal"],
     ["/app/groups", "/app/groups"],
     ["/app/groups/g1", "/app/groups"],
+    ["/app/analysis", "/app/analysis"],
     ["/app/tasks", "/app/tasks"],
     ["/app/settings", "/app/settings"],
     ["/app/settings/profile", "/app/settings"],

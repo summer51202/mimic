@@ -11,7 +11,7 @@ const pngSignature = "89504e470d0a1a0a";
 
 const assets = [["mimiku-hero.png", 1672, 941]] as const;
 
-it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimiku states and milestones consumers with their SHA-256 values", async () => {
+it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimiku states, milestones and analysis consumers with their SHA-256 values", async () => {
   const runtime = "web/public/pixel-ui/v1";
   const directory = path.resolve(process.cwd(), "../", runtime);
   const expected = new Set([
@@ -145,6 +145,11 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
       expect(asset.consumer).toBe("Milestone celebration overlay");
     }
   }
+  // Spending analysis: one navigation icon.
+  const analysisIcon = "icons/ui/nav-analysis.png";
+  const analysis = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-analysis");
+  expect(analysis.map(({ path }) => path)).toEqual([analysisIcon]);
+  expect(analysis[0].sources).toEqual([{ path: "docs/design/assets/reviews/2026-12-23-analysis-icon/nav-analysis.png", sha256: analysis[0].sha256 }]);
   const master = manifest.assets.find(({ path }) => path === "mimiku/action-record-ledger-inkline.png")!;
   expect(master.export_method).toBe("local-paper-sample-composite-2r");
   for (const variant of ["desktop", "phone"]) {
@@ -163,10 +168,10 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   expect(files.sort()).toEqual([
     ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar, placeholderAvatar,
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
-    ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips,
+    ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips, analysisIcon,
   ].sort());
 
-  for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars]) {
+  for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars, ...analysis]) {
     expect(asset.runtime_target).toBe(`${runtime}/${asset.path}`);
     const bytes = await readFile(path.join(directory, asset.path));
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);

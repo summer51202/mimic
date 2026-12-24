@@ -136,7 +136,7 @@ it("keeps all Gate B sources in the approved directory and records production pr
   )) as { assets: ProductionAsset[]; gate: string; schema_version: number };
   expect(gate).toBe("B2-2");
   expect(schema_version).toBe(1);
-  expect(assets).toHaveLength(162);
+  expect(assets).toHaveLength(163);
   const decisions = await readFile(path.join(path.dirname(reviewManifestPath), "decision-log.md"), "utf8");
   const b2Decisions = decisions.slice(decisions.indexOf("### Gate B2-1 partial approval"));
   const approvals = new Map([...b2Decisions.matchAll(
@@ -171,7 +171,7 @@ it("keeps all Gate B sources in the approved directory and records production pr
     expect(publicPaths.has(path.normalize(asset.path))).toBe(false);
     const revisedLedger = /(?:action|mimiku)-record-ledger-inkline/.test(asset.path);
     const supersededLedger = /(?:action|mimiku)-record-ledger(?:-(?:desktop|phone))?\.png$/.test(asset.path);
-    if (["promoted-phase-2a", "promoted-phase-2b", "promoted-phase-2c", "promoted-phase-2d", "promoted-phase-2e1", "promoted-phase-2e", "promoted-phase-2f", "promoted-phase-guild", "promoted-phase-avatar", "promoted-phase-avatar-placeholder"].includes(asset.disposition)) {
+    if (["promoted-phase-2a", "promoted-phase-2b", "promoted-phase-2c", "promoted-phase-2d", "promoted-phase-2e1", "promoted-phase-2e", "promoted-phase-2f", "promoted-phase-guild", "promoted-phase-avatar", "promoted-phase-avatar-placeholder", "promoted-phase-analysis"].includes(asset.disposition)) {
       expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path}`);
     } else if (asset.disposition === "promoted-phase-avatar-motion") {
       // Approved as avatar-motion/<name>-sheet.png, served under motion/.

@@ -89,6 +89,8 @@ const phaseMilestones = [
   ...milestoneIcons,
   ...["desktop", "phone"].map((variant) => `motion/mimiku-adventure-complete-${variant}.png`),
 ];
+// Spending analysis: the navigation icon (review 2026-12-23-analysis-icon).
+const phaseAnalysis = ["icons/ui/nav-analysis.png"];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")
   : phaseMimikuStates.includes(path)
@@ -98,6 +100,7 @@ const runtimePath = (path) => phaseAvatarMotion.includes(path)
       : path;
 
 const dispositions = new Map([
+  ...phaseAnalysis.map((path) => [path, "promoted-phase-analysis"]),
   ...phaseMilestones.map((path) => [path, "promoted-phase-milestones"]),
   ...phaseMimikuStates.map((path) => [path, "promoted-phase-mimiku-states"]),
   ...phaseAvatarMotion.map((path) => [path, "promoted-phase-avatar-motion"]),
@@ -113,6 +116,7 @@ const dispositions = new Map([
   ...phase2e.map((path) => [path, "promoted-phase-2e"]),
 ]);
 const selections = new Map([
+  ["--phase-analysis", { paths: phaseAnalysis, label: "Phase analysis" }],
   ["--phase-milestones", { paths: phaseMilestones, label: "Phase milestones" }],
   ["--phase-mimiku-states", { paths: phaseMimikuStates, label: "Phase Mimiku states" }],
   ["--phase-avatar-motion", { paths: phaseAvatarMotion, label: "Phase Avatar motion" }],
@@ -127,10 +131,10 @@ const selections = new Map([
 const args = process.argv.slice(2);
 const selection = args.length ? selections.get(args[0]) : {
   paths: [...dispositions.keys()],
-  label: "Phase 2A–milestones",
+  label: "Phase 2A–analysis",
 };
 if (args.length > 1 || !selection) {
-  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones]");
+  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones|--phase-analysis]");
 }
 
 const manifestText = await readFile(manifestPath, "utf8");

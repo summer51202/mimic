@@ -63,6 +63,7 @@
     "home": "Home",
     "chests": "My Chests",
     "parties": "Parties",
+    "analysis": "Analysis",
     "quests": "Quests",
     "settings": "Settings",
     "comingSoon": "{label} (coming soon)"
@@ -1246,5 +1247,88 @@
     "balanceExact": "Amounts match the total",
     "fillRemaining": "Give the remaining {amount} to {name}",
     "cancel": "Cancel"
+  },
+  "analysis": {
+    "title": "Spending analysis",
+    "period": {
+      "label": "Period",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "previous": "Previous period",
+    "next": "Next period",
+    "monthLabel": "{month} {year}",
+    "yearLabel": "{year}",
+    "soFar": {
+      "week": "{days, plural, one {# day} other {# days}} so far this week",
+      "month": "{days, plural, one {# day} other {# days}} so far this month",
+      "year": "{days, plural, one {# day} other {# days}} so far this year"
+    },
+    "wholePeriod": "{days, plural, one {# day} other {# days}}",
+    "scope": {
+      "label": "Show",
+      "all": "All",
+      "personal": "My chests",
+      "shared": "Shared"
+    },
+    "currency": "Currency",
+    "spent": {
+      "week": "Spent this week",
+      "month": "Spent this month",
+      "year": "Spent this year",
+      "past": "Spent in this period"
+    },
+    "before": {
+      "week": "last week",
+      "month": "last month",
+      "year": "last year"
+    },
+    "beforePast": {
+      "week": "the week before",
+      "month": "the month before",
+      "year": "the year before"
+    },
+    "more": "{amount} more than {before}",
+    "moreRate": "{amount} ({rate}) more than {before}",
+    "less": "{amount} less than {before}",
+    "lessRate": "{amount} ({rate}) less than {before}",
+    "same": "Same as {before}",
+    "daily": "Daily average",
+    "count": "Expenses recorded",
+    "countValue": "{count}",
+    "sourceAmount": "{source} {amount}",
+    "categories": "Categories",
+    "comparedTo": "vs. previous period",
+    "delta": {
+      "more": "{amount} more",
+      "less": "{amount} less",
+      "same": "Same"
+    },
+    "empty": "No expenses in this period yet",
+    "trend": {
+      "week": "Last 6 weeks",
+      "month": "Last 6 months",
+      "year": "Last 6 years"
+    },
+    "thisWeek": "Now",
+    "trendSummary": "{title}: {items}",
+    "trendItem": "{label} {amount}",
+    "places": "Frequent places",
+    "times": "{count, plural, one {# time} other {# times}}",
+    "sharedPlace": "{name} (shared)",
+    "pools": "Pooled funds",
+    "poolsNote": "What you paid into funds in this period. Everyone records how a fund is spent together, so it is not part of the spending above.",
+    "deduped": "{count, plural, one {# shared expense is} other {# shared expenses are}} also linked in your chests and counted only once here.",
+    "entries": {
+      "title": "{category} · {period}",
+      "shared": "Shared",
+      "correction": "Correction",
+      "share": "My share {amount} of {total}",
+      "correctionShare": "My share {amount} of {total} (change from the original)",
+      "limit": "Only the latest {count} are listed.",
+      "empty": "No expenses in this category in this period.",
+      "missing": "This expense can’t be found. It may have been deleted."
+    }
   }
 }

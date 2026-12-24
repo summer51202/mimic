@@ -64,13 +64,16 @@ describe("AppNavigation", () => {
     const overview = screen.getByRole("link", { name: /首頁/ });
     const groups = screen.getByRole("link", { name: /共同群組/ });
     const tasks = screen.getByRole("link", { name: /任務/ });
-    const settings = screen.getByRole("link", { name: /設定/ });
+    const analysis = screen.getByRole("link", { name: "分析" });
 
     expect(overview).toHaveAttribute("aria-current", "page");
     expect(groups).toHaveAttribute("href", "/app/groups");
     expect(tasks).toHaveAttribute("href", "/app/tasks");
-    expect(settings).toHaveAttribute("href", "/app/settings");
-    expect(screen.queryByRole("link", { name: /Funds|Activity/ })).not.toBeInTheDocument();
+    expect(analysis).toHaveAttribute("href", "/app/analysis");
+    expect(screen.queryByRole("link", { name: /設定|Funds|Activity/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/app", "/app/personal", "/app/groups", "/app/analysis", "/app/tasks",
+    ]);
     expect(screen.getAllByRole("link")).toHaveLength(5);
   });
 
@@ -78,8 +81,7 @@ describe("AppNavigation", () => {
     ["/app/groups/g1", "共同群組"],
     ["/app/personal", "我的寶箱"],
     ["/app/tasks", "任務"],
-    ["/app/settings", "設定"],
-    ["/app/settings/profile", "設定"],
+    ["/app/analysis", "分析"],
   ])("indicates %s as the %s section", (currentPath, currentLabel) => {
     render(
       <AppNavigation
@@ -115,9 +117,5 @@ describe("AppNavigation", () => {
     expect(
       screen.getByRole("link", { name: "任務" }),
     ).toHaveAttribute("href", "/app/tasks");
-    expect(screen.getByRole("link", { name: "設定" })).toHaveAttribute(
-      "href",
-      "/app/settings",
-    );
   });
 });

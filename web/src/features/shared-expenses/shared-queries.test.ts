@@ -55,6 +55,28 @@ describe('shared server queries', () => {
         `/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true&locale=ja`, '/me/taxonomy?kind=TAG&include_inactive=true&locale=ja']);
   });
 
+  it('reads on until a linked expense is there, but never mixes two versions of the chest', async () => {
+    const expense = (n: number) => ({ id: `10000000-0000-4000-8000-00000000001${n}`, space_id: spaceId, amount_minor: '100', currency: 'TWD', occurred_on: '2026-09-02', title: `#${n}`, note: null,
+      category_id: userId, tag_ids: [], status: 'ACTIVE', version: 1, created_by: userId, updated_by: userId, created_at: '2026-09-02T00:00:00.000Z', updated_at: '2026-09-02T00:00:00.000Z',
+      payers: [{ user_id: userId, amount_minor: '100' }], allocations: [{ user_id: userId, amount_minor: '100' }] });
+    let version = 1;
+    vi.mocked(authenticatedServerApi).mockImplementation(async path => {
+      if (path === `/spaces/${spaceId}`) return participantSpace;
+      if (path === `/groups/${groupId}`) return { id: groupId, name: '旅伴', group_type: 'GROUP', default_currency: 'TWD', status: 'ACTIVE', role: 'owner', current_user_id: userId };
+      if (path.includes('/taxonomy') && path.startsWith('/spaces')) return { terms: [], recent_ids: [], frequent_ids: [], context_ids: [] };
+      if (path.endsWith('/participants') || path.endsWith('/members') || path.startsWith('/me/')) return [];
+      if (path.includes('/shared-expenses?cursor=')) return { space_id: spaceId, space_version: version, items: [expense(2)], next_cursor: null };
+      if (path.endsWith('/shared-expenses')) return { space_id: spaceId, space_version: 1, items: [expense(1)], next_cursor: expense(1).id };
+      if (path.endsWith('/summary')) return { space_id: spaceId, mode: 'SHARED_EXPENSES', currency: 'TWD', space_version: 1, spending_minor: '200', positions: [] };
+      return { items: [], next_cursor: null };
+    });
+    const titles = async (id?: string) => (await loadSharedWorkspace(spaceId, id)).expenses.items.map(item => item.title);
+    expect(await titles()).toEqual(['#1']);
+    expect(await titles(expense(2).id)).toEqual(['#1', '#2']);
+    version = 2;
+    expect(await titles(expense(2).id)).toEqual(['#1']);
+  });
+
   it('rejects invalid IDs, wrong modes and malformed finance instead of inventing empties', async () => {
     await expect(loadSharedWorkspace('bad/id')).rejects.toEqual(expect.objectContaining({ status: 404 }));
     vi.mocked(authenticatedServerApi).mockResolvedValueOnce({ ...participantSpace, mode: 'POOLED_FUND' });

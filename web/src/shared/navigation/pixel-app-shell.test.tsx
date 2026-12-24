@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { render } from "@/test/render-with-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import { usePathname } from "next/navigation";
@@ -23,6 +23,15 @@ it("links the logo to the app home with a matching label", () => {
   const logo = screen.getByRole("link", { name: "回到首頁" });
   expect(logo).toHaveAttribute("href", "/app");
   expect(screen.queryByRole("link", { name: "回到 mimic 入口頁" })).not.toBeInTheDocument();
+});
+
+it.each([["/app/tasks", null], ["/app/settings/profile", "page"]])("keeps settings in the top bar on %s", (pathname, current) => {
+  vi.mocked(usePathname).mockReturnValue(pathname);
+  render(<PixelAppShell>Content</PixelAppShell>);
+  const settings = within(screen.getByRole("banner")).getByRole("link", { name: "設定" });
+  expect(settings).toHaveAttribute("href", "/app/settings");
+  expect(settings.getAttribute("aria-current")).toBe(current);
+  expect(screen.getAllByRole("link", { name: "設定" })).toHaveLength(1);
 });
 
 it("loads the navigation icons eagerly but keeps the quick action icon lazy", () => {

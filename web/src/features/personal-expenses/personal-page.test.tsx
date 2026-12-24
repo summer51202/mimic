@@ -231,3 +231,30 @@ it('names categories from the interface-language vocabulary, keeping the API nam
   expect(screen.queryByText('飲食')).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: '舊頁午餐' }).parentElement).toHaveTextContent('Food');
 });
+
+it('opens the record a link names, drops the parameter, and ends on its row', async () => {
+  const data = pageData();
+  const id = data.monthData!.items[0].id;
+  window.history.replaceState(null, '', `/app/personal?space=${id}&month=2026-01&expense=${id}`);
+  render(<PersonalPage data={data} expense={id} />);
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByDisplayValue('舊頁午餐')).toBeVisible();
+  expect(window.location.search).toBe(`?space=${id}&month=2026-01`);
+  await userEvent.click(within(dialog).getByRole('button', { name: /關閉/ }));
+  await vi.waitFor(() => expect(document.activeElement).toHaveAccessibleName(/舊頁午餐/));
+  window.history.replaceState(null, '', '/');
+});
+
+it('finds the row in an archived chest, and says so when the linked record is gone', async () => {
+  const data = pageData();
+  const id = data.monthData!.items[0].id;
+  data.selected = { ...data.selected!, status: 'ARCHIVED' } as typeof data.selected;
+  Element.prototype.scrollIntoView = vi.fn();
+  const view = render(<PersonalPage data={data} expense={id} />);
+  expect(screen.queryByRole('dialog', { name: /支出/ })).not.toBeInTheDocument();
+  expect(document.activeElement).toBe(document.getElementById(`expense-${id}`));
+  view.unmount();
+  render(<PersonalPage data={pageData()} expense="30000000-0000-4000-8000-000000000008" />);
+  expect(await screen.findByText('找不到這筆帳目，可能已經刪除。')).toBeVisible();
+  window.history.replaceState(null, '', '/');
+});

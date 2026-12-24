@@ -193,3 +193,12 @@ it('lands a settlement task on its transfer, and says when the task is already d
   render(<SharedWorkspace initial={initial} task={`SHARED_TRANSFER_SEND:${transferId}`} />);
   expect(await screen.findByText('這項任務已經處理好了。')).toBeVisible();
 });
+
+it('lands a link from the analysis page on the expense, or says it is gone', async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  const view = render(<SharedWorkspace initial={data()} task={`SHARED_EXPENSE:${b}`} />);
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: '編輯 住宿' })).toHaveFocus());
+  view.unmount();
+  render(<SharedWorkspace initial={data()} task={`SHARED_EXPENSE:${groupId}`} />);
+  expect(await screen.findByText('找不到這筆帳目，可能已經刪除。')).toBeVisible();
+});

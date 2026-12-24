@@ -15,7 +15,7 @@ import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { useToast } from '@/shared/ui/pixel-toast';
-import { useTaskLanding } from '@/shared/navigation/task-target';
+import { parseTaskId, useTaskLanding } from '@/shared/navigation/task-target';
 import { LedgerIcon, NotebookOfflineNotice, PixelNotebook } from '@/shared/ui/pixel-notebook';
 import { useOnline } from '../personal-expenses/use-online';
 import { SharedExpenseForm } from './shared-expense-form';
@@ -44,7 +44,7 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
   const online = useOnline();
   const { celebrate, companion, preload } = useRecordLedgerCompanion();
   const { space, group } = data;
-  useTaskLanding(task, () => setNotice(t('tasks.alreadyHandled')));
+  useTaskLanding(task, () => setNotice(t(parseTaskId(task)?.kind === 'SHARED_EXPENSE' ? 'analysis.entries.missing' : 'tasks.alreadyHandled')));
   useEffect(() => {
     if (quick && !previousQuick.current && space.status === 'ACTIVE') {
       setEditing(undefined);

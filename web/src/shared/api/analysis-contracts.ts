@@ -1,0 +1,29 @@
+import { z } from 'zod';
+import { currencySchema } from './domain-contracts';
+
+const uuid = z.string().uuid();
+const signed = z.string().regex(/^(0|-?[1-9]\d*)$/);
+const count = z.number().int().nonnegative().safe();
+export const analysisPeriodSchema = z.enum(['week', 'month', 'year']);
+export const analysisScopeSchema = z.enum(['all', 'personal', 'shared']);
+export const analysisSchema = z.object({
+  period: analysisPeriodSchema, scope: analysisScopeSchema, currency: currencySchema, currencies: z.array(currencySchema),
+  range: z.object({ start: z.iso.date(), end: z.iso.date(), days_elapsed: z.number().int().positive(), current: z.boolean(), today: z.iso.date() }).strict(),
+  summary: z.object({ total: signed, personal: signed, shared: signed, previous_total: signed, count }).strict(),
+  categories: z.array(z.object({ category_id: uuid, name: z.string().min(1), personal_minor: signed, shared_minor: signed, previous_minor: signed }).strict()),
+  trend: z.array(z.object({ start: z.iso.date(), amount_minor: signed }).strict()).length(6),
+  places: z.array(z.object({ name: z.string().min(1), count, amount_minor: signed, has_shared: z.boolean() }).strict()).max(5),
+  pools: z.array(z.object({ space_id: uuid, name: z.string().min(1), amount_minor: signed }).strict()),
+  deduped_count: count,
+}).strict();
+export const analysisEntriesSchema = z.object({
+  category: z.object({ id: uuid, name: z.string().min(1) }).strict(), currency: currencySchema, truncated: z.boolean(),
+  entries: z.array(z.object({
+    kind: z.enum(['PERSONAL', 'SHARED']), space_id: uuid, expense_id: uuid, correction_id: uuid.nullable(), occurred_on: z.iso.date(),
+    title: z.string().min(1), amount_minor: signed, total_minor: signed.nullable(),
+  }).strict()),
+}).strict();
+export type AnalysisPeriod = z.infer<typeof analysisPeriodSchema>;
+export type AnalysisScope = z.infer<typeof analysisScopeSchema>;
+export type Analysis = z.infer<typeof analysisSchema>;
+export type AnalysisEntries = z.infer<typeof analysisEntriesSchema>;

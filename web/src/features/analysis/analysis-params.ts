@@ -1,0 +1,35 @@
+import { analysisPeriodSchema, analysisScopeSchema, type AnalysisPeriod, type AnalysisScope } from '@/shared/api/analysis-contracts';
+
+export interface AnalysisParams { period: AnalysisPeriod; anchor?: string; scope: AnalysisScope; currency?: string; category?: string }
+type Raw = Record<string, string | string[] | undefined>;
+
+const one = (value: string | string[] | undefined) => typeof value === 'string' ? value : undefined;
+const matching = (value: string | undefined, pattern: RegExp) => value && pattern.test(value) ? value : undefined;
+
+/** The address bar is user input: anything malformed falls back to its default instead of failing the page. */
+export function readAnalysisParams(raw: Raw): AnalysisParams {
+  return {
+    period: analysisPeriodSchema.catch('month').parse(one(raw.period)),
+    anchor: matching(one(raw.anchor), /^\d{4}-\d{2}-\d{2}$/),
+    scope: analysisScopeSchema.catch('all').parse(one(raw.scope)),
+    currency: matching(one(raw.currency), /^[A-Z]{3}$/),
+    category: matching(one(raw.category), /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i),
+  };
+}
+
+export function analysisQuery(params: AnalysisParams): string {
+  const query = new URLSearchParams({ period: params.period });
+  if (params.anchor) query.set('anchor', params.anchor);
+  query.set('scope', params.scope);
+  if (params.currency) query.set('currency', params.currency);
+  return query.toString();
+}
+
+export function analysisHref(params: AnalysisParams): string {
+  return `/app/analysis?${analysisQuery(params)}${params.category ? `&category=${params.category}` : ''}`;
+}
+
+/** The day after `day` (YYYY-MM-DD). */
+export function nextDay(day: string): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+}

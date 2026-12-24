@@ -24,7 +24,21 @@ export async function listGroupSharedSpaces(groupId: string) {
   return financialSpaceSchema.array().parse(raw).filter(space => space.mode === 'SHARED_EXPENSES');
 }
 
-export async function loadSharedWorkspace(spaceId: string) {
+/** The list as the page shows it, extended until it holds `expenseId` (a link from the analysis page to an older expense). */
+async function loadExpensesThrough(spaceId: string, expenseId: string | undefined) {
+  const read = async (query = '') => sharedExpensePageSchema.parse(await authenticatedServerApi(`/spaces/${spaceId}/shared-expenses${query}`, { method: 'GET' }));
+  const first = await read();
+  let page = first;
+  while (expenseId && page.next_cursor && !page.items.some(item => item.id === expenseId)) {
+    const next = await read(`?cursor=${page.next_cursor}&limit=100`);
+    // The chest changed between the two reads: keep the consistent first page.
+    if (next.space_version !== first.space_version) return first;
+    page = { ...next, items: [...page.items, ...next.items] };
+  }
+  return !expenseId || page.items.some(item => item.id === expenseId) ? page : first;
+}
+
+export async function loadSharedWorkspace(spaceId: string, expenseId?: string) {
   if (!uuid.safeParse(spaceId).success) throw new ApiError(404, 'SPACE_NOT_FOUND');
   const rawSpace = await authenticatedServerApi(`/spaces/${spaceId}`, { method: 'GET' });
   const space = financialSpaceSchema.parse(rawSpace);
@@ -39,7 +53,7 @@ export async function loadSharedWorkspace(spaceId: string) {
     authenticatedServerApi(`/groups/${groupId}/members`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=CATEGORY&include_inactive=true${localeParam}`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
-    authenticatedServerApi(`/spaces/${spaceId}/shared-expenses`, { method: 'GET' }),
+    loadExpensesThrough(spaceId, expenseId),
     authenticatedServerApi(`/spaces/${spaceId}/shared-expenses/summary`, { method: 'GET' }),
     authenticatedServerApi(`/spaces/${spaceId}/shared-settlements`, { method: 'GET' }),
     loadSharedCorrections(suffix => authenticatedServerApi(`/spaces/${spaceId}/shared-corrections${suffix}`, { method: 'GET' })),
@@ -54,7 +68,7 @@ export async function loadSharedWorkspace(spaceId: string) {
     group: groupDetailSchema.parse(group),
     members: memberSchema.array().parse(members),
     terms: [...categoryPicker.terms, ...tagPicker.terms],
-    expenses: sharedExpensePageSchema.parse(expenses),
+    expenses,
     summary: sharedSummarySchema.parse(summary),
     batches: sharedBatchPageSchema.parse(batches),
     corrections,

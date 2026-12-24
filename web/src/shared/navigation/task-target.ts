@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
  * - POOLED_CONTRIBUTION: contribution occurrence row → its "confirm" button
  * - POOLED_REIMBURSEMENT_SEND / _RECEIVE: reimbursement (on the advance row) → its "sent" / "received" button
  * - SHARED_TRANSFER_SEND / _RECEIVE: settlement transfer row → its "paid" / "received" button
+ * - SHARED_EXPENSE: an expense row of a shared chest (from the analysis page, not a task) → the button that opens it, or the row
  * - POOLED_SHORTFALL: the chest (entity = space id) → the shortfall notice itself
  * A row without that control (already done, or no longer yours) counts as not found.
  */

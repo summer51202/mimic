@@ -28,4 +28,21 @@ describe('loadPersonalPage', () => {
     answer(() => { throw new Error('down'); });
     expect((await loadPersonalPage({})).ai).toMatchObject({ available: false });
   });
+  it('reads on until a linked record is there, and keeps the first page when it is not', async () => {
+    const uuid = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
+    const space = { id: uuid(1), name: '日常', access: 'PARTICIPANT', mode: 'PERSONAL_EXPENSES', status: 'ACTIVE', currency: 'TWD', timezone: 'Asia/Taipei', opened_on: '2026-01-01',
+      group_id: null, owner_user_id: uuid(1), role: 'MANAGER', version: 1, first_formal_record_at: null };
+    const record = (n: number) => ({ id: uuid(n), space_id: uuid(1), title: `#${n}`, amount_minor: '100', currency: 'TWD', occurred_on: '2026-01-15', note: null,
+      category_id: uuid(1), tag_ids: [], version: 1, status: 'ACTIVE', created_by: uuid(1), updated_by: uuid(1),
+      created_at: '2026-01-15T00:00:00.000Z', updated_at: '2026-01-15T00:00:00.000Z', entry_type: 'MANUAL', category_name: '午餐' });
+    const page = (n: number, next: number | null) => ({ space_id: uuid(1), mode: 'PERSONAL_EXPENSES', currency: 'TWD', month: '2026-01', space_version: 1,
+      view_version: 'a'.repeat(64), spending_minor: '300', categories: [], items: [record(n)], next_cursor: next && uuid(next) });
+    mocks.read.mockImplementation(async (path: string) => path === '/me/spaces' ? [space] : path.includes('/personal-expenses')
+      ? path.includes(`cursor=${uuid(2)}`) ? page(3, 3) : path.includes(`cursor=${uuid(3)}`) ? page(4, null) : page(2, 2)
+      : path.endsWith('/ai-status') ? { available: false, used: 0, limit: 20 } : []);
+    const ids = async (expense?: string) => (await loadPersonalPage({ month: '2026-01', expense })).monthData?.items.map(item => item.id);
+    expect(await ids()).toEqual([uuid(2)]);
+    expect(await ids(uuid(3))).toEqual([uuid(2), uuid(3)]);
+    expect(await ids(uuid(9))).toEqual([uuid(2)]);
+  });
 });

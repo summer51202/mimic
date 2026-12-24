@@ -158,7 +158,7 @@ test("fits the English Home navigation labels at 360, 390 and 1440 pixels", asyn
   for (const [width, height] of [[360, 800], [390, 844], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     const labels = page.locator('nav[data-app-navigation]:visible [class*="_label"]');
-    await expect(labels).toHaveText(["Home", "My Chests", "Parties", "Quests", "Settings"]);
+    await expect(labels).toHaveText(["Home", "My Chests", "Parties", "Analysis", "Quests"]);
     const measurements = await labels.evaluateAll((items) => items.map((item) => ({
       label: item.textContent, scrollWidth: item.scrollWidth, clientWidth: item.clientWidth,
     })));

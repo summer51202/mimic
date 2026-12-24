@@ -84,6 +84,40 @@
   outline-offset: -3px;
 }
 
+.settingsLink {
+  display: inline-flex;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  border: 2px solid transparent;
+  border-radius: var(--mimic-radius-2);
+}
+
+.settingsLink:hover {
+  background: color-mix(in srgb, var(--mimic-color-hud-raised) 55%, var(--mimic-color-hud-dark));
+}
+
+.settingsLink[aria-current="page"] {
+  border-color: var(--mimic-color-dialogue-edge);
+  background: var(--mimic-color-hud-raised);
+}
+
+.settingsLink:focus-visible {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: -3px;
+}
+
+.settingsLink img {
+  image-rendering: auto;
+}
+
+@media (min-resolution: 1.5dppx) {
+  .settingsLink img { image-rendering: pixelated; }
+}
+
 .body {
   display: block;
   min-width: 0;

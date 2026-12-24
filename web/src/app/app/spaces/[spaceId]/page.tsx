@@ -14,6 +14,7 @@ export default async function Page({ params, searchParams = Promise.resolve({}) 
   const quick = query.quick === '1';
   // U3: `?task=KIND:<entityId>` from a task card; the workspace scrolls to that row and drops the parameter.
   const task = typeof query.task === 'string' ? query.task : undefined;
+  const target = /^([A-Z_]+):([0-9a-f-]{36})$/i.exec(task ?? '');
   let workspace:
     | { mode: 'POOLED_FUND'; initial: Awaited<ReturnType<typeof loadPooledWorkspace>> }
     | { mode: 'SHARED_EXPENSES'; initial: Awaited<ReturnType<typeof loadSharedWorkspace>> };
@@ -22,7 +23,7 @@ export default async function Page({ params, searchParams = Promise.resolve({}) 
     const space = financialSpaceSchema.parse(await authenticatedServerApi(`/spaces/${spaceId}`, { method: 'GET' }));
     if (space.access !== 'PARTICIPANT') throw new Error('SPACE_NOT_FOUND');
     if (space.mode === 'POOLED_FUND') workspace = { mode: space.mode, initial: await loadPooledWorkspace(spaceId) };
-    else if (space.mode === 'SHARED_EXPENSES') workspace = { mode: space.mode, initial: await loadSharedWorkspace(spaceId) };
+    else if (space.mode === 'SHARED_EXPENSES') workspace = { mode: space.mode, initial: await loadSharedWorkspace(spaceId, target?.[1] === 'SHARED_EXPENSE' ? target[2] : undefined) };
     else throw new Error('SPACE_NOT_FOUND');
   }
   catch (error) { return <AppReadFailure error={error} />; }

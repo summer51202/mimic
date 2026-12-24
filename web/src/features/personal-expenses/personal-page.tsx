@@ -37,14 +37,16 @@ function chestToday(timezone: string | undefined) {
 
 const noSubscription = () => () => undefined;
 
+/** `expense` (a link from the analysis page) opens that record's edit dialog, or finds its row in an archived chest. */
 /** `entry="text"` opens the dialog on the sentence; `preferRecentChest` (the app shortcut names no chest) picks the last one used. */
-export function PersonalPage({ data, quick = false, entry, preferRecentChest = false }: {
-  data: PersonalPageData; quick?: boolean; entry?: 'text'; preferRecentChest?: boolean;
+export function PersonalPage({ data, quick = false, entry, preferRecentChest = false, expense }: {
+  data: PersonalPageData; quick?: boolean; entry?: 'text'; expense?: string; preferRecentChest?: boolean;
 }) {
   const t = useTranslations('personal');
   const common = useTranslations('common');
   const form = useTranslations('expenseForm');
   const nav = useTranslations('nav');
+  const analysis = useTranslations('analysis');
   const formatMoney = useFormatMoney();
   const formatDay = useFormatDay();
   const appLocale = resolveLocale(useLocale());
@@ -53,10 +55,11 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
   const router = useRouter();
   const [monthData, setMonthData] = useState(data.monthData);
   const [terms, setTerms] = useState(data.terms);
+  const linked = expense ? data.monthData?.items.find(item => item.id === expense && item.entry_type === 'MANUAL') : undefined;
   const [dialog, setDialog] = useState<'box' | 'expense' | 'reference' | 'taxonomy' | 'delete' | 'remove-reference' | null>(
-    quick && data.selected?.status === 'ACTIVE' ? 'expense' : null,
+    (quick || linked) && data.selected?.status === 'ACTIVE' ? 'expense' : null,
   );
-  const [editing, setEditing] = useState<PersonalMonthEntry>();
+  const [editing, setEditing] = useState<PersonalMonthEntry | undefined>(linked);
   const { toast, showToast: setNotice } = useToast();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -73,6 +76,18 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
     }
     previousQuick.current = quick;
   }, [quick, space?.status]);
+  useEffect(() => {
+    if (!expense) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('expense');
+    // An archived chest has no edit dialog, so the link ends on the row itself.
+    const row = document.getElementById(`expense-${expense}`);
+    if (!row) setNotice(analysis('entries.missing'));
+    else if (space?.status !== 'ACTIVE') { row.scrollIntoView({ block: 'center' }); row.focus({ preventScroll: true }); }
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    // Once per link: the parameter is gone afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expense]);
   // undefined until the browser storage can be read, so the dialog never opens on a chest it is about to leave.
   const recentChest = useSyncExternalStore<string | null | undefined>(noSubscription, () => preferRecentChest
     ? readRecent(readRecentRaw()).find(id => data.spaces.some(item => item.id === id && item.status === 'ACTIVE'
@@ -125,6 +140,8 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
   }
   function closeExpense() {
     if (!editing) clearQuickExpense(router);
+    // Opened by a link there was no button to give focus back to: use the record's row.
+    if (editing && editing.id === expense) window.setTimeout(() => document.getElementById(`expense-${expense}`)?.querySelector('button')?.focus(), 0);
     setDialog(null); setEditing(undefined);
   }
   async function referenceSaved(result: PersonalReferenceMutation) {
@@ -222,7 +239,7 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
         <ul className="notebook-list personal-records">{monthData.items.map(record => {
           // U8: a manual expense in an open chest is edited by clicking its row; delete lives in the edit dialog.
           const open = record.entry_type === 'MANUAL' && writable;
-          return <li key={record.id} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
+          return <li key={record.id} id={`expense-${record.id}`} tabIndex={record.id === expense ? -1 : undefined} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
           <time dateTime={record.occurred_on}>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{formatDay(record.occurred_on)}</> }) : t.rich('referenceDate', { date: formatDay(record.occurred_on), nowrap: nowrapDate })}</time>
           <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{categoryName(record.category_id, record.category_name)}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
           {record.entry_type === 'MANUAL' ? !writable && <div><PixelButton emphasis="ghost" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</PixelButton>

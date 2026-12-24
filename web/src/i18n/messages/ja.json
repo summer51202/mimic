@@ -63,6 +63,7 @@
     "home": "ホーム",
     "chests": "マイ宝箱",
     "parties": "パーティー",
+    "analysis": "分析",
     "quests": "クエスト",
     "settings": "設定",
     "comingSoon": "{label}（近日公開）"
@@ -1246,5 +1247,88 @@
     "balanceExact": "総額と一致しています",
     "fillRemaining": "{name}の金額欄に残りの {amount} を入力",
     "cancel": "キャンセル"
+  },
+  "analysis": {
+    "title": "支出の分析",
+    "period": {
+      "label": "期間",
+      "week": "週",
+      "month": "月",
+      "year": "年"
+    },
+    "previous": "前の期間",
+    "next": "次の期間",
+    "monthLabel": "{year}年{month}月",
+    "yearLabel": "{year}年",
+    "soFar": {
+      "week": "今週 {days} 日目まで",
+      "month": "今月 {days} 日目まで",
+      "year": "今年 {days} 日目まで"
+    },
+    "wholePeriod": "全 {days} 日",
+    "scope": {
+      "label": "範囲",
+      "all": "すべて",
+      "personal": "マイ宝箱",
+      "shared": "割り勘"
+    },
+    "currency": "通貨",
+    "spent": {
+      "week": "今週の支出",
+      "month": "今月の支出",
+      "year": "今年の支出",
+      "past": "この期間の支出"
+    },
+    "before": {
+      "week": "先週",
+      "month": "先月",
+      "year": "昨年"
+    },
+    "beforePast": {
+      "week": "前の週",
+      "month": "前の月",
+      "year": "前の年"
+    },
+    "more": "{before}より {amount} 多い",
+    "moreRate": "{before}より {amount}（{rate}）多い",
+    "less": "{before}より {amount} 少ない",
+    "lessRate": "{before}より {amount}（{rate}）少ない",
+    "same": "{before}と同じ",
+    "daily": "1 日の平均",
+    "count": "記録した件数",
+    "countValue": "{count} 件",
+    "sourceAmount": "{source} {amount}",
+    "categories": "カテゴリ",
+    "comparedTo": "前の期間との差",
+    "delta": {
+      "more": "{amount} 多い",
+      "less": "{amount} 少ない",
+      "same": "同じ"
+    },
+    "empty": "この期間の記録はまだありません",
+    "trend": {
+      "week": "直近 6 週間",
+      "month": "直近 6 か月",
+      "year": "直近 6 年"
+    },
+    "thisWeek": "今週",
+    "trendSummary": "{title}：{items}",
+    "trendItem": "{label} {amount}",
+    "places": "よく行く場所",
+    "times": "{count} 回",
+    "sharedPlace": "{name}（割り勘）",
+    "pools": "共同資金",
+    "poolsNote": "この期間に共同資金へ入れたお金です。使いみちはみんなで記録するため、上の支出には含めていません。",
+    "deduped": "割り勘の支出 {count} 件はマイ宝箱にもリンクされていますが、ここでは 1 回だけ数えています。",
+    "entries": {
+      "title": "{category} · {period}",
+      "shared": "割り勘",
+      "correction": "訂正",
+      "share": "自分の負担 {amount}／合計 {total}",
+      "correctionShare": "自分の負担 {amount}／合計 {total}（元の記録との差額）",
+      "limit": "新しい順に {count} 件だけ表示しています。",
+      "empty": "この期間、このカテゴリの記録はありません。",
+      "missing": "この支出が見つかりません。削除された可能性があります。"
+    }
   }
 }
