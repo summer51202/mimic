@@ -13,6 +13,7 @@ import { NavigationIcon } from "./navigation-icon";
 import { AppNavigation } from "./app-navigation";
 import { currentAppSection, quickExpenseHref, showsFloatingRecord } from "./app-section";
 import { QuickActionContext, type RegisterQuickAction } from "./quick-action";
+import { useHideOnScroll } from "./use-hide-on-scroll";
 import styles from "./pixel-app-shell.module.css";
 
 interface PixelAppShellProps {
@@ -48,6 +49,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
     return () => { observer.disconnect(); shell.style.removeProperty("--mimic-quick-action-measured"); };
   }, [showsQuickAction, opensHere]);
 
+  const quickAway = useHideOnScroll(showsQuickAction, quickRef) || undefined;
   const quickLabel = <><NavigationIcon name="action-record-expense" size={32} />{t("record")}</>;
 
   return (
@@ -71,12 +73,12 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         </main>
       </div>
       {showsQuickAction && (quickOpen
-        ? <button className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" ref={(node) => { quickRef.current = node; }} type="button"
+        ? <button className={`pixel-button ${styles.quickAction}`} data-away={quickAway} data-emphasis="primary" data-focus-ring="visible" ref={(node) => { quickRef.current = node; }} type="button"
             // Safari does not focus a clicked button; the dialog gives focus back to whatever had it.
             onClick={(event) => { event.currentTarget.focus(); quickOpen(); }}>
             {quickLabel}
           </button>
-        : <Link className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={(node) => { quickRef.current = node; }} scroll={quickHref.split("?")[0] !== pathname}>
+        : <Link className={`pixel-button ${styles.quickAction}`} data-away={quickAway} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={(node) => { quickRef.current = node; }} scroll={quickHref.split("?")[0] !== pathname}>
             {quickLabel}
           </Link>)}
       <div className={styles.mobileOnly}>

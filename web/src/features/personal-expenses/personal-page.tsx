@@ -13,6 +13,7 @@ import { intlLocale, resolveLocale } from '@/i18n/config';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
+import { useQuickRequest } from '@/shared/navigation/use-quick-request';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -40,7 +41,7 @@ const noSubscription = () => () => undefined;
 
 /** `expense` (a link from the analysis page) opens that record's edit dialog, or finds its row in an archived chest. */
 /** `entry="text"` opens the dialog on the sentence; `preferRecentChest` (the app shortcut names no chest) picks the last one used. */
-export function PersonalPage({ data, quick = false, entry, preferRecentChest = false, expense }: {
+export function PersonalPage({ data, quick: requested = false, entry: requestedEntry, preferRecentChest = false, expense }: {
   data: PersonalPageData; quick?: boolean; entry?: 'text'; expense?: string; preferRecentChest?: boolean;
 }) {
   const t = useTranslations('personal');
@@ -54,6 +55,8 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
   const locale = intlLocale(appLocale);
   const clock = useBrowserClock();
   const router = useRouter();
+  const quick = useQuickRequest(requested);
+  const entry = quick ? requestedEntry : undefined;
   const [monthData, setMonthData] = useState(data.monthData);
   const [terms, setTerms] = useState(data.terms);
   const linked = expense ? data.monthData?.items.find(item => item.id === expense && item.entry_type === 'MANUAL') : undefined;
@@ -91,7 +94,7 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expense]);
   // undefined until the browser storage can be read, so the dialog never opens on a chest it is about to leave.
-  const recentChest = useSyncExternalStore<string | null | undefined>(noSubscription, () => preferRecentChest
+  const recentChest = useSyncExternalStore<string | null | undefined>(noSubscription, () => preferRecentChest && quick
     ? readRecent(readRecentRaw()).find(id => data.spaces.some(item => item.id === id && item.status === 'ACTIVE'
       && item.access === 'PARTICIPANT' && item.mode === 'PERSONAL_EXPENSES')) ?? null : null, () => preferRecentChest ? undefined : null);
   const changingChest = recentChest === undefined || (recentChest !== null && recentChest !== space?.id);
@@ -141,7 +144,7 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
     try { await refresh(); } catch { setError(t('refreshAfterSaveFailed')); }
   }
   function closeExpense() {
-    if (!editing) clearQuickExpense(router);
+    if (!editing) clearQuickExpense();
     // Opened by a link there was no button to give focus back to: use the record's row.
     if (editing && editing.id === expense) window.setTimeout(() => document.getElementById(`expense-${expense}`)?.querySelector('button')?.focus(), 0);
     setDialog(null); setEditing(undefined);

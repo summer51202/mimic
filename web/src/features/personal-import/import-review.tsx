@@ -9,9 +9,9 @@ import { TagChipFieldset } from '../expense-form/tag-chips';
 import { minorToMajorText } from './csv-values';
 import { editCandidate, hasError, isError, type CandidateEdit, type ImportCandidate } from './import-candidates';
 
-/** Fix round 4: a refund row keeps its minus sign on screen (amount_minor itself stays positive). */
+/** A refund row, from a file or from a sentence, keeps its minus sign on screen (amount_minor itself stays positive). */
 export function shownAmount(candidate: Pick<ImportCandidate, 'amount_minor' | 'flags'>) {
-  return candidate.flags.includes('refund') ? `-${candidate.amount_minor}` : candidate.amount_minor;
+  return candidate.flags.some(flag => flag === 'refund' || flag === 'refundOrIncome') ? `-${candidate.amount_minor}` : candidate.amount_minor;
 }
 
 /** One card of the review list (spec §3.4): tick, title, date, amount, category and tags, why, flags, "Edit". */

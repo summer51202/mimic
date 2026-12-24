@@ -11,19 +11,20 @@ const options = { today: '2026-12-22', currency: 'TWD' };
 describe('textOutcome', () => {
   it('fills the form from one row and keeps no uncategorized id', () => {
     expect(textOutcome([row()], options)).toEqual({ kind: 'one', notes: [], duplicate: null,
-      fill: { title: '午餐', amount: '280.00', occurred_on: '2026-12-22', category_id: food, tag_ids: [] } });
+      fill: { title: '午餐', amount: '280', occurred_on: '2026-12-22', category_id: food, tag_ids: [] } });
     expect(textOutcome([row({ category_id: UNCATEGORIZED_CATEGORY_ID })], options)).toMatchObject({ fill: { category_id: '' } });
     expect(textOutcome([row({ amount_minor: '980' })], { ...options, currency: 'JPY' })).toMatchObject({ fill: { amount: '980' } });
   });
 
   it.each([
-    ['AMOUNT_UNVERIFIED', {}, { amount: '280.00', occurred_on: '2026-12-22' }, 'amountUnverified'],
+    ['AMOUNT_UNVERIFIED', {}, { amount: '280', occurred_on: '2026-12-22' }, 'amountUnverified'],
     ['AMOUNT_MISSING', { amount_minor: null }, { amount: '' }, 'amountMissing'],
     ['AMOUNT_PRECISION', { amount_minor: null }, { amount: '' }, 'amountMissing'],
     ['DATE_ASSUMED', {}, { occurred_on: '2026-12-22' }, 'dateAssumed'],
     ['DATE_INVALID', { occurred_on: null }, { occurred_on: '2026-12-22' }, 'dateInvalid'],
     ['DATE_FUTURE', { occurred_on: '2026-12-30' }, { occurred_on: '2026-12-30' }, 'dateFuture'],
     ['TITLE_MISSING', { title: '' }, { title: '' }, 'titleMissing'],
+    ['CURRENCY_MISMATCH', {}, { amount: '', title: '午餐' }, 'currency'],
   ] as const)('explains %s', (flag, over, fill, note) => {
     expect(textOutcome([row({ ...over, flags: [flag] })], options)).toMatchObject({ kind: 'one', fill, notes: [note] });
   });

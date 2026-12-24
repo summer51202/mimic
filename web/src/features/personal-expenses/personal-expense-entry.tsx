@@ -146,7 +146,7 @@ export function PersonalExpenseEntry({ startWithText, remaining, aiLimit, onUsed
     <PersonalExpenseForm {...form} ref={formHandle} hidden={mode === 'text'} onRecovery={setRecovery}
       notice={filled && <div className="import-note" ref={note} tabIndex={-1}>
         <p>{t('filled')}</p>
-        {filled.notes.map(key => <p key={key}>{t(key)}</p>)}
+        {filled.notes.map(key => <p key={key}>{key === 'currency' ? p('review.flag.currency') : t(key)}</p>)}
         {filled.duplicate && <p>{filled.duplicate.today ? t('duplicateToday') : t('duplicateOn', { date: formatDay(filled.duplicate.date) })}</p>}
       </div>} />
   </>;

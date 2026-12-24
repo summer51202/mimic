@@ -10,7 +10,7 @@ import type { PersonalPageData } from './personal-queries';
 
 const calls = vi.hoisted(() => ({ request: vi.fn(), push: vi.fn(), replace: vi.fn() }));
 vi.mock('@/shared/api/app-fetch', async original => ({ ...await original<object>(), appFetch: calls.request }));
-vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('next/navigation', () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams('quick=1') }));
 vi.mock('../taxonomy/taxonomy-picker', () => ({ TaxonomyPicker: ({ categoryId, tagIds }: { categoryId: string; tagIds: string[] }) => <span data-testid="picked">{[categoryId, ...tagIds].join('|')}</span> }));
 const router = { push: calls.push, replace: calls.replace };
 const id = '30000000-0000-4000-8000-000000000001';
@@ -105,7 +105,7 @@ describe('recording by sentence', () => {
     show({ data: pageData() });
     await writeSentence(); answer(row()); await organize();
     expect(await screen.findByLabelText('支出名稱')).toHaveValue('拉麵');
-    expect(screen.getByLabelText('金額（TWD）')).toHaveValue('280.00');
+    expect(screen.getByLabelText('金額（TWD）')).toHaveValue('280');
     expect(screen.getByLabelText('支出日期')).toHaveValue(today);
     expect(screen.getByTestId('picked')).toHaveTextContent(`${food}|${other}`);
     expect(formButton()).toHaveAttribute('aria-pressed', 'true');
@@ -120,10 +120,11 @@ describe('recording by sentence', () => {
   });
 
   it.each([
-    [{ flags: ['AMOUNT_UNVERIFIED'] }, /^金額請確認/, '280.00', today],
-    [{ flags: ['DATE_ASSUMED'] }, /^日期請確認/, '280.00', today],
+    [{ flags: ['AMOUNT_UNVERIFIED'] }, /^金額請確認/, '280', today],
+    [{ flags: ['DATE_ASSUMED'] }, /^日期請確認/, '280', today],
     [{ flags: ['AMOUNT_MISSING'], amount_minor: null }, /^沒有找到金額/, '', today],
-    [{ duplicate_of: { expense_id: id, occurred_on: today, title: '拉麵', amount_minor: '28000' } }, '這個寶箱今天已經有一筆很像的帳目。', '280.00', today],
+    [{ flags: ['CURRENCY_MISMATCH'] }, '幣別和寶箱不同', '', today],
+    [{ duplicate_of: { expense_id: id, occurred_on: today, title: '拉麵', amount_minor: '28000' } }, '這個寶箱今天已經有一筆很像的帳目。', '280', today],
   ])('explains what to check above the form (%#)', async (over, message, amount, date) => {
     show({ data: pageData() });
     await writeSentence(); answer(row(over)); await organize();

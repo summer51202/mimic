@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
+import { minorToInput } from '@/shared/finance/minor-to-input';
 import { financialSpaceSchema } from '@/shared/api/financial-space-contracts';
 import {
   pooledCommitmentSchema, pooledExpenseMutationSchema, pooledLifecycleMutationSchema,
@@ -20,6 +21,7 @@ import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
+import { useQuickRequest } from '@/shared/navigation/use-quick-request';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -39,12 +41,13 @@ function chestToday(timezone: string) {
   return ['year', 'month', 'day'].map((key) => parts.find((part) => part.type === key)!.value).join('-');
 }
 
-export function PooledWorkspace({ initial, quick = false, task }: { initial: PooledWorkspaceData; quick?: boolean; task?: string }) {
+export function PooledWorkspace({ initial, quick: requested = false, task }: { initial: PooledWorkspaceData; quick?: boolean; task?: string }) {
   const t = useTranslations('pooled');
   const common = useTranslations('common');
   const formatMoney = useFormatMoney();
   const formatDay = useFormatDay();
   const tasks = useTranslations('tasks');
+  const quick = useQuickRequest(requested);
   const router = useRouter();
   const [data, setData] = useState(initial);
   const [dialog, setDialog] = useState<Dialog>(quick && initial.space.status === 'ACTIVE' ? 'expense' : null);
@@ -83,7 +86,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
   const candidates = data.members.filter((member) => member.status.toLowerCase() === 'active' && !activeIds.has(member.user_id));
 
   function closeExpense() {
-    clearQuickExpense(router);
+    clearQuickExpense();
     setDialog(null);
   }
 
@@ -431,11 +434,4 @@ function ReturnPlanForm({ currency, participants, total, busy, onSubmit }: { cur
     {participants.filter((person) => person.effective_to === null).map((person) => <PixelField key={person.user_id} label={t('returnAmount', { name: person.display_name })}
       inputMode="decimal" value={amounts[person.user_id] ?? ''} onChange={(event) => setAmounts((current) => ({ ...current, [person.user_id]: event.target.value }))} />)}
     {error && <p role="alert">{error}</p>}<PixelButton emphasis="primary" disabled={busy}>{t('createReturnPlan')}</PixelButton></form>;
-}
-
-function minorToInput(minor: string, currency: string) {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  if (digits === 0) return minor;
-  const padded = minor.padStart(digits + 1, '0');
-  return `${padded.slice(0, -digits)}.${padded.slice(-digits)}`;
 }

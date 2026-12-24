@@ -40,9 +40,3 @@ export function amountBalance(total: string, values: Readonly<Record<string, str
   };
 }
 
-export function minorToMajorString(value: string, currency: string): string {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  const raw = value.padStart(digits + 1, '0');
-  return digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
-}
-

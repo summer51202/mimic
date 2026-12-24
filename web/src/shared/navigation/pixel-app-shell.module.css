@@ -33,6 +33,15 @@
   padding: 5px 16px;
 }
 
+/* Away while the page is scrolled down (use-hide-on-scroll.ts): below the edge of the screen, its shadow included. */
+.quickAction.quickAction[data-away] {
+  transform: translateY(calc(100% + var(--mimic-quick-action-bottom) + 8px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quickAction.quickAction { transition: transform 160ms steps(4, end); }
+}
+
 .quickAction img {
   image-rendering: auto;
 }

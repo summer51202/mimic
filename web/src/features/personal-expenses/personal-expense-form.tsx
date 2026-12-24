@@ -12,6 +12,7 @@ import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
+import { minorToInput } from '@/shared/finance/minor-to-input';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { TaxonomyPicker } from '../taxonomy/taxonomy-picker';
 import { ExpenseMoreFields } from '../expense-form/expense-more-fields';
@@ -19,11 +20,6 @@ import { hasMoreValues, isChosenCategory } from '../expense-form/more-values';
 import '../expense-form/expense-form.css';
 import { useOnline } from './use-online';
 
-export function minorToInput(minor: string, currency: string) {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  const raw = minor.padStart(digits + 1, '0');
-  return digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
-}
 export function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');

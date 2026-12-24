@@ -11,10 +11,11 @@ const ACK_KEY = 'mimic.importAiNotice';
 export const textDraftKey = (spaceId: string) => `mimic.importText.${spaceId}`;
 
 export type TextFlag = 'AMOUNT_MISSING' | 'AMOUNT_PRECISION' | 'AMOUNT_UNVERIFIED' | 'DATE_ASSUMED' | 'DATE_INVALID' | 'DATE_FUTURE'
-  | 'REFUND_OR_INCOME' | 'TITLE_MISSING';
+  | 'REFUND_OR_INCOME' | 'TITLE_MISSING' | 'CURRENCY_MISMATCH';
 const FLAGS: Record<TextFlag, ImportFlag> = {
   AMOUNT_MISSING: 'amount', AMOUNT_PRECISION: 'precision', AMOUNT_UNVERIFIED: 'amountUnverified', DATE_ASSUMED: 'dateAssumed',
   DATE_INVALID: 'date', DATE_FUTURE: 'futureDate', REFUND_OR_INCOME: 'refundOrIncome', TITLE_MISSING: 'title',
+  CURRENCY_MISMATCH: 'currency',
 };
 
 export interface TextRow {

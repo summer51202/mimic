@@ -7,6 +7,7 @@ import { taxonomyPickerSchema, taxonomyTermSchema, type TaxonomyPickerResult, ty
 import { PixelField } from '@/shared/ui/pixel-field';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { useOnline } from '../personal-expenses/use-online';
+import { isChosenCategory, UNCATEGORIZED_CATEGORY_ID } from '../expense-form/more-values';
 import { maxTagSelections, TagChip, TagChips, tagLimitReached } from '../expense-form/tag-chips';
 
 export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCategoryNameChange, disabled = false, historicalTerms = [] }: {
@@ -39,7 +40,9 @@ export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCatego
     const hint = result.recent_ids.includes(id) ? t('taxonomy.recent') : result.frequent_ids.includes(id) ? t('taxonomy.frequent') : result.context_ids.includes(id) ? t('taxonomy.suggested') : '';
     return hint ? t('taxonomy.itemHint', { name, hint }) : name;
   }
-  const categoryName = !categoryId ? '' : categoryResult?.terms.find(term => term.id === categoryId)?.name
+  // The system "Uncategorized" is the empty choice: it is listed once, and a record that carries it keeps it until another is picked.
+  const chosen = isChosenCategory(categoryId);
+  const categoryName = !chosen ? '' : categoryResult?.terms.find(term => term.id === categoryId)?.name
     ?? historicalTerms.find(term => term.id === categoryId)?.name ?? t('taxonomy.originalCategory');
   const reportCategoryName = useRef(onCategoryNameChange);
   useEffect(() => { reportCategoryName.current = onCategoryNameChange; });
@@ -66,12 +69,12 @@ export function TaxonomyPicker({ spaceId, categoryId, tagIds, onChange, onCatego
   return <fieldset disabled={disabled} className="personal-taxonomy">
     <legend>{t('taxonomy.title')}</legend>
     <PixelField label={t('taxonomy.searchCategories')} maxLength={60} value={categorySearch} onChange={e => setCategorySearch(e.target.value)} />
-    <label className="pixel-field">{t('common.category')}<select className="pixel-field__input" value={categoryId} onChange={e => onChange(e.target.value, tagIds)}>
+    <label className="pixel-field">{t('common.category')}<select className="pixel-field__input" value={chosen ? categoryId : ''} onChange={e => onChange(e.target.value, tagIds)}>
       <option value="">{t('taxonomy.uncategorized')}</option>
-      {categoryId && !categoryResult?.terms.some(term => term.id === categoryId) && <option value={categoryId}>{t.rich('taxonomy.historicalCategory', {
+      {chosen && !categoryResult?.terms.some(term => term.id === categoryId) && <option value={categoryId}>{t.rich('taxonomy.historicalCategory', {
         name: () => <>{historicalTerms.find(term => term.id === categoryId)?.name ?? t('taxonomy.originalCategory')}</>,
       })}</option>}
-      {categoryResult?.terms.filter(term => term.id === categoryId || visibleCategories?.some(item => item.id === term.id)).map(term => <option key={term.id} value={term.id}>{label(term.id, term.name, categoryResult)}</option>)}
+      {categoryResult?.terms.filter(term => term.id !== UNCATEGORIZED_CATEGORY_ID && (term.id === categoryId || visibleCategories?.some(item => item.id === term.id))).map(term => <option key={term.id} value={term.id}>{label(term.id, term.name, categoryResult)}</option>)}
     </select></label>
     {categorySearch.trim() && visibleCategories?.length === 0 && <PixelButton type="button" emphasis="secondary" disabled={!online || creating} onClick={() => void create('CATEGORY', categorySearch)}>{t.rich('taxonomy.createNamedCategory', {
       name: () => <>{categorySearch.trim()}</>,

@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import { sharedCorrectionSchema, type SharedCorrection, type SharedExpense, type SharedParticipant } from '@/shared/api/shared-finance-contracts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
+import { minorToInput } from '@/shared/finance/minor-to-input';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelField } from '@/shared/ui/pixel-field';
 import { useOnline } from '../personal-expenses/use-online';
@@ -16,11 +17,6 @@ function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');
 }
-function major(value: string, currency: string) {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  const raw = value.padStart(digits + 1, '0');
-  return digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
-}
 
 export function CorrectionForm({ spaceId, currency, timezone, sourceExpense, sourceRevision, participants, onSaved, onReload }: {
   spaceId: string; currency: string; timezone: string; sourceExpense: SharedExpense; sourceRevision: number; participants: SharedParticipant[];
@@ -30,9 +26,9 @@ export function CorrectionForm({ spaceId, currency, timezone, sourceExpense, sou
   const [date, setDate] = useState(today(timezone));
   const [reason, setReason] = useState('');
   const [voided, setVoided] = useState(false);
-  const [amount, setAmount] = useState(major(sourceExpense.amount_minor, currency));
-  const [payerValues, setPayerValues] = useState(Object.fromEntries(sourceExpense.payers.map(row => [row.user_id, major(row.amount_minor, currency)])));
-  const [allocationValues, setAllocationValues] = useState(Object.fromEntries(sourceExpense.allocations.map(row => [row.user_id, major(row.amount_minor, currency)])));
+  const [amount, setAmount] = useState(minorToInput(sourceExpense.amount_minor, currency));
+  const [payerValues, setPayerValues] = useState(Object.fromEntries(sourceExpense.payers.map(row => [row.user_id, minorToInput(row.amount_minor, currency)])));
+  const [allocationValues, setAllocationValues] = useState(Object.fromEntries(sourceExpense.allocations.map(row => [row.user_id, minorToInput(row.amount_minor, currency)])));
   const [revision, setRevision] = useState(sourceRevision);
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);

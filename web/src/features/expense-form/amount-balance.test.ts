@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountBalance, minorToMajorString } from './amount-balance';
+import { amountBalance } from './amount-balance';
 
 describe('amountBalance', () => {
   it('reports the amount still to assign and the empty rows', () => {
@@ -18,11 +18,5 @@ describe('amountBalance', () => {
   });
   it('only counts the selected rows', () => {
     expect(amountBalance('5', { a: '5', b: '9' }, ['a'], 'TWD')?.state).toBe('EXACT');
-  });
-  it('turns minor units back into an editable major amount', () => {
-    expect(minorToMajorString('5', 'USD')).toBe('0.05');
-    expect(minorToMajorString('1250', 'USD')).toBe('12.50');
-    expect(minorToMajorString('900', 'TWD')).toBe('9.00');
-    expect(minorToMajorString('900', 'JPY')).toBe('900');
   });
 });
