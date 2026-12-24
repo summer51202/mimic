@@ -1,6 +1,7 @@
 import { analysisPeriodSchema, analysisScopeSchema, type AnalysisPeriod, type AnalysisScope } from '@/shared/api/analysis-contracts';
 
-export interface AnalysisParams { period: AnalysisPeriod; anchor?: string; scope: AnalysisScope; currency?: string; category?: string }
+/** `currency` was picked for this address; `prefer` is the reader's usual one, used only where the period has records in it. */
+export interface AnalysisParams { period: AnalysisPeriod; anchor?: string; scope: AnalysisScope; currency?: string; prefer?: string; category?: string }
 type Raw = Record<string, string | string[] | undefined>;
 
 const one = (value: string | string[] | undefined) => typeof value === 'string' ? value : undefined;
@@ -13,8 +14,15 @@ export function readAnalysisParams(raw: Raw): AnalysisParams {
     anchor: matching(one(raw.anchor), /^\d{4}-\d{2}-\d{2}$/),
     scope: analysisScopeSchema.catch('all').parse(one(raw.scope)),
     currency: matching(one(raw.currency), /^[A-Z]{3}$/),
+    prefer: matching(one(raw.prefer), /^[A-Z]{3}$/),
     category: matching(one(raw.category), /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i),
   };
+}
+
+/** A preferred currency is used where the period has records in it, or has none in any currency. */
+export function honoursCurrency(counts: ReadonlyArray<{ currency: string; count: number }>, currency: string): boolean {
+  const own = counts.find(item => item.currency === currency);
+  return !!own && (own.count > 0 || counts.every(item => item.count === 0));
 }
 
 export function analysisQuery(params: AnalysisParams): string {
@@ -26,7 +34,7 @@ export function analysisQuery(params: AnalysisParams): string {
 }
 
 export function analysisHref(params: AnalysisParams): string {
-  return `/app/analysis?${analysisQuery(params)}${params.category ? `&category=${params.category}` : ''}`;
+  return `/app/analysis?${analysisQuery(params)}${params.prefer && !params.currency ? `&prefer=${params.prefer}` : ''}${params.category ? `&category=${params.category}` : ''}`;
 }
 
 /** The day after `day` (YYYY-MM-DD). */

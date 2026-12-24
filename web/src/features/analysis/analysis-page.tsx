@@ -3,15 +3,16 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useSyncExternalStore } from 'react';
 import { resolveLocale } from '@/i18n/config';
 import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { EntryList } from './analysis-entries';
-import { barShare, compare, dailyAverage, periodLabel, shortAmount, trendLabel, weekRange } from './analysis-format';
-import { analysisHref, nextDay, type AnalysisParams } from './analysis-params';
+import { barShare, compare, comparedDays, dailyAverage, periodLabel, shortAmount, trendLabel, weekRange } from './analysis-format';
+import { analysisHref, honoursCurrency, nextDay, type AnalysisParams } from './analysis-params';
+import { readCurrency, rememberCurrency } from './currency-memory';
 
 const periods = ['week', 'month', 'year'] as const;
 const scopes = ['all', 'personal', 'shared'] as const;
@@ -20,8 +21,9 @@ const largest = (values: string[]) => values.reduce((max, value) => BigInt(value
 
 /** Set when a listed expense is opened: Back shows the router's saved copy, which an edit there has made stale. */
 let openedEntry = false;
+const noSubscription = () => () => undefined;
 
-export function AnalysisPage({ data, entries, params }: { data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams }) {
+export function AnalysisPage({ data, entries, params, userId = null }: { data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams; userId?: string | null }) {
   const t = useTranslations('analysis');
   const common = useTranslations('common');
   const locale = resolveLocale(useLocale());
@@ -35,45 +37,57 @@ export function AnalysisPage({ data, entries, params }: { data: Analysis; entrie
   const { period, scope, currency, range, summary } = data;
   const { current } = range;
   const money = (minor: string) => formatMoney(minor, currency);
-  // The currency stays out of the address until the reader picks one, so each period can choose its own default.
-  const here: AnalysisParams = { period, anchor: range.start, scope, currency: params.currency };
+  const remembered = useSyncExternalStore(noSubscription, () => readCurrency(userId), () => null);
+  const prefer = params.prefer ?? remembered ?? undefined;
+  const here: AnalysisParams = { period, anchor: range.start, scope, currency: params.currency, prefer };
+  // Another period may have nothing in the picked currency, so there it is a preference.
+  const elsewhere: AnalysisParams = { ...here, currency: undefined, prefer: params.currency ?? prefer };
+  // The server cannot see the remembered currency: an address without one is completed here.
+  const wanted = !params.currency && !params.prefer && remembered && remembered !== currency
+    && honoursCurrency(data.currency_counts, remembered) ? remembered : null;
+  const completed = wanted ? analysisHref({ ...params, prefer: wanted }) : null;
+  useEffect(() => { if (completed) router.replace(completed, { scroll: false }); }, [completed, router]);
   const label = periodLabel(period, range, locale, (key, values) => t(key, values));
-  const before = t(`${current ? 'before' : 'beforePast'}.${period}`);
-  const total = compare(summary.total, summary.previous_total, locale);
+  const before = current ? t(`beforeSame.${period}`, { range: comparedDays(period, data.previous_range, locale) }) : t(`beforePast.${period}`);
+  const total = compare(summary.total, summary.previous_total, currency, locale);
   const widest = largest(data.categories.map(line => sum([line.personal_minor, line.shared_minor])));
   const tallest = largest(data.trend.map(item => item.amount_minor));
   const trend = data.trend.map((item, index) => {
     const last = index === data.trend.length - 1;
-    return { ...item, last, label: last && current && period === 'week' ? t('thisWeek') : trendLabel(period, item.start, locale) };
+    const name = trendLabel(period, item.start, locale);
+    return { ...item, last, label: !last || !current ? name : period === 'week' ? t('thisWeek') : t('trendSoFar', { label: name }) };
   });
   const split = largest([summary.personal]) + largest([summary.shared]);
   return <div className="analysis-page">
     <h1>{t('title')}</h1>
     <div className="analysis-controls">
       <div className="analysis-choices" role="group" aria-label={t('period.label')}>{periods.map(item =>
-        <Link key={item} href={analysisHref({ ...here, period: item, anchor: current ? range.today : range.start })} prefetch={false} scroll={false}
+        <Link key={item} href={analysisHref({ ...elsewhere, period: item, anchor: current ? range.today : range.start })} prefetch={false} scroll={false}
           aria-current={item === period ? 'true' : undefined}>{t(`period.${item}`)}</Link>)}</div>
       <div className="analysis-range">
         <Link className="pixel-button" data-emphasis="ghost" data-focus-ring="visible" aria-label={t('previous')} prefetch={false} scroll={false}
-          href={analysisHref({ ...here, anchor: data.trend[data.trend.length - 2].start })}><span aria-hidden="true">{'‹'}</span></Link>
+          href={analysisHref({ ...elsewhere, anchor: data.trend[data.trend.length - 2].start })}><span aria-hidden="true">{'‹'}</span></Link>
         <p role="status"><strong>{label.split(weekRange).map((day, index) => <Fragment key={day}>{index > 0 && weekRange}<b>{day}</b></Fragment>)}</strong>{' '}<span>{current ? t(`soFar.${period}`, { days: range.days_elapsed }) : t('wholePeriod', { days: range.days_elapsed })}</span></p>
         {current ? <PixelButton type="button" emphasis="ghost" disabled aria-label={t('next')}><span aria-hidden="true">{'›'}</span></PixelButton>
           : <Link className="pixel-button" data-emphasis="ghost" data-focus-ring="visible" aria-label={t('next')} prefetch={false} scroll={false}
-            href={analysisHref({ ...here, anchor: nextDay(range.end) })}><span aria-hidden="true">{'›'}</span></Link>}
+            href={analysisHref({ ...elsewhere, anchor: nextDay(range.end) })}><span aria-hidden="true">{'›'}</span></Link>}
       </div>
       <div className="analysis-filters">
         <div className="analysis-choices" role="group" aria-label={t('scope.label')}>{scopes.map(item =>
           <Link key={item} href={analysisHref({ ...here, scope: item })} prefetch={false} scroll={false}
             aria-current={item === scope ? 'true' : undefined}>{t(`scope.${item}`)}</Link>)}</div>
         {data.currencies.length > 1 && <select className="pixel-field__input" aria-label={t('currency')} value={currency}
-          onChange={event => router.push(analysisHref({ ...here, currency: event.target.value }), { scroll: false })}>
+          onChange={event => {
+            rememberCurrency(userId, event.target.value);
+            router.push(analysisHref({ ...here, currency: event.target.value }), { scroll: false });
+          }}>
           {data.currencies.map(item => <option key={item}>{item}</option>)}</select>}
       </div>
     </div>
     <section className="analysis-card analysis-summary" aria-labelledby="analysis-spent">
       <h2 id="analysis-spent">{t(`spent.${current ? period : 'past'}`)}</h2>
       <strong className="analysis-total" data-testid="analysis-total">{money(summary.total)}</strong>
-      <p data-testid="analysis-compare">{total.direction === 'same' ? t('same', { before })
+      <p className="analysis-compare" data-testid="analysis-compare">{total.direction === 'same' ? t('same', { before })
         : total.rate ? t(`${total.direction}Rate`, { before, amount: money(total.difference), rate: total.rate })
           : t(total.direction, { before, amount: money(total.difference) })}</p>
       <dl>
@@ -90,10 +104,10 @@ export function AnalysisPage({ data, entries, params }: { data: Analysis; entrie
       </div>}
     </section>
     <section className="analysis-card" aria-labelledby="analysis-categories">
-      <div className="analysis-heading"><h2 id="analysis-categories">{t('categories')}</h2>{data.categories.length > 0 && <span>{t('comparedTo')}</span>}</div>
+      <div className="analysis-heading"><h2 id="analysis-categories">{t('categories')}</h2>{data.categories.length > 0 && <span>{t(current ? 'comparedToSame' : 'comparedTo')}</span>}</div>
       {!data.categories.length ? <p>{t('empty')}</p> : <ul className="analysis-categories">{data.categories.map(line => {
         const amount = sum([line.personal_minor, line.shared_minor]);
-        const change = compare(amount, line.previous_minor, locale);
+        const change = compare(amount, line.previous_minor, currency, locale);
         return <li key={line.category_id}><Link href={analysisHref({ ...here, category: line.category_id })} prefetch={false} scroll={false}>
           <span className="analysis-line"><span>{line.name}</span>{' '}
             <span className="analysis-line__amount"><small>{t(`delta.${change.direction}`, { amount: money(change.difference) })}</small>{' '}

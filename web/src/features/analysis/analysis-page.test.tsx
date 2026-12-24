@@ -3,19 +3,20 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
 import { analysisSchema } from '@/shared/api/analysis-contracts';
-import { render } from '@/test/render-with-intl';
+import { IntlTestProvider, render } from '@/test/render-with-intl';
 import { AnalysisPage } from './analysis-page';
 import type { AnalysisParams } from './analysis-params';
 
 const calls = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => calls }));
-beforeEach(() => { Object.values(calls).forEach(call => call.mockReset()); });
+beforeEach(() => { window.localStorage.clear(); Object.values(calls).forEach(call => call.mockReset()); });
 afterEach(cleanup);
 
 const id = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
 function overview(change: Partial<Analysis> = {}): Analysis {
   return analysisSchema.parse({ period: 'month', scope: 'all', currency: 'TWD', currencies: ['TWD'],
     range: { start: '2026-12-01', end: '2026-12-31', days_elapsed: 23, current: true, today: '2026-12-23' },
+    previous_range: { start: '2026-11-01', end: '2026-11-23' }, currency_counts: [{ currency: 'TWD', count: 41 }],
     summary: { total: '2130000', personal: '1430000', shared: '700000', previous_total: '2000000', count: 41 },
     categories: [
       { category_id: id(1), name: '飲食', personal_minor: '700000', shared_minor: '300000', previous_minor: '900000' },
@@ -25,8 +26,8 @@ function overview(change: Partial<Analysis> = {}): Analysis {
     places: [{ name: '全聯', count: 6, amount_minor: '320000', has_shared: false }, { name: '家樂福', count: 2, amount_minor: '180000', has_shared: true }],
     pools: [{ space_id: id(3), name: '蜜月基金', amount_minor: '500000' }], deduped_count: 3, ...change });
 }
-const show = (data = overview(), entries: AnalysisEntries | null = null, params: AnalysisParams = { period: 'month', scope: 'all' }) =>
-  render(<AnalysisPage data={data} entries={entries} params={params} />);
+const show = (data = overview(), entries: AnalysisEntries | null = null, params: AnalysisParams = { period: 'month', scope: 'all' }, locale?: 'en' | 'ja') =>
+  render(<AnalysisPage data={data} entries={entries} params={params} userId={id(9)} />, locale ? { wrapper: ({ children }) => <IntlTestProvider locale={locale}>{children}</IntlTestProvider> } : undefined);
 const query = (name: string | RegExp, scope: HTMLElement = document.body) =>
   Object.fromEntries(new URL(within(scope).getByRole('link', { name }).getAttribute('href')!, 'http://x').searchParams);
 
@@ -65,7 +66,40 @@ it('offers a currency only when there is a choice, and then keeps it', async () 
   expect(calls.push).toHaveBeenCalledWith('/app/analysis?period=month&anchor=2026-12-01&scope=all&currency=JPY', { scroll: false });
   cleanup();
   show(overview({ currency: 'JPY', currencies: ['TWD', 'JPY'] }), null, { period: 'month', scope: 'all', currency: 'JPY' });
-  expect(query('週')).toMatchObject({ currency: 'JPY' });
+  // In another period the pick is only a preference; in the same one it stays the pick.
+  expect(query('週')).toEqual({ period: 'week', anchor: '2026-12-23', scope: 'all', prefer: 'JPY' });
+  expect(query('共同分攤')).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'shared', currency: 'JPY' });
+});
+
+it('returns to the currency picked last, but only where the period has records in it', async () => {
+  const two = (jpy: number) => overview({ currencies: ['JPY', 'TWD'], currency_counts: [{ currency: 'JPY', count: jpy }, { currency: 'TWD', count: 41 }] });
+  show(two(3));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: '幣別' }), 'JPY');
+  expect(window.localStorage.getItem(`mimic.analysis.currency.${id(9)}`)).toBe('JPY');
+  cleanup(); calls.replace.mockReset();
+  show(two(3));
+  expect(calls.replace).toHaveBeenCalledWith('/app/analysis?period=month&scope=all&prefer=JPY', { scroll: false });
+  cleanup(); calls.replace.mockReset();
+  show(two(0));
+  expect(calls.replace).not.toHaveBeenCalled();
+  expect(query('週')).toMatchObject({ prefer: 'JPY' });
+  cleanup();
+  show(two(3), null, { period: 'month', scope: 'all', currency: 'TWD' });
+  expect(calls.replace).not.toHaveBeenCalled();
+});
+
+it.each([
+  [undefined, '比上個月同期（1–23 日）多 $1,300（6.5%）', '比上週同期多', '比去年同期（1/1–12/23）多', '比前一個月多 $1,300（6.5%）', '12月至今'],
+  ['en', 'NT$1,300 (6.5%) more than the same days last month (1–23)', 'more than the same days last week', 'more than the same days last year (Jan 1–Dec 23)', 'NT$1,300 (6.5%) more than the month before', 'Dec so far'],
+  ['ja', '先月の同じ期間（1–23 日）より NT$1,300（6.5%）多い', '先週の同じ期間より', '昨年の同じ期間（1/1–12/23）より', '前の月より NT$1,300（6.5%）多い', '12月 途中'],
+] as const)('says which days are compared (%s)', (locale, month, week, year, past, last) => {
+  const text = (change: Partial<Analysis> = {}) => { cleanup(); show(overview(change), null, undefined, locale); return screen.getByTestId('analysis-compare').textContent; };
+  expect(text()).toBe(month);
+  expect(document.querySelector('.analysis-trend [data-last] b')).toHaveTextContent(last);
+  expect(text({ period: 'week' })).toContain(week);
+  expect(text({ period: 'year', previous_range: { start: '2025-01-01', end: '2025-12-23' } })).toContain(year);
+  expect(text({ range: { ...overview().range, current: false } })).toBe(past);
+  expect(document.querySelector('.analysis-trend [data-last] b')).not.toHaveTextContent(last);
 });
 
 it('leaves out the split for one source, and the pooled funds when there are none', () => {
@@ -86,8 +120,8 @@ it('says once that nothing was recorded, and still shows the trend', () => {
 it('reads the trend as text, with short numbers for the eye only', () => {
   show();
   expect(document.querySelector('.analysis-trend')).toHaveAttribute('aria-hidden', 'true');
-  expect(document.querySelector('.analysis-trend')).toHaveTextContent('12月20k');
-  expect(document.querySelector('.analysis-hidden')).toHaveTextContent(/12月 .*20,000/);
+  expect(document.querySelector('.analysis-trend')).toHaveTextContent('12月至今20k');
+  expect(document.querySelector('.analysis-hidden')).toHaveTextContent(/12月至今 .*20,000/);
 });
 
 it('opens a category as a list of its records, and closes it out of the address', async () => {

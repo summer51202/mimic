@@ -1279,10 +1279,10 @@
       "year": "今年花了",
       "past": "這段期間花了"
     },
-    "before": {
-      "week": "上週",
-      "month": "上個月",
-      "year": "去年"
+    "beforeSame": {
+      "week": "上週同期",
+      "month": "上個月同期（{range} 日）",
+      "year": "去年同期（{range}）"
     },
     "beforePast": {
       "week": "前一週",
@@ -1300,6 +1300,7 @@
     "sourceAmount": "{source} {amount}",
     "categories": "分類",
     "comparedTo": "和上一期比",
+    "comparedToSame": "和上一期同期比",
     "delta": {
       "more": "多 {amount}",
       "less": "少 {amount}",
@@ -1311,7 +1312,8 @@
       "month": "最近 6 個月",
       "year": "最近 6 年"
     },
-    "thisWeek": "本週",
+    "thisWeek": "本週至今",
+    "trendSoFar": "{label}至今",
     "trendSummary": "{title}：{items}",
     "trendItem": "{label} {amount}",
     "places": "常去的地方",

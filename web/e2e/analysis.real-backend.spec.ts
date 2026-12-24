@@ -77,11 +77,15 @@ test('adds up this month from every chest, and leads back to the records', async
   await expect(page.locator('.analysis-card--pools')).toContainText('旅行基金$300');
   await expect(page.locator('.analysis-note')).toContainText('1 筆');
   await expect(page.locator('.analysis-rows').first()).toContainText('便當 2 次');
+  await expect(page.getByTestId('analysis-compare')).toContainText(Number(today.slice(8)) === 1 ? '比上個月同期（1 日）多 $650' : '比上個月同期（1–');
+  // This page is for reading: the shell's floating record button is not on it.
+  await expect(page.locator('main')).toBeVisible();
+  await expect(page.getByRole('link', { name: '記一筆支出' })).toHaveCount(0);
   await noOverflow(page);
   if (info.project.name === 'phone-small') {
-    // Period, scope and total belong to the first screen, above the bottom menu.
+    // Period, scope, total and comparison belong to the first screen, above the bottom menu.
     const menu = (await page.locator('nav[data-app-navigation]:visible').boundingBox())!;
-    for (const part of [page.getByRole('group', { name: '期間' }), page.getByRole('group', { name: '範圍' }), total]) {
+    for (const part of [page.getByRole('group', { name: '期間' }), page.getByRole('group', { name: '範圍' }), total, page.getByTestId('analysis-compare')]) {
       const box = (await part.boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(64);
       expect(box.y + box.height).toBeLessThanOrEqual(menu.y);
@@ -137,4 +141,35 @@ test('adds up this month from every chest, and leads back to the records', async
 
   await press(page, page.getByRole('banner').getByRole('link', { name: '設定' }));
   await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
+});
+
+test('comes back to the currency picked last', async ({ page, context }, info) => {
+  await requireBackend();
+  const owner = await signInWithApiSession(context, uniqueAccounts(info).owner);
+  await data(owner, '/me', { avatar_prompt_dismissed: true }, 'PATCH');
+  const food = await data<{ id: string }>(owner, '/me/taxonomy', { kind: 'CATEGORY', name: '測試飲食' });
+  for (const [currency, amounts] of [['TWD', ['10000', '20000']], ['JPY', ['5000']]] as const) {
+    const chest = await data<{ id: string; opened_on: string }>(owner, '/me/spaces', { name: `${currency} 寶箱`, mode: 'PERSONAL_EXPENSES', currency, timezone: 'Asia/Taipei' });
+    for (const amount_minor of amounts) {
+      await data(owner, `/spaces/${chest.id}/personal-expenses`, { request_id: crypto.randomUUID(), title: '午餐', amount_minor, occurred_on: chest.opened_on, category_id: food.id });
+    }
+  }
+  const currency = page.getByRole('combobox', { name: '幣別' });
+  // Two records in dollars against one in yen, although the yen figure is larger.
+  await page.goto('/app/analysis');
+  await expect(currency).toHaveValue('TWD');
+  await expect(page.getByTestId('analysis-total')).toHaveText('$300');
+  await tabTo(page, currency);
+  await page.keyboard.type('JPY');
+  await expect(page).toHaveURL(/currency=JPY/);
+  await expect(page.getByTestId('analysis-total')).toContainText('5,000');
+  await page.reload();
+  await expect(currency).toHaveValue('JPY');
+  // The address has no currency here: the device remembers it.
+  await page.goto('/app');
+  await press(page, page.locator('nav[data-app-navigation]:visible').getByRole('link', { name: '分析', exact: true }));
+  await expect(currency).toHaveValue('JPY');
+  await press(page, page.getByRole('link', { name: '年', exact: true }));
+  await expect(page).toHaveURL(/period=year/);
+  await expect(currency).toHaveValue('JPY');
 });

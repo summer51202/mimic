@@ -1279,10 +1279,10 @@
       "year": "Spent this year",
       "past": "Spent in this period"
     },
-    "before": {
-      "week": "last week",
-      "month": "last month",
-      "year": "last year"
+    "beforeSame": {
+      "week": "the same days last week",
+      "month": "the same days last month ({range})",
+      "year": "the same days last year ({range})"
     },
     "beforePast": {
       "week": "the week before",
@@ -1300,6 +1300,7 @@
     "sourceAmount": "{source} {amount}",
     "categories": "Categories",
     "comparedTo": "vs. previous period",
+    "comparedToSame": "vs. same days before",
     "delta": {
       "more": "{amount} more",
       "less": "{amount} less",
@@ -1311,7 +1312,8 @@
       "month": "Last 6 months",
       "year": "Last 6 years"
     },
-    "thisWeek": "Now",
+    "thisWeek": "Week so far",
+    "trendSoFar": "{label} so far",
     "trendSummary": "{title}: {items}",
     "trendItem": "{label} {amount}",
     "places": "Frequent places",

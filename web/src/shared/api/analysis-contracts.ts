@@ -9,6 +9,8 @@ export const analysisScopeSchema = z.enum(['all', 'personal', 'shared']);
 export const analysisSchema = z.object({
   period: analysisPeriodSchema, scope: analysisScopeSchema, currency: currencySchema, currencies: z.array(currencySchema),
   range: z.object({ start: z.iso.date(), end: z.iso.date(), days_elapsed: z.number().int().positive(), current: z.boolean(), today: z.iso.date() }).strict(),
+  previous_range: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
+  currency_counts: z.array(z.object({ currency: currencySchema, count }).strict()),
   summary: z.object({ total: signed, personal: signed, shared: signed, previous_total: signed, count }).strict(),
   categories: z.array(z.object({ category_id: uuid, name: z.string().min(1), personal_minor: signed, shared_minor: signed, previous_minor: signed }).strict()),
   trend: z.array(z.object({ start: z.iso.date(), amount_minor: signed }).strict()).length(6),

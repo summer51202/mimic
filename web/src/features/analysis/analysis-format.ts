@@ -22,14 +22,21 @@ export function dailyAverage(total: string, days: number, currency: string): str
   return (size(exact) >= unit * BigInt(100) ? divide(BigInt(total), BigInt(days) * unit) * unit : exact).toString();
 }
 
+/** Differences are shown in whole units. */
+function wholeUnits(value: bigint, currency: string): bigint {
+  const unit = BigInt(10) ** BigInt(currencyDigits(currency));
+  return divide(value, unit) * unit;
+}
+
 export interface Comparison { direction: 'more' | 'less' | 'same'; difference: string; rate: string | null }
 
-/** `rate` is null when there is nothing to divide by, or when it would round to 0%. */
-export function compare(current: string, previous: string, locale: EnabledLocale): Comparison {
+/** `rate` is null when there is nothing to divide by, or when it would round to 0%. Less than half a unit apart is the same. */
+export function compare(current: string, previous: string, currency: string, locale: EnabledLocale): Comparison {
   const difference = BigInt(current) - BigInt(previous);
-  if (difference === zero) return { direction: 'same', difference: '0', rate: null };
+  const shown = size(wholeUnits(difference, currency));
+  if (shown === zero) return { direction: 'same', difference: '0', rate: null };
   const ratio = BigInt(previous) > zero ? Number(size(difference)) / Number(BigInt(previous)) : 0;
-  return { direction: difference > zero ? 'more' : 'less', difference: size(difference).toString(),
+  return { direction: difference > zero ? 'more' : 'less', difference: shown.toString(),
     rate: ratio >= 0.0005 ? new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 1 }).format(ratio) : null };
 }
 
@@ -62,6 +69,13 @@ export function periodLabel(period: AnalysisPeriod, range: { start: string; end:
   const format = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: 'UTC', month: locale === 'en' ? 'short' : 'numeric', day: 'numeric', weekday: 'short',
     ...(range.start.startsWith(thisYear) && range.end.startsWith(thisYear) ? {} : { year: 'numeric' as const }) });
   return `${format.format(day(range.start))}${weekRange}${format.format(day(range.end))}`;
+}
+
+/** The compared days of a running period: days of the month, or month and day of the year. */
+export function comparedDays(period: AnalysisPeriod, range: { start: string; end: string }, locale: EnabledLocale): string {
+  const format = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: 'UTC', month: locale === 'en' ? 'short' : 'numeric', day: 'numeric' });
+  const text = (value: string) => period === 'month' ? String(Number(value.slice(8))) : format.format(day(value));
+  return range.start === range.end ? text(range.start) : `${text(range.start)}–${text(range.end)}`;
 }
 
 /** The label under one trend bar. */

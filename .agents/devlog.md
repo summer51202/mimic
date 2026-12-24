@@ -3125,3 +3125,15 @@
 - New links: `/app/personal?space=&month=&expense=` opens the edit dialog of that record; `/app/spaces/<id>?task=SHARED_EXPENSE:<id>` lands on that row. Both read further pages until the record is found.  
 **Decisions:** corrections count on their own date as a signed difference, as in the shared balance. A shared expense linked into a chest counts once, as shared. Shared and pooled chests count only while the reader can open them. Pooled contributions use the due date the fund shows, and stay out of the total. The default currency is the one with the largest amount as a plain number, because there are no exchange rates.  
 **Known gaps / follow-ups:** the previous period is compared in full with a current period still in progress (spec). `e2e/polish-phase-2e`, `i18n-phase-2i2` and `home-phase-2c` have failures that are also on `ba1b281`. Japanese strings go to the next review batch. Report: `.tmp/analysis/report.md`.
+
+## 2026-12-24 — Spending analysis: same-day comparison, remembered currency
+
+**Task:** apply the decisions on the analysis page (`.tmp/analysis/prompt-fix.md`): compare with the same days of the previous period, remember the currency, no floating record button on the page, whole amounts in comparisons.  
+**Scope:** backend `modules/analysis/` and `test/analysis.e2e-spec.ts`; web `features/analysis/` (`currency-memory.ts` new), `shared/api/analysis-contracts.ts`, `shared/navigation/pixel-app-shell.tsx`, three message files, `e2e/analysis.real-backend.spec.ts`.  
+**What changed:**
+- API: `previous_total` and `previous_minor` of a running period cover the same days of the period before (a shorter month ends on its last day; 29 February becomes 28). Past periods are still compared in full. New fields `previous_range` and `currency_counts`; no existing field changed shape.
+- The default currency is the one with the most records in the period; a tie goes to the larger amount.
+- Web: the comparison names its days; the last trend bar says "so far"; differences are rounded to whole units, and less than half a unit is "the same". The currency picked last is kept per user on the device.
+- The floating record button is not shown on `/app/analysis`.  
+**Decisions:** a currency picked in the menu is `currency` in the address; the remembered one travels as `prefer` and only applies where the period has records in it, or has none in any currency. The page also reads `/me` for the user id in the storage key, and works without it.  
+**Known gaps / follow-ups:** the first visit without a currency in the address loads the default and then switches to the remembered one. The design spec still describes the full previous period. Japanese strings go to the next review batch. Report: `.tmp/analysis/report-fix.md`.

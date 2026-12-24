@@ -1279,10 +1279,10 @@
       "year": "今年の支出",
       "past": "この期間の支出"
     },
-    "before": {
-      "week": "先週",
-      "month": "先月",
-      "year": "昨年"
+    "beforeSame": {
+      "week": "先週の同じ期間",
+      "month": "先月の同じ期間（{range} 日）",
+      "year": "昨年の同じ期間（{range}）"
     },
     "beforePast": {
       "week": "前の週",
@@ -1300,6 +1300,7 @@
     "sourceAmount": "{source} {amount}",
     "categories": "カテゴリ",
     "comparedTo": "前の期間との差",
+    "comparedToSame": "前の同じ期間との差",
     "delta": {
       "more": "{amount} 多い",
       "less": "{amount} 少ない",
@@ -1311,7 +1312,8 @@
       "month": "直近 6 か月",
       "year": "直近 6 年"
     },
-    "thisWeek": "今週",
+    "thisWeek": "今週 途中",
+    "trendSoFar": "{label} 途中",
     "trendSummary": "{title}：{items}",
     "trendItem": "{label} {amount}",
     "places": "よく行く場所",

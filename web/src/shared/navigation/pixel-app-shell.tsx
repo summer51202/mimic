@@ -24,7 +24,8 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
   const brandText = useTranslations("brand");
   const pathname = usePathname();
   // Import P1: the import page has its own bottom bar with the page's main action, so no floating record button.
-  const showsQuickAction = pathname !== "/app" && pathname !== "/app/personal/import";
+  // The analysis page is for reading, and the button would cover its figures.
+  const showsQuickAction = !["/app", "/app/personal/import", "/app/analysis"].includes(pathname);
   const currentSection = currentAppSection(pathname);
   const quickHref = quickExpenseHref(pathname, useSearchParams().toString());
   const shellRef = useRef<HTMLDivElement>(null);

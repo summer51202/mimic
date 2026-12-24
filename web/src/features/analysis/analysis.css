@@ -27,6 +27,7 @@
 .analysis-summary { gap: .5rem; padding-block: .75rem 1rem; }
 .analysis-summary h2 { font-size: .875rem; font-weight: 400; color: var(--mimic-color-notebook-text-soft); }
 .analysis-total { font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; }
+.analysis-compare { font-size: .875rem; line-height: 1.35; }
 .analysis-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding-top: .625rem; border-top: 2px dashed var(--mimic-color-line); }
 .analysis-summary dt { font-size: .8125rem; color: var(--mimic-color-notebook-text-soft); }
 .analysis-summary dd { font-weight: 700; line-height: 1.5; }
@@ -46,7 +47,8 @@
 .analysis-categories a:hover, .analysis-entries a:hover { background: var(--mimic-color-notebook-field); }
 .analysis-bar { display: flex; height: 10px; background: color-mix(in srgb, var(--mimic-color-line) 45%, transparent); }
 .analysis-trend { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: .75rem; text-align: center; }
-.analysis-trend li { display: grid; min-width: 0; overflow-wrap: normal; }
+/* Rows are shared, so a label on two lines does not push its number below the others. */
+.analysis-trend li { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; overflow-wrap: normal; }
 .analysis-trend div { display: flex; height: 140px; align-items: flex-end; margin-bottom: .25rem; padding-inline: 4px; border-bottom: 2px solid var(--mimic-color-hud-dark); }
 .analysis-trend div span { width: 100%; border: 2px solid var(--mimic-color-hud-dark); border-bottom: 0; }
 .analysis-trend b { font-weight: 400; }

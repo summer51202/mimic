@@ -9,6 +9,7 @@ afterEach(cleanup);
 
 it.each([
   ["/app", false],
+  ["/app/analysis", false],
   ["/app/tasks", true],
   ["/app/spaces/00000000-0000-4000-8000-000000000001", true],
 ] as const)("renders the shell quick action on %s only when eligible", (pathname, visible) => {
