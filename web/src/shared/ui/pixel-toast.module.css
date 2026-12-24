@@ -21,9 +21,9 @@
   align-items: center;
   gap: var(--mimic-space-3);
   padding: var(--mimic-space-2) var(--mimic-space-2) var(--mimic-space-2) var(--mimic-space-4);
-  border: 2px solid var(--mimic-color-dialogue-edge);
+  border: 3px solid var(--mimic-color-dialogue-edge);
+  border-radius: var(--mimic-radius-card);
   background: var(--mimic-color-hud-dark);
-  box-shadow: 4px 4px 0 var(--mimic-color-hud-raised);
   color: var(--mimic-color-dialogue-text);
   pointer-events: auto;
   animation: toast-in 160ms steps(4, end);
@@ -37,7 +37,6 @@
   overflow: hidden;
   padding: 0;
   border: 0;
-  box-shadow: none;
   clip-path: inset(50%);
   pointer-events: none;
   animation: none;
@@ -54,14 +53,14 @@
 
 .text:lang(en) { hyphens: auto; }
 
-/* Fix round 3: the close button is the Phase G ghost pixel button (outline only, no face). On the
-   dark iron toast its outline is brass and the glyph light, as on the notice board; the box stays
-   2.75rem square (44px touch target), larger than the 2.25rem icon-only default. */
+/* The close button is the secondary pixel button as drawn on a dark ground: brass outline, dark-iron
+   face, light glyph. */
 .toast .close[data-icon-only="true"] {
   --px-edge: var(--mimic-color-dialogue-edge);
+  --px-face: var(--mimic-color-hud-raised);
+  --px-light: var(--mimic-color-iron-bevel-light);
+  --px-dark: var(--mimic-color-hud-dark);
   flex: none;
-  width: 2.75rem;
-  min-height: 2.75rem;
   height: 2.75rem;
   color: var(--mimic-color-dialogue-text);
 }

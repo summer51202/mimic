@@ -22,21 +22,15 @@
     var(--mimic-color-surface);
 }
 
-.quickAction {
+/* The floating record button is the primary pixel button; only its place and size are set here.
+   Doubled class: it must win over .pixel-button whatever order the CSS chunks load in. */
+.quickAction.quickAction {
   position: fixed;
   z-index: 40;
   right: max(16px, env(safe-area-inset-right));
   bottom: var(--mimic-quick-action-bottom);
   min-height: var(--mimic-quick-action-height);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mimic-space-2);
   padding: 5px 16px;
-  border: 3px solid var(--mimic-color-hud-dark);
-  background: var(--mimic-color-coin-action);
-  color: var(--mimic-color-hud-dark);
-  box-shadow: var(--mimic-quick-action-shadow) var(--mimic-quick-action-shadow) 0 var(--mimic-color-hud-dark);
-  text-decoration: none;
 }
 
 .quickAction img {
@@ -46,8 +40,6 @@
 @media (min-resolution: 1.5dppx) {
   .quickAction img { image-rendering: pixelated; }
 }
-
-.quickAction:focus-visible { outline: 3px solid var(--mimic-color-focus); outline-offset: 3px; }
 
 @media (min-width: 768px) {
   .shell { --mimic-quick-action-bottom: 24px; }

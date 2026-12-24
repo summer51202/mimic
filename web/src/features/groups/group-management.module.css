@@ -45,7 +45,7 @@
 
 .grid {
   display: grid;
-  gap: var(--mimic-space-4);
+  gap: var(--mimic-space-5);
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   container-type: inline-size;
@@ -55,7 +55,7 @@
    desktop rail takes 15rem at 768 and 1024) leaves each of them about 21rem; otherwise they stack. */
 .chests {
   display: grid;
-  gap: var(--mimic-space-4);
+  gap: var(--mimic-space-5);
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
@@ -123,6 +123,7 @@
 .groupCard {
   position: relative;
   border: 2px solid var(--mimic-color-line);
+  border-radius: var(--mimic-radius-sub);
   padding: var(--mimic-space-3);
   transition: border-color 120ms ease;
 }
@@ -196,8 +197,9 @@
 }
 
 .role {
-  border: 2px solid var(--mimic-color-hud-dark);
-  background: var(--mimic-color-coin-action);
+  border: 2px solid var(--mimic-color-line);
+  border-radius: var(--mimic-radius-sub);
+  background: var(--mimic-color-frame-highlight);
   color: var(--mimic-color-hud-dark);
   font-size: 0.8rem;
   font-weight: 900;
@@ -214,7 +216,6 @@
   display: grid;
   gap: var(--mimic-space-3);
   min-width: 0;
-  padding: var(--mimic-space-4);
 }
 
 .dangerRow {
@@ -223,7 +224,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--mimic-space-3);
-  border-top: 1px solid var(--mimic-color-line);
+  border-top: 2px dashed var(--mimic-color-line);
   padding-top: var(--mimic-space-3);
 }
 

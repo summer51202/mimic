@@ -1,41 +1,18 @@
+/* Look unify: every frame is the shared card (see .mimic-card in globals.css). */
 .frame {
-  --pixel-frame-drop-shadow: var(--mimic-shadow-pixel-soft);
-  border: 4px solid var(--mimic-color-frame-line);
-  border-radius: var(--mimic-radius-panel);
-  box-shadow:
-    0 0 0 2px var(--mimic-color-coin-action),
-    0 0 0 4px var(--mimic-color-frame-highlight),
-    var(--pixel-frame-drop-shadow);
+  border: 3px solid var(--mimic-color-hud-dark);
+  border-radius: var(--mimic-radius-card);
+  background: var(--mimic-color-surface);
+  box-shadow: 0 6px 0 var(--mimic-color-card-shadow);
   color: var(--mimic-color-ink);
   max-width: 100%;
   min-width: 0;
+  padding: 18px;
   position: relative;
 }
 
-.frame::before {
-  border: 1px solid var(--mimic-color-frame-highlight);
-  border-radius: calc(var(--mimic-radius-panel) - 2px);
-  content: "";
-  inset: 3px;
-  pointer-events: none;
-  position: absolute;
+@media (min-width: 48rem) {
+  .frame { padding: 24px; }
 }
 
-.treasury {
-  --pixel-frame-drop-shadow: var(--mimic-shadow-stepped);
-  background: var(--mimic-color-warm-surface);
-  padding: var(--mimic-space-5);
-}
-
-.panel {
-  --pixel-frame-drop-shadow: var(--mimic-shadow-pixel-soft);
-  background: var(--mimic-color-surface-raised);
-  padding: var(--mimic-space-5);
-}
-
-.dialog {
-  --pixel-frame-drop-shadow: var(--mimic-shadow-stepped);
-  background: var(--mimic-color-warm-surface);
-  max-width: min(100%, 36rem);
-  padding: var(--mimic-space-5);
-}
+.dialog { max-width: min(100%, 36rem); }

@@ -23,22 +23,10 @@
   min-width: 0;
 }
 
-.kicker {
-  color: var(--mimic-color-wood);
-  font-weight: 800;
-  margin-bottom: var(--mimic-space-2);
-}
-
 .title {
   color: var(--mimic-color-ink);
   font-size: 2rem;
   line-height: 1.15;
-  margin-bottom: var(--mimic-space-2);
-}
-
-.description {
-  color: var(--mimic-color-ink-soft);
-  line-height: 1.6;
   margin-bottom: var(--mimic-space-5);
 }
 
@@ -62,26 +50,8 @@
   font-size: 0.9rem;
 }
 
-.input {
-  min-height: 2.75rem;
-  width: 100%;
-  border: 2px solid var(--mimic-color-line);
-  border-radius: var(--mimic-radius-2);
-  background: var(--mimic-color-surface);
-  color: var(--mimic-color-ink);
-  font: inherit;
-  padding: 0 var(--mimic-space-3);
-}
-
-.input:focus {
-  border-color: var(--mimic-color-focus);
-  outline: 3px solid color-mix(in srgb, var(--mimic-color-focus) 28%, transparent);
-  outline-offset: 1px;
-}
-
-.input[aria-invalid="true"] {
-  border-color: var(--mimic-color-heart);
-}
+/* The look of the field is .pixel-field__input (globals.css). */
+.input { width: 100%; }
 
 .fieldError,
 .formError {
@@ -95,7 +65,7 @@
 
 .formError {
   border: 2px solid color-mix(in srgb, var(--mimic-color-heart) 35%, white);
-  border-radius: var(--mimic-radius-2);
+  border-radius: var(--mimic-radius-sub);
   background: color-mix(in srgb, var(--mimic-color-heart) 9%, white);
   font-weight: 700;
   margin-bottom: var(--mimic-space-4);
@@ -113,13 +83,6 @@
   margin-top: var(--mimic-space-5);
 }
 
-.switchPrompt a {
-  color: var(--mimic-color-focus);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 @media (max-width: 720px) {
   .shell {
     place-items: start center;
@@ -133,16 +96,4 @@
   .title {
     font-size: 1.65rem;
   }
-}
-
-.languageSwitch {
-  display: inline-block;
-  min-height: 44px;
-  padding-inline: var(--mimic-space-2);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
 }

@@ -87,13 +87,15 @@
 .settlement-trail > li,
 .shared-participant-list > li {
   align-items: start;
-  border-bottom: 2px solid var(--mimic-color-line);
+  border-bottom: 2px dashed var(--mimic-color-line);
   display: flex;
   gap: var(--mimic-space-4);
   justify-content: space-between;
   min-width: 0;
   padding: var(--mimic-space-3) 0;
 }
+
+.shared-space-list > li:last-child { border-bottom: 0; padding-bottom: 0; }
 
 .settlement-trail > li,
 .settlement-trail ul {
@@ -181,6 +183,7 @@
 
 .shared-form fieldset {
   border: 2px solid var(--mimic-color-line);
+  border-radius: var(--mimic-radius-sub);
   padding: var(--mimic-space-3);
 }
 
@@ -221,28 +224,16 @@
 }
 
 .personal-reference-lock {
-  background: var(--mimic-color-coin-action);
+  background: var(--mimic-color-frame-highlight);
   border: 2px solid var(--mimic-color-hud-dark);
-  border-radius: var(--mimic-radius-2);
+  border-radius: var(--mimic-radius-sub);
   color: var(--mimic-color-hud-dark);
   padding: var(--mimic-space-3);
 }
 
-/* The group name under a shared or pooled chest title leads back to its group. */
-.chest-group-link {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-.pixel-link:focus-visible {
-  outline: 3px solid var(--mimic-color-focus);
-  outline-offset: 3px;
-}
-
 .shared-page [role='alert'] {
   border: 2px solid var(--mimic-color-hud-dark);
-  border-radius: var(--mimic-radius-2);
+  border-radius: var(--mimic-radius-sub);
   padding: var(--mimic-space-3);
 }
 
@@ -264,7 +255,7 @@
 
 @media (max-width: 640px) {
   .shared-page {
-    gap: var(--mimic-space-4);
+    gap: var(--mimic-space-5);
   }
 
   .shared-hero,

@@ -4,14 +4,14 @@
 /* Tag chips: the whole chip toggles; the checkbox stays in the accessibility tree and the tab order. */
 .taxonomy-tags { display: flex; flex-wrap: wrap; gap: var(--mimic-space-2); min-width: 0; }
 /* Phase G: the chip uses the pixel frame from globals.css (::before outline, ::after face and bevel),
-   without a drop. Off: paper face, dark-iron outline. On: dark-iron face, brass highlight, light text. */
+   without a drop or a bevel, the same as .pixel-choice. Off: paper face. On: ink face, light text. */
 .taxonomy-tag-chip {
-  --px-edge: var(--mimic-color-hud-raised);
+  --px-edge: var(--mimic-color-hud-dark);
   --px-face: var(--mimic-color-warm-surface);
-  --px-light: var(--mimic-color-paper-bevel-light);
-  --px-dark: var(--mimic-color-paper-bevel-dark);
+  --px-light: transparent;
+  --px-dark: transparent;
   --px-drop: 0px;
-  --px-bevel: 2px;
+  --px-bevel: 0px;
   align-items: center;
   background: transparent;
   border: 2px solid transparent;
@@ -51,9 +51,7 @@
 }
 .taxonomy-tag-chip[data-checked='true'] {
   --px-edge: var(--mimic-color-hud-dark);
-  --px-face: var(--mimic-color-hud-raised);
-  --px-light: var(--mimic-color-dialogue-edge);
-  --px-dark: var(--mimic-color-hud-dark);
+  --px-face: var(--mimic-color-hud-dark);
   color: var(--mimic-color-dialogue-text);
 }
 .taxonomy-tag-chip[data-checked='true'] .taxonomy-tag-chip__mark {
@@ -91,7 +89,7 @@
 .tag-chip-fieldset > legend { font-weight: 800; margin-bottom: var(--mimic-space-2); padding: 0; }
 
 /* "More": category, tags and note. */
-.expense-more { border: 2px solid var(--mimic-color-line); min-width: 0; }
+.expense-more { border: 2px solid var(--mimic-color-line); border-radius: var(--mimic-radius-sub); min-width: 0; }
 .expense-more__summary {
   color: var(--mimic-color-hud-dark);
   cursor: pointer;

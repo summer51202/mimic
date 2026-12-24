@@ -76,6 +76,8 @@ img[src*="/pixel-ui/"] {
 
 .pixel-button::before,
 .pixel-button::after,
+.pixel-choice::before,
+.pixel-choice::after,
 .taxonomy-tag-chip::before,
 .taxonomy-tag-chip::after {
   content: "";
@@ -86,6 +88,7 @@ img[src*="/pixel-ui/"] {
 
 /* Outline ring + drop: an outer silhouette (border box plus the drop) minus the face. */
 .pixel-button::before,
+.pixel-choice::before,
 .taxonomy-tag-chip::before {
   inset: -2px -2px calc(-2px - var(--px-drop)) -2px;
   background: var(--px-edge);
@@ -102,6 +105,7 @@ img[src*="/pixel-ui/"] {
 
 /* Face: the padding box, one-step corners (the corner cell belongs to the outline). */
 .pixel-button::after,
+.pixel-choice::after,
 .taxonomy-tag-chip::after {
   inset: 0;
   background: var(--px-face);
@@ -136,23 +140,11 @@ img[src*="/pixel-ui/"] {
   color: var(--mimic-color-surface-raised);
 }
 
-/* Ghost: the outline only, on whatever surface it sits on; no drop, no bevel. A pixel-button link
-   without data-emphasis gets the same look. */
-.pixel-button[data-emphasis="ghost"],
-.pixel-button:not([data-emphasis]) {
-  --px-drop: 0px;
-}
-.pixel-button[data-emphasis="ghost"]::after,
-.pixel-button:not([data-emphasis])::after {
-  display: none;
-}
-.pixel-button:not([data-emphasis]) { color: inherit; }
-
 .pixel-button[data-icon-only="true"] {
   aspect-ratio: 1;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: 0;
-  width: 2.25rem;
+  width: 2.75rem;
 }
 
 .pixel-button:hover:not(:disabled) {
@@ -169,9 +161,9 @@ img[src*="/pixel-ui/"] {
     inset var(--px-bevel) var(--px-bevel) 0 var(--px-dark),
     inset calc(-1 * var(--px-bevel)) calc(-1 * var(--px-bevel)) 0 var(--px-light);
 }
-.pixel-button:is([data-emphasis="ghost"], :not([data-emphasis])):active:not(:disabled) { --px-drop: 0px; }
 
-.pixel-button[data-focus-ring="visible"]:focus-visible {
+.pixel-button:focus-visible,
+.pixel-choice:focus-visible {
   outline: 3px solid var(--mimic-color-focus);
   outline-offset: 3px;
 }
@@ -190,14 +182,97 @@ img[src*="/pixel-ui/"] {
   cursor: not-allowed;
   opacity: 1;
 }
-.pixel-button:disabled::after { display: block; }
 
+/* Look unify: one card. Containers are rounded with an ink outline and a hard drop straight down;
+   only things that can be pressed keep the stepped pixel corners. Inside a card, .mimic-card__sub is
+   the one allowed level of inner frame. */
+.mimic-card,
 .pixel-panel {
-  border: 2px solid var(--mimic-color-line);
-  border-radius: var(--mimic-radius-panel);
-  background: var(--mimic-color-surface-raised);
+  border: 3px solid var(--mimic-color-hud-dark);
+  border-radius: var(--mimic-radius-card);
+  background: var(--mimic-color-surface);
+  box-shadow: 0 6px 0 var(--mimic-color-card-shadow);
   color: var(--mimic-color-ink);
-  padding: var(--mimic-space-5);
+  padding: 18px;
+}
+@media (min-width: 48rem) {
+  .mimic-card,
+  .pixel-panel { padding: 24px; }
+}
+.mimic-card__sub {
+  border: 2px solid var(--mimic-color-line);
+  border-radius: var(--mimic-radius-sub);
+}
+
+/* Text button, for links and buttons: ink text on a brass underline, at least 44px high. */
+.mimic-text-button {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--mimic-color-hud-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  padding: 0.6875rem 2px;
+  text-align: start;
+  text-decoration: underline 2px var(--mimic-color-link-underline);
+  text-underline-offset: 4px;
+}
+/* In a sentence the padding of an inline box widens the target without moving the lines. */
+.mimic-text-button--inline { display: inline; padding-block: 0.875rem; }
+.mimic-text-button:focus-visible {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: 3px;
+}
+.mimic-text-button:disabled {
+  color: var(--mimic-color-disabled-text);
+  cursor: not-allowed;
+  text-decoration-color: var(--mimic-color-disabled-edge);
+}
+
+/* Choice: the pixel outline without a drop or a bevel; the chosen one is ink. Every choice states
+   itself with aria-pressed (buttons) or aria-current (links). */
+.pixel-choice {
+  --px-edge: var(--mimic-color-hud-dark);
+  --px-face: var(--mimic-color-warm-surface);
+  --px-light: transparent;
+  --px-dark: transparent;
+  --px-drop: 0px;
+  --px-bevel: 0px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem 0.375rem;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--mimic-color-hud-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.25rem 0.75rem;
+  text-align: center;
+  text-decoration: none;
+}
+.pixel-choice:hover:not(:disabled) { --px-face: var(--mimic-color-notebook-field); }
+.pixel-choice:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+  --px-face: var(--mimic-color-hud-dark);
+  color: var(--mimic-color-dialogue-text);
+}
+.pixel-choice:disabled { cursor: not-allowed; }
+.pixel-choice:disabled:not([aria-pressed="true"]) {
+  --px-edge: var(--mimic-color-disabled-edge);
+  --px-face: var(--mimic-color-disabled-surface);
+  color: var(--mimic-color-disabled-text);
 }
 
 .pixel-field {
@@ -216,20 +291,12 @@ img[src*="/pixel-ui/"] {
   line-height: 1.4;
 }
 
-/* Phase G: inputs, selects and dates. No pseudo-elements on <input>/<select>, so the outline with
-   two-step corners is a 9-slice border-image (12x12 SVG, slice 4) drawn over the existing 2px
-   border; the background stops at the padding box so the cut corners stay transparent. Nothing is
-   clipped, so the focus outline stays on the control itself. Inset bevel: dark line top-left. */
+/* Look unify: inputs, selects, dates and text areas are containers, so they are rounded. */
 .pixel-field__input {
   min-height: 2.75rem;
-  border: 2px solid var(--mimic-color-hud-dark);
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23211a18' d='M4 0h4v2H4zM0 4h2v4H0zM10 4h2v4h-2zM4 10h4v2H4zM2 2h2v2H2zM8 2h2v2H8zM2 8h2v2H2zM8 8h2v2H8z'/%3E%3C/svg%3E") 4 / 4px / 0 stretch;
-  border-radius: 0;
-  background-clip: padding-box;
-  background-color: var(--mimic-color-surface-raised);
-  box-shadow:
-    inset 2px 2px 0 var(--mimic-color-line),
-    inset -2px -2px 0 var(--mimic-color-surface-raised);
+  border: 3px solid var(--mimic-color-hud-dark);
+  border-radius: var(--mimic-radius-field);
+  background-color: var(--mimic-color-surface);
   color: var(--mimic-color-hud-dark);
   font: inherit;
   max-width: 100%;
@@ -254,25 +321,17 @@ select.pixel-field__input {
 
 .pixel-field__input[aria-invalid="true"]:not(:disabled) {
   border-color: var(--mimic-color-heart-critical);
-  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23d74f4f' d='M4 0h4v2H4zM0 4h2v4H0zM10 4h2v4h-2zM4 10h4v2H4zM2 2h2v2H2zM8 2h2v2H8zM2 8h2v2H2zM8 8h2v2H8z'/%3E%3C/svg%3E");
 }
 
 .pixel-field__input:disabled {
   background-color: var(--mimic-color-disabled-surface);
-  background-image: repeating-linear-gradient(-45deg,
-    var(--mimic-color-disabled-stripe) 0 2px, var(--mimic-color-disabled-surface) 2px 4px);
-  border: 2px solid var(--mimic-color-disabled-edge);
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%238a7c6c' d='M4 0h4v2H4zM0 4h2v4H0zM10 4h2v4h-2zM4 10h4v2H4zM2 2h2v2H2zM8 2h2v2H8zM2 8h2v2H2zM8 8h2v2H8z'/%3E%3C/svg%3E") 4 / 4px / 0 stretch;
-  box-shadow: none;
+  border-color: var(--mimic-color-disabled-edge);
   color: var(--mimic-color-disabled-text);
   cursor: not-allowed;
   opacity: 1;
 }
 select.pixel-field__input:disabled {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%238a7c6c' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/%3E%3C/svg%3E"), repeating-linear-gradient(-45deg,
-    var(--mimic-color-disabled-stripe) 0 2px, var(--mimic-color-disabled-surface) 2px 4px);
-  background-position: right 10px center, 0 0;
-  background-size: 10px 6px, auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%238a7c6c' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/%3E%3C/svg%3E");
 }
 
 .pixel-field__input:disabled::placeholder {
@@ -349,9 +408,10 @@ input[type="radio"]:focus-visible {
 
 .pixel-dialog__frame {
   color: var(--mimic-color-notebook-text);
-  background: var(--mimic-color-notebook-field);
-  border-image: url(/pixel-ui/v1/frames/frame-notebook.png) 14 fill / 14px / 0 repeat;
-  padding: 28px;
+  background: var(--mimic-color-surface);
+  border: 3px solid var(--mimic-color-hud-dark);
+  border-radius: var(--mimic-radius-card);
+  padding: 22px;
   overflow-wrap: anywhere;
   display: grid;
   gap: var(--mimic-space-4);
@@ -359,8 +419,7 @@ input[type="radio"]:focus-visible {
 
 @media (min-width: 48rem) {
   .pixel-dialog__frame {
-    border-image-width: 28px;
-    padding: 54px;
+    padding: 32px;
   }
 }
 
@@ -390,8 +449,7 @@ input[type="radio"]:focus-visible {
 
 .pixel-notice {
   border: 2px solid var(--mimic-color-hud-dark);
-  border-radius: var(--mimic-radius-2);
-  box-shadow: var(--mimic-shadow-pixel-soft);
+  border-radius: var(--mimic-radius-sub);
   color: var(--mimic-color-hud-dark);
   font-weight: 700;
   line-height: 1.45;
@@ -399,7 +457,7 @@ input[type="radio"]:focus-visible {
 }
 
 .pixel-notice[data-variant="info"] {
-  background: var(--mimic-color-sky-info);
+  background: var(--mimic-color-warm-surface);
 }
 
 .pixel-notice[data-variant="success"] {
@@ -407,7 +465,7 @@ input[type="radio"]:focus-visible {
 }
 
 .pixel-notice[data-variant="warning"] {
-  background: var(--mimic-color-coin-action);
+  background: var(--mimic-color-frame-highlight);
 }
 
 .pixel-notice[data-variant="error"] {
@@ -447,12 +505,14 @@ input[type="radio"]:focus-visible {
   --mimic-color-board-text-soft: #bc9b65;
   --mimic-color-board-rule: #b79556;
   background: var(--mimic-color-board-field);
+  border-color: var(--mimic-color-board-rule);
+  box-shadow: none;
   color: var(--mimic-color-board-text);
 }
 
 .board.board :where(p, time, .notebook-secondary):not(.pixel-dialog *) { color: var(--mimic-color-board-text-soft); }
 /* Phase G: on the dark board the outline is brass (board-rule), the paper face becomes dark iron with
-   light text, danger is the deeper red and ghost text turns light. */
+   light text and danger is the deeper red. */
 .board .pixel-button:not(.pixel-dialog *) { --px-edge: var(--mimic-color-board-rule); }
 .board .pixel-button[data-emphasis="secondary"]:not(:disabled, .pixel-dialog *) {
   --px-face: var(--mimic-color-hud-raised);
@@ -465,7 +525,7 @@ input[type="radio"]:focus-visible {
   --px-light: var(--mimic-color-board-danger-bevel-light);
   --px-dark: var(--mimic-color-board-danger-bevel-dark);
 }
-.board .pixel-button:is([data-emphasis="ghost"], :not([data-emphasis])):not(:disabled, .pixel-dialog *) {
+.board .mimic-text-button:not(:disabled, .pixel-dialog *) {
   color: var(--mimic-color-board-text);
 }
 .board .pixel-button:disabled:not(.pixel-dialog *) {
@@ -512,10 +572,6 @@ input[type="radio"]:focus-visible {
 
 .board select.pixel-field__input:not(.pixel-dialog *) {
   border-color: var(--mimic-color-board-rule);
-  min-width: 0;
-}
-.board select.pixel-field__input:not(.pixel-dialog *, :disabled) {
-  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23b79556' d='M4 0h4v2H4zM0 4h2v4H0zM10 4h2v4h-2zM4 10h4v2H4zM2 2h2v2H2zM8 2h2v2H8zM2 8h2v2H2zM8 8h2v2H8z'/%3E%3C/svg%3E");
   min-width: 0;
 }
 .board :is(.pixel-field, .pixel-field__label):not(.pixel-dialog *) {
@@ -566,6 +622,9 @@ input[type="radio"]:focus-visible {
   outline-offset: 0;
 }
 .notebook-row--open :is(button:not(.notebook-row__open), a, input, select) { position: relative; z-index: 1; }
+
+/* Buttons placed straight in a dialog keep the button-row gap. */
+.pixel-dialog__body > .pixel-button { margin-block-start: var(--mimic-space-3); margin-inline-end: var(--mimic-space-2); }
 
 /* U8: delete sits at the bottom left of the edit dialog; V12 draws it as danger (no custom look). */
 .expense-form__actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--mimic-space-3); justify-content: space-between; }

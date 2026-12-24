@@ -22,7 +22,19 @@
   position: relative;
   height: var(--scene-height);
   overflow: clip;
+  border-radius: var(--mimic-radius-card);
   background: var(--mimic-color-cave-backdrop);
+}
+
+/* Look unify: the ink frame is drawn over the scene, so the scene keeps its size and place. */
+.viewport::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid var(--mimic-color-hud-dark);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
 }
 
 .viewport[data-home-viewport="desktop"] { display: none; }
@@ -78,16 +90,14 @@
 
 .card :global(.home-adventure) {
   display: grid;
-  gap: 4px;
+  gap: 0;
   padding: clamp(8px, calc(16px * var(--scene-scale)), 20px);
-  background: var(--mimic-color-surface);
   color: var(--mimic-color-hud-dark);
   box-shadow: none;
 }
 
 .card h1, .card p, .line { margin: 0; }
 .card h1 { font-size: clamp(1.125rem, calc(1.5rem * var(--scene-scale)), 2rem); line-height: 1.15; }
-.card a { text-decoration: underline; }
 
 .dialogue {
   left: var(--dialogue-x, 12px);
@@ -98,25 +108,23 @@
   font-size: 1rem;
 }
 
-.dialogue :global(.quick-expense) {
-  background: var(--mimic-color-coin-action);
-  color: var(--mimic-color-hud-dark);
-  white-space: normal;
-}
-
 .dialogue :global(.pixel-button:disabled) {
   --disabled-surface: var(--mimic-color-hud-raised);
   --disabled-text: var(--mimic-color-dialogue-speaker);
   --disabled-edge: var(--mimic-color-dialogue-edge);
 }
 
+/* The offline "record" on Home is a span, not a button, so it states the disabled look itself. */
 .dialogue :global(.quick-expense[aria-disabled="true"]) {
-  background: var(--mimic-color-hud-raised);
+  --px-edge: var(--mimic-color-dialogue-edge);
+  --px-face: var(--mimic-color-hud-raised);
+  --px-light: transparent;
+  --px-dark: transparent;
+  --px-drop: 0px;
   color: var(--mimic-color-dialogue-speaker);
-  border: 2px dashed var(--mimic-color-dialogue-edge);
-  box-shadow: none;
   cursor: not-allowed;
 }
+
 .stage[data-card-flow] .card, .stage[data-dialogue-flow] .dialogue {
   position: relative;
   top: auto;

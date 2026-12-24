@@ -6,8 +6,8 @@
   --mimic-color-notebook-text: #211a18;
   --mimic-color-notebook-text-soft: #5a4636;
   --mimic-color-notebook-rule: #8a5a35;
-  --mimic-color-ink: #17213a;
-  --mimic-color-ink-soft: #31405f;
+  --mimic-color-ink: #211a18;
+  --mimic-color-ink-soft: #5a4636;
   --mimic-color-coin: #f4b83f;
   --mimic-color-coin-deep: #b87918;
   --mimic-color-wood: #8a5a35;
@@ -37,6 +37,8 @@
   --mimic-color-warm-surface: #fff7df;
   --mimic-color-frame-highlight: #fff0b8;
   --mimic-color-frame-line: #8a5a35;
+  --mimic-color-card-shadow: #dccaa3;
+  --mimic-color-link-underline: #b79556;
 
   /* Phase G: pixel components. Each face has a light (top-left) and a dark (bottom-right) bevel. */
   --mimic-color-coin-bevel-light: #fff0b8;
@@ -63,6 +65,9 @@
   --mimic-radius-1: 2px;
   --mimic-radius-2: 4px;
   --mimic-radius-panel: 8px;
+  --mimic-radius-field: 10px;
+  --mimic-radius-sub: 12px;
+  --mimic-radius-card: 16px;
 
   --mimic-shadow-pixel: 0 3px 0 var(--mimic-color-ink);
   --mimic-shadow-pixel-soft: 0 3px 0 color-mix(in srgb, var(--mimic-color-ink) 55%, transparent);
