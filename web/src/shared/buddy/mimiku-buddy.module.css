@@ -3,18 +3,18 @@
   position: fixed;
   z-index: 38;
   left: calc(env(safe-area-inset-left) + 8px);
-  /* 12px above the mobile menu, whose labels may take two lines (the shell measures it). */
-  bottom: calc(var(--mimic-bottom-menu-measured, calc(4.5rem + env(safe-area-inset-bottom))) + 12px);
+  /* Standing on the same line as the floating record button. */
+  bottom: var(--mimic-quick-action-bottom);
   max-width: none;
   image-rendering: pixelated;
   pointer-events: none;
 }
 
-/* From here the menu is a 15rem column on the left (app-navigation.module.css). */
+/* From here the menu is a 15rem column on the left (app-navigation.module.css); Mimiku stands at its foot. */
 @media (min-width: 48rem) {
   .buddy {
-    left: calc(15rem + 8px);
-    bottom: 12px;
+    left: calc((15rem - 118px) / 2);
+    bottom: 16px;
   }
 }
 

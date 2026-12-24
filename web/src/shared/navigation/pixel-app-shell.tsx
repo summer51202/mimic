@@ -31,7 +31,6 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
   const quickHref = quickExpenseHref(pathname, useSearchParams().toString());
   const shellRef = useRef<HTMLDivElement>(null);
   const quickRef = useRef<HTMLElement | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   // Set by a chest page that can open its own record dialog; everywhere else the button is a link.
   const [quickOpen, setQuickOpen] = useState<(() => void) | null>(null);
   const registerQuickAction = useCallback<RegisterQuickAction>((open) => {
@@ -50,18 +49,6 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
     observer.observe(quick);
     return () => { observer.disconnect(); shell.style.removeProperty("--mimic-quick-action-measured"); };
   }, [showsQuickAction, opensHere]);
-
-  // Mimiku stands on the mobile menu, which is taller where its labels take two lines. Whole pixels keep the art sharp.
-  useLayoutEffect(() => {
-    const shell = shellRef.current;
-    const menu = menuRef.current?.firstElementChild;
-    if (!shell || !menu || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      shell.style.setProperty("--mimic-bottom-menu-measured", `${Math.ceil(menu.getBoundingClientRect().height)}px`);
-    });
-    observer.observe(menu);
-    return () => observer.disconnect();
-  }, []);
 
   const quickAway = useHideOnScroll(showsQuickAction, quickRef) || undefined;
   const quickLabel = <><NavigationIcon name="action-record-expense" size={32} />{t("record")}</>;
@@ -96,7 +83,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
             {quickLabel}
           </Link>)}
       {showsBuddy(pathname) && <MimikuBuddy />}
-      <div className={styles.mobileOnly} ref={menuRef}>
+      <div className={styles.mobileOnly}>
         <AppNavigation currentSection={currentSection} variant="mobile" />
       </div>
       <MilestoneCelebration />

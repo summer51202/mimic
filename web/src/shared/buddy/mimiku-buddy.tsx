@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import timing from "../../../public/pixel-ui/v1/motion/motion-timing.json";
 import { mimikuNativeSize, mimikuStateSource } from "@/shared/brand/mimiku-state";
-import type { SceneVariant } from "@/shared/scene/use-scene-motion";
+import { sceneAssetRoot } from "@/shared/scene/geometry";
 
 import styles from "./mimiku-buddy.module.css";
 
@@ -12,6 +12,12 @@ const desktopMedia = "(min-width: 768px)";
 const blinkIntervalMs = [2600, 5800] as const;
 const blinkMs = 130;
 const blinkFrame = timing.playback.idle.blink_frame;
+/** Phones get the art drawn for 64×67; the 96×100 of the scenes is too large there. */
+const art = {
+  desktop: { ...mimikuNativeSize.desktop, idle: mimikuStateSource("idle", "desktop") },
+  small: { width: 64, height: 67, idle: `${sceneAssetRoot}/mimiku/buddy/idle-small.png` },
+} as const;
+type BuddyVariant = keyof typeof art;
 
 /**
  * Mimiku keeping company in the bottom left corner. Decorative: hidden from assistive technology, never focusable.
@@ -19,12 +25,12 @@ const blinkFrame = timing.playback.idle.blink_frame;
  */
 export function MimikuBuddy() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [variant, setVariant] = useState<SceneVariant | null>(null);
+  const [variant, setVariant] = useState<BuddyVariant | null>(null);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia(desktopMedia);
-    const update = () => setVariant(media.matches ? "desktop" : "phone");
+    const update = () => setVariant(media.matches ? "desktop" : "small");
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
@@ -33,7 +39,7 @@ export function MimikuBuddy() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !variant) return;
-    const { width, height } = mimikuNativeSize[variant];
+    const { width, height, idle: source } = art[variant];
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     function draw(frame: number) {
@@ -66,7 +72,7 @@ export function MimikuBuddy() {
       update();
       document.addEventListener("visibilitychange", update);
     };
-    sheet.src = mimikuStateSource("idle", variant);
+    sheet.src = source;
     return () => {
       sheet.onload = null;
       canvas.hidden = true;
@@ -76,5 +82,5 @@ export function MimikuBuddy() {
   }, [variant]);
 
   if (!variant) return null;
-  return <canvas ref={canvasRef} aria-hidden="true" className={styles.buddy} data-mimiku-buddy={variant} hidden {...mimikuNativeSize[variant]} />;
+  return <canvas ref={canvasRef} aria-hidden="true" className={styles.buddy} data-mimiku-buddy={variant} height={art[variant].height} hidden width={art[variant].width} />;
 }

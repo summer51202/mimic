@@ -76,8 +76,8 @@ it("runs no timer on a hidden page or after it is gone", () => {
 
 it("draws the native frame of the variant for the window width at 1×", () => {
   const { container } = render(<MimikuBuddy />);
-  expect(sheets[0].src).toBe("/pixel-ui/v1/motion/mimiku-idle-phone.png");
-  expect([buddy(container).width, buddy(container).height]).toEqual([96, 100]);
+  expect(sheets[0].src).toBe("/pixel-ui/v1/mimiku/buddy/idle-small.png");
+  expect([buddy(container).width, buddy(container).height]).toEqual([64, 67]);
   desktop = true;
   act(() => changeMedia());
   expect(sheets.at(-1)!.src).toBe("/pixel-ui/v1/motion/mimiku-idle-desktop.png");
