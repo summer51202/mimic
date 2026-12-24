@@ -3185,3 +3185,14 @@
 - `npm run llm:eval:shared`: 30 made-up sentences in three languages.  
 **Decisions:** member names never go to the model: it copies the payer's words and the backend matches them. No match or several matches fall back to the caller, with a note. Only members who had joined by the expense date can be matched, the same rule as saving. Words for "me" that the model copies are read as the caller. A refund or more than one expense fills nothing.  
 **Known gaps / follow-ups:** the currency check (`CURRENCY_MISMATCH`, branch `ana2`) is a TODO: after both branches are merged the backend sends the flag by itself, but `shared-text-entry.ts` must leave the amount empty and show the note. A one-letter name can match by "contains". Japanese strings go to the next review batch. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Shared split sentence entry: merged with main, currency check connected
+
+**Task:** run `.tmp/shtext/prompt-merge.md`: merge `main` (analysis colour, fix round 5) into `shtext` and connect the currency check to the shared dialog.  
+**Scope:** web `features/shared-expenses` (`shared-text-entry.ts`, `shared-expense-entry.tsx`), `personal-expenses` (conflicts only), tests; backend test and one comment.  
+**What changed:**
+- An amount written in another currency is left empty in the shared dialog, with the note 幣別和寶箱不同, as in the personal dialog. This closes the first gap of the entry above.
+- `minorToInput` comes from `shared/finance`; whole amounts are filled as `900`.
+- The two `it.todo` are real tests, and one e2e covers "50 美金".  
+**Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
+**Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.

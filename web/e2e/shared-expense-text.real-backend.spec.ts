@@ -76,6 +76,20 @@ test('a named member becomes the payer, an unknown name does not', async ({ page
   expect(data.record.allocations.map(row => row.amount_minor)).toEqual(['45000', '45000']);
 });
 
+test('an amount in another currency is left empty with a note', async ({ page, context }, testInfo) => {
+  const { space } = await chest(page, context, testInfo);
+  const dialog = await organize(page, space, '今天 晚餐 50 美金');
+  await expect(dialog.getByText('幣別和寶箱不同')).toBeVisible();
+  await expect(dialog.getByLabel('支出名稱')).toHaveValue(/晚餐/);
+  await expect(dialog.getByLabel('總金額（TWD）')).toHaveValue('');
+  await page.screenshot({ path: testInfo.outputPath('currency.png') });
+  await dialog.getByLabel('總金額（TWD）').fill('1600');
+  const write = page.waitForResponse(response => response.url().endsWith(`/spaces/${space}/shared-expenses`) && response.request().method() === 'POST');
+  await dialog.getByRole('button', { name: '確認記帳' }).click();
+  const { data } = await (await write).json() as { data: { record: { amount_minor: string } } };
+  expect(data.record.amount_minor).toBe('160000');
+});
+
 test('several expenses stay in the sentence', async ({ page, context }, testInfo) => {
   const { space } = await chest(page, context, testInfo);
   const dialog = await organize(page, space, '今天早餐 90，今天電影 600');

@@ -17,7 +17,7 @@ const outcome = (value: SharedTextAnswer, participants = [person(me, '阿明'), 
 describe('a sentence in the shared dialog', () => {
   it('fills title, amount, date, category and one payer', () => {
     expect(outcome(answer())).toEqual({ kind: 'one', notes: [], payer: null,
-      fill: { title: '晚餐', amount: '900.00', occurred_on: '2026-12-24', category_id: food, payer_id: me } });
+      fill: { title: '晚餐', amount: '900', occurred_on: '2026-12-24', category_id: food, payer_id: me } });
     expect(outcome(answer({ occurred_on: null, amount_minor: null, category_id: null, flags: ['DATE_INVALID', 'AMOUNT_MISSING', 'AMOUNT_UNVERIFIED'] }))).toMatchObject({
       notes: ['dateInvalid', 'amountMissing'], fill: { amount: '', occurred_on: '2026-12-25', category_id: '' } });
   });
@@ -42,5 +42,8 @@ describe('a sentence in the shared dialog', () => {
     expect(sharedTextSchema.safeParse({ ...answer(), entry: null }).success).toBe(false);
     expect(sharedTextSchema.safeParse({ ...answer(), entry_count: 2 }).success).toBe(false);
   });
-  it.todo('leaves the amount empty and says so when it is in another currency (ana2 §5.7)');
+  it('leaves the amount empty and says so when it is in another currency', () => {
+    expect(outcome(answer({ amount_minor: '5000', amount_parts_minor: ['5000'], flags: ['CURRENCY_MISMATCH', 'AMOUNT_UNVERIFIED'] }))).toMatchObject({
+      kind: 'one', notes: ['currency'], fill: { title: '晚餐', amount: '', payer_id: me } });
+  });
 });

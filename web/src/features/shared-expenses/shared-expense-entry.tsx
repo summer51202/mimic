@@ -37,7 +37,7 @@ export function SharedExpenseEntry({ remaining, aiLimit, onUsed, onCancel, ...fo
       <p>{result.kind === 'many' ? t('entry.tooMany', { count: result.count }) : t('entry.refund')}</p>}
     renderFilled={(filled: Extract<SharedTextOutcome, { kind: 'one' }>) => <>
       <p>{entry('filled')}</p>
-      {filled.notes.map(key => <p key={key}>{entry(key)}</p>)}
+      {filled.notes.map(key => <p key={key}>{key === 'currency' ? p('review.flag.currency') : entry(key)}</p>)}
       {filled.payer && <p>{payerNote(filled.payer)}</p>}
     </>}
     renderForm={slot => <SharedExpenseForm {...form} {...slot} />} />;

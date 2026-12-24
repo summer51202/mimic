@@ -112,5 +112,10 @@ describe('shared expenses from a sentence', () => {
     expect(await f.prisma.aiUsageDay.count({ where: { userId: { in: f.users.map(user => user.id) } } })).toBe(0);
   });
 
-  it.todo('flags an amount in another currency than the chest (after ana2 §5.7 is merged)');
+  it('flags an amount in another currency than the chest', async () => {
+    // By the other member: the first one is close to the per-minute limit by now.
+    const entry = async (text: string) => (await parse(text, randomUUID(), 1).expect(200)).body.data.entry;
+    expect(await entry('今天晚餐 50 美金')).toMatchObject({ amount_minor: '5000', flags: ['CURRENCY_MISMATCH'] });
+    for (const text of ['今天晚餐 50 台幣', '今天晚餐 50 元', '今天晚餐 50']) expect(await entry(text)).toMatchObject({ amount_minor: '5000', flags: [] });
+  });
 });

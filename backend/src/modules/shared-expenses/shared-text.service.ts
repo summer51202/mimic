@@ -38,7 +38,6 @@ export class SharedTextService {
         system: SHARED_TEXT_SYSTEM_PROMPT, schema: sharedTextSchema(ids),
         user: sharedTextUserMessage({ today, currency: space.currency, categories, text: dto.text }) }), ids));
       if (entries.length !== 1) return { entry_count: entries.length, entry: null, payer: null, usage };
-      // TODO(ana2 §5.7): buildTextRows adds CURRENCY_MISMATCH once `ana2` is merged; nothing to change here. The Web side needs one step, see shared-text-entry.ts.
       const [row] = buildTextRows(entries, { text: dto.text, today, currency: space.currency });
       const refund = row.flags.includes('REFUND_OR_INCOME');
       const payer = matchPayer(entries[0].payer_text, await this.members(spaceId, row.occurredOn ?? today), actorId);

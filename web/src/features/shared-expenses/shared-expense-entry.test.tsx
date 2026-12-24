@@ -9,7 +9,7 @@ import { SharedWorkspace } from './shared-workspace';
 
 const calls = vi.hoisted(() => ({ request: vi.fn(), router: { push: vi.fn(), replace: vi.fn() } }));
 vi.mock('@/shared/api/app-fetch', async original => ({ ...await original<object>(), appFetch: calls.request }));
-vi.mock('next/navigation', () => ({ useRouter: () => calls.router }));
+vi.mock('next/navigation', () => ({ useRouter: () => calls.router, useSearchParams: () => new URLSearchParams('quick=1') }));
 vi.mock('../taxonomy/taxonomy-picker', () => ({ TaxonomyPicker: ({ categoryId }: { categoryId: string }) => <span data-testid="picked">{categoryId}</span> }));
 const space = '10000000-0000-4000-8000-000000000009';
 const me = '10000000-0000-4000-8000-000000000001';
@@ -95,6 +95,13 @@ describe('recording a shared expense by sentence', () => {
   ])('explains a payer that was not found (%s)', async (status, text, message) => {
     await write(); answer({}, { status, user_id: me, text }); await organize();
     expect(await screen.findByText(message)).toBeVisible();
+  });
+
+  it('leaves an amount in another currency to the reader', async () => {
+    await write('昨天晚餐 50 美金'); answer({ amount_minor: '5000', amount_parts_minor: ['5000'], flags: ['CURRENCY_MISMATCH'] }); await organize();
+    expect(await screen.findByText('幣別和寶箱不同')).toBeVisible();
+    expect(screen.getByLabelText('支出名稱')).toHaveValue('晚餐');
+    expect(screen.getByLabelText(/^金額|^總金額/)).toHaveValue('');
   });
 
   it('stays on the sentence for several, none or a refund', async () => {
