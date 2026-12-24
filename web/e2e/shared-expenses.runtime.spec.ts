@@ -170,7 +170,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     ]);
     await page.reload();
 
-    await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+    await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
     await assertDialogBounds(page, '新增共同支出');
     await page.getByLabel('支出名稱').fill('住宿');
     await page.getByLabel('總金額（TWD）').fill('10.00');
@@ -216,7 +216,7 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     expect(expenses.items.filter(item => item.title === '冪等收據')).toHaveLength(1);
     await page.reload();
 
-    await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+    await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
     await page.getByLabel('支出名稱').fill('離線晚餐');
     await page.getByLabel('總金額（TWD）').fill('3.00');
     await page.getByLabel('支出日期').fill(yesterday);
@@ -225,7 +225,8 @@ test('shared bookkeeping lifecycle uses real persisted responses', async ({ page
     await expect(page.getByText(/目前離線，尚未入帳/)).toBeVisible();
     await context.setOffline(false);
     await page.reload();
-    // Reloading keeps ?quick=1, so the dialog opens again by itself.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
     await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
     await expect(page.getByLabel('支出名稱')).toBeDisabled();
     expect((await data<ExpensePage>(ownerSession, `/spaces/${spaceId}/shared-expenses`)).items.some(item => item.title === '離線晚餐')).toBe(false);

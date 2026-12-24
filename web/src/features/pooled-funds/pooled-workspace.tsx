@@ -19,6 +19,7 @@ import { useToast } from '@/shared/ui/pixel-toast';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
+import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -64,6 +65,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
     if (quick && !previousQuick.current && space.status === 'ACTIVE') setDialog('expense');
     previousQuick.current = quick;
   }, [quick, space.status]);
+  useQuickAction(space.status === 'ACTIVE', () => setDialog('expense'));
   useEffect(() => {
     if (dialog === 'expense') preload();
   }, [dialog, preload]);

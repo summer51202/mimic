@@ -53,22 +53,46 @@ test("the floating button reopens each expense dialog after closing it", async (
   ]) {
     await test.step(title, async () => {
       await page.goto(url);
-      const quick = page.getByRole("link", { name: "記一筆支出", exact: true });
+      const quick = floating(page);
       const dialog = page.getByRole("dialog", { name: title, exact: true });
       await clickHydrated(quick);
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "關閉", exact: true }).click();
-      await expect(dialog).toBeHidden();
-      await expect(page).not.toHaveURL(/[?&]quick=1/);
-      await clickHydrated(quick);
-      await expect(dialog).toBeVisible();
+      await expect(page).toHaveURL(url);
+      // Closed and pressed again at once, three times: it opens every time.
+      for (let round = 0; round < 3; round += 1) {
+        await dialog.getByRole("button", { name: "關閉", exact: true }).click();
+        await expect(quick).toBeFocused();
+        await quick.click();
+        await expect(dialog).toBeVisible();
+      }
       const mode = modes.find(mode => mode.trigger === title)!;
       await fillExpense(dialog, "浮動鈕成功後可以再開");
       await dialog.getByRole("button", { name: mode.submit }).click();
       await expect(dialog).toBeHidden({ timeout: 30_000 });
-      await expect(page).not.toHaveURL(/[?&]quick=1/);
-      if (title === "記一筆支出") await expect(page).toHaveURL(new RegExp(`[?&]space=${personal.id}`));
+      await quick.click();
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+
+      // Offline the form still opens and keeps a draft; a reload does not open it by itself.
+      await context.setOffline(true);
+      await quick.click();
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel("支出名稱", { exact: true }).fill("離線留下的草稿");
+      await expect(dialog.getByRole("button", { name: mode.submit })).toBeDisabled();
+      await expect(dialog.getByText(/目前離線，尚未入帳/)).toBeVisible();
+      await dialog.getByRole("button", { name: "關閉", exact: true }).click();
+      await expect(page).toHaveURL(url);
+      await context.setOffline(false);
+      await page.reload();
       await clickHydrated(quick);
+      await expect(dialog.getByText(/還沒送出的草稿/)).toBeVisible();
+      await page.reload();
+      await expect(quick).toBeVisible();
+      await expect(dialog).toBeHidden();
+
+      // Links from other pages still open it through the address.
+      await page.goto(`${url}${url.includes("?") ? "&" : "?"}quick=1`);
       await expect(dialog).toBeVisible();
     });
   }
@@ -82,7 +106,7 @@ const modes = [
 type Mode = typeof modes[number];
 const companion = (page: Page) => page.locator("[data-record-ledger-companion]");
 const recordedKeyPattern = /^\d{4}-\d{2}-\d{2}T[^|]+\|[0-9a-f-]{36}$/;
-const floating = (page: Page) => page.getByRole("link", { name: "記一筆支出", exact: true });
+const floating = (page: Page) => page.getByRole("button", { name: "記一筆支出", exact: true });
 const urlFor = (name: Mode["name"], space: Space) =>
   name === "personal" ? `/app/personal?space=${space.id}` : `/app/spaces/${space.id}`;
 

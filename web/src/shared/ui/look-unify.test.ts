@@ -59,7 +59,7 @@ describe("look unify: one way to draw each control", () => {
   });
 
   it("leaves recording to the floating button on the pages that have it", () => {
-    // These pages open the record dialog from ?quick=1, which is what the floating button links to.
+    // The floating button opens these pages' record dialog itself; links from other pages use ?quick=1.
     for (const [path, open] of [
       ["features/personal-expenses/personal-page.tsx", "setDialog('expense')"],
       ["features/shared-expenses/shared-workspace.tsx", "setDialog('expense')"],
@@ -67,14 +67,22 @@ describe("look unify: one way to draw each control", () => {
     ]) {
       const source = readFileSync(join(root, path), "utf8");
       expect(source).toContain("quick && !previousQuick.current");
+      expect(source).toContain("useQuickAction(");
       expect(places(elements.filter(({ at, tag, attributes }) => at.startsWith(`${path}:`) && tag === "PixelButton"
         && /primary/.test(attributes.get("emphasis") ?? "") && (attributes.get("onClick") ?? "").includes(open)))).toEqual([]);
     }
   });
 
+  it("gives the form pages, which have no floating button, a gold submit button", () => {
+    for (const path of ["features/groups/group-form.tsx", "features/invitations/invite-create-panel.tsx",
+      "features/invitations/join-group-form.tsx", "features/settings/settings-form.tsx"]) {
+      expect(elements.filter(({ at, attributes }) => at.startsWith(`${path}:`) && /primary/.test(attributes.get("emphasis") ?? "")
+        && attributes.get("type")?.includes("submit"))).toHaveLength(1);
+    }
+  });
+
   it("keeps the floating button the only bright gold on its pages", () => {
-    const paths = ["app/app/groups/page.tsx", "features/groups/group-detail.tsx", "features/invitations/invite-create-panel.tsx",
-      "features/invitations/join-group-form.tsx", "features/settings/settings-form.tsx", "shared/ui/app-route-state.tsx"];
+    const paths = ["app/app/groups/page.tsx", "features/groups/group-detail.tsx", "shared/ui/app-route-state.tsx"];
     for (const path of paths) expect(elements.some(({ at }) => at.startsWith(`${path}:`))).toBe(true);
     expect(places(elements.filter(({ at, attributes }) => paths.some((path) => at.startsWith(`${path}:`))
       && /primary/.test(`${attributes.get("emphasis") ?? ""}${attributes.get("data-emphasis") ?? ""}`)))).toEqual([]);

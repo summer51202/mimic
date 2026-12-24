@@ -72,8 +72,8 @@ test('navigates treasure modes, quick entry, and actor tasks against the real ba
   await page.keyboard.press('Escape'); await expect(quick).toBeFocused();
 
   await page.goto(`/app/spaces/${pooled.id}`);
-  await page.getByRole('link', { name: '記一筆支出' }).click();
-  await expect(page).toHaveURL(`/app/spaces/${pooled.id}?quick=1`);
+  await page.getByRole('button', { name: '記一筆支出' }).click();
+  await expect(page).toHaveURL(`/app/spaces/${pooled.id}`);
   const pooledDialog = page.getByRole('dialog', { name: '新增基金支出' });
   await expect(pooledDialog).toBeVisible();
   await expect(pooledDialog.getByRole('group', { name: '付款來源' })).toBeVisible();

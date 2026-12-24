@@ -1,8 +1,9 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { render } from "@/test/render-with-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import { usePathname } from "next/navigation";
 import { PixelAppShell } from "./pixel-app-shell";
+import { useQuickAction } from "./quick-action";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useSearchParams: () => new URLSearchParams() }));
 afterEach(cleanup);
@@ -10,12 +11,51 @@ afterEach(cleanup);
 it.each([
   ["/app", false],
   ["/app/analysis", false],
+  ["/app/personal/import", false],
+  ["/app/settings", false],
+  ["/app/groups/new", false],
+  ["/app/groups/join", false],
+  ["/app/groups/00000000-0000-4000-8000-000000000001/invite", false],
+  ["/app/groups", true],
+  ["/app/groups/00000000-0000-4000-8000-000000000001", true],
+  ["/app/personal", true],
   ["/app/tasks", true],
   ["/app/spaces/00000000-0000-4000-8000-000000000001", true],
 ] as const)("renders the shell quick action on %s only when eligible", (pathname, visible) => {
   vi.mocked(usePathname).mockReturnValue(pathname);
-  render(<PixelAppShell>Content</PixelAppShell>);
+  const { container } = render(<PixelAppShell>Content</PixelAppShell>);
+  // The room kept free under the content follows the button.
+  expect(container.querySelector("main")!.hasAttribute("data-quick-action")).toBe(visible);
   expect(Boolean(screen.queryByRole("link", { name: "記一筆支出" }))).toBe(visible);
+});
+
+function Chest({ active, open }: { active: boolean; open: () => void }) {
+  useQuickAction(active, open);
+  return null;
+}
+
+it("opens the page's own record dialog from a button, and is a link again once the page cannot record", () => {
+  vi.mocked(usePathname).mockReturnValue("/app/personal");
+  const open = vi.fn();
+  const newer = vi.fn();
+  const { rerender } = render(<PixelAppShell><Chest active open={open} /></PixelAppShell>);
+  const button = screen.getByRole("button", { name: "記一筆支出" });
+  expect(screen.queryByRole("link", { name: "記一筆支出" })).not.toBeInTheDocument();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(open).toHaveBeenCalledTimes(2);
+  expect(button).toHaveFocus();
+
+  rerender(<PixelAppShell><Chest active open={newer} /></PixelAppShell>);
+  expect(screen.getByRole("button", { name: "記一筆支出" })).toBe(button);
+  fireEvent.click(button);
+  expect(newer).toHaveBeenCalledOnce();
+
+  rerender(<PixelAppShell><Chest active={false} open={newer} /></PixelAppShell>);
+  expect(screen.getByRole("link", { name: "記一筆支出" })).toHaveAttribute("href", "/app/personal?quick=1");
+  rerender(<PixelAppShell><Chest active open={newer} /></PixelAppShell>);
+  rerender(<PixelAppShell>Tasks</PixelAppShell>);
+  expect(screen.getByRole("link", { name: "記一筆支出" })).toBeInTheDocument();
 });
 
 it("links the logo to the app home with a matching label", () => {

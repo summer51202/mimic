@@ -3149,3 +3149,14 @@
 - Text: 13 message keys removed in three languages; the task page title and the login button are shorter in zh-TW. The task page shows its count in a card.  
 **Decisions:** settings save, create group, invite and similar page buttons became `secondary` because of rule V12 (one bright gold per screen). A dialog may still have its own gold button. The e2e specs wait until `quick=1` has left the address before they open the record dialog again.  
 **Known gaps / follow-ups:** right after a record dialog closes, the address still has `quick=1` for a moment; pressing the floating button again in that moment does nothing, and a reload opens the dialog again. This was so before, but the in-page button that avoided it is gone. Offline, the floating button leads to the offline page, so the record dialog can no longer be opened there. "My Chests" in the bottom menu is cut at 320px in English (unchanged, menu out of scope). `e2e/polish-phase-2e`, `i18n-phase-2i2`, `home-phase-2c` two tests in `home-ledger-trigger-phase-2h`, `landing-phase-2a` and one test in `asset-style-gate` also fail on `main`. Report: `.tmp/look/report.md`.
+
+## 2026-12-24 — Look unify follow-up: the floating button opens the dialog itself, form pages without it
+
+**Task:** run `.tmp/look/prompt-fix.md`: on the three chest pages the floating record button opens the dialog directly; settings, invite, create group and join group have no floating button and a gold submit button again.  
+**Scope:** web only: `shared/navigation/quick-action.tsx` (new), `pixel-app-shell.tsx`, `app-section.ts`; `personal-page.tsx`, `shared-workspace.tsx`, `pooled-workspace.tsx`; the four forms; unit tests and eight e2e specs. No new text.  
+**What changed:**
+- `useQuickAction(enabled, open)`: a page on screen registers how to open its record dialog. While it is registered the floating button is a `<button>` and the address does not change; otherwise it stays a link. A chest that cannot take records does not register.
+- The dialog now opens offline, opens on every press, and stays closed after a reload. This replaces the first two known gaps of the entry above.
+- `showsFloatingRecord(pathname)` holds the list of pages without the button; the room under the content follows it.  
+**Decisions:** `?quick=1` keeps working as before for the shortcut and for links from other pages. The retry button of the error page stays `secondary`, because most routes that can show it have the floating button.  
+**Known gaps / follow-ups:** after arriving through `?quick=1` and losing the connection, closing the dialog leads to the offline page, because clearing the address asks the server for the page; the draft stays on the device. Report: `.tmp/look/report-fix.md`.

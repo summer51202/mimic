@@ -221,7 +221,7 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
         if (dpr === 1 && width <= 390) {
           await page.goto(urls.personal, { waitUntil: "networkidle" });
           const last = page.getByRole("button", { name: "管理類別與標籤" });
-          const floating = page.getByRole("link", { name: "記一筆支出" });
+          const floating = page.getByRole("button", { name: "記一筆支出" });
           await expect.poll(async () => {
             await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
             const [lastBox, floatBox] = await Promise.all([last.boundingBox(), floating.boundingBox()]);

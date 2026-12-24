@@ -11,6 +11,7 @@ import { parseMinorUnit } from '@/shared/finance/minor-unit';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
+import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -52,6 +53,7 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
     }
     previousQuick.current = quick;
   }, [quick, space.status]);
+  useQuickAction(space.status === 'ACTIVE', () => { setEditing(undefined); setDialog('expense'); });
   useEffect(() => {
     if (dialog === 'expense' && !editing) preload();
   }, [dialog, editing, preload]);

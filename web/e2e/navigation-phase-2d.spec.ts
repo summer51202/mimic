@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import approved from "../../docs/design/assets/approved/page-visual-v1/production-asset-manifest.json";
-import { requireBackend, signInWithApiSession, uniqueAccounts } from "./fixtures/accounts";
+import { createGroupByApi, requireBackend, signInWithApiSession, uniqueAccounts } from "./fixtures/accounts";
 
 const viewports = [[360, 780], [390, 844], [430, 932], [768, 1024], [1024, 768],
   [1280, 720], [1440, 900], [1920, 1080]] as const;
@@ -170,8 +170,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await signInWithApiSession(context, uniqueAccounts(info).owner);
     await page.setViewportSize({ width, height });
     await page.route("**/pixel-ui/v1/icons/ui/*.png", (route) => route.abort());
-    await page.goto("/app/settings");
-    await expect(page.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
+    await page.goto("/app/tasks");
+    await expect(page.getByRole("heading", { name: "任務", exact: true })).toBeVisible();
     const nav = page.locator("nav[data-app-navigation]:visible");
     for (const [label, icon] of items) {
       const link = nav.getByRole("link", { name: label, exact: true });
@@ -215,3 +215,26 @@ test("serves the approved install icons, manifest and PNG-backed favicon", async
     await expect(page.locator(`link[rel="icon"][href="/pixel-ui/v1/${asset}"][sizes="${size}x${size}"]`)).toHaveCount(1);
   }
 });
+
+for (const width of [390, 1280]) {
+  test(`form pages at ${width} have a gold submit button, no floating button and no empty room for it`, async ({ page, context }, info) => {
+    await requireLocalRuntime();
+    const session = await signInWithApiSession(context, uniqueAccounts(info).owner);
+    const group = await createGroupByApi(session, "表單頁");
+    await page.setViewportSize({ width, height: 844 });
+    const main = page.locator("header + div > main");
+    const room = () => main.evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
+    await page.goto("/app/groups");
+    await expect(page.getByRole("link", { name: "記一筆支出", exact: true })).toBeVisible();
+    const withButton = await room();
+    for (const [path, submit] of [
+      ["/app/settings", "儲存變更"], ["/app/groups/new", "建立群組"],
+      ["/app/groups/join", "查看邀請"], [`/app/groups/${group.id}/invite`, "產生邀請"],
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole("button", { name: submit, exact: true })).toHaveAttribute("data-emphasis", "primary");
+      await expect(page.getByText("記一筆支出", { exact: true })).toHaveCount(0);
+      expect(await room()).toBeLessThan(withButton);
+    }
+  });
+}

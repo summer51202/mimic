@@ -40,3 +40,13 @@ export function quickExpenseHref(pathname: string, rawQuery: string): string {
   }
   return '/app?quick=1';
 }
+
+/**
+ * Pages without the floating record button: home and import have their own main action, the analysis page is
+ * for reading, and on the form pages the button would compete with, and cover, the form's own submit button.
+ */
+const withoutFloatingRecord = ["/app", "/app/personal/import", "/app/analysis", "/app/settings", "/app/groups/new", "/app/groups/join"];
+
+export function showsFloatingRecord(pathname: string): boolean {
+  return !withoutFloatingRecord.includes(pathname) && !/^\/app\/groups\/[^/]+\/invite$/.test(pathname);
+}

@@ -36,7 +36,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await expect(page).toHaveURL(/space=/);
   await expect(page.getByLabel('目前寶箱')).toHaveValue(/[a-f0-9-]{36}/);
   const spaceId = await page.getByLabel('目前寶箱').inputValue();
-  await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+  await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByLabel('支出名稱').fill('午餐');
   await page.getByLabel('金額（TWD）').fill('1.25');
   const createExpenseResponse = page.waitForResponse(response => response.url().endsWith(`/spaces/${spaceId}/personal-expenses`) && response.request().method() === 'POST');
@@ -44,7 +44,6 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   const createExpenseResult = await createExpenseResponse;
   expect(createExpenseResult.ok(), `${createExpenseResult.status()} ${await createExpenseResult.text()}`).toBe(true);
   await expect(page.getByTestId('monthly-spending')).toHaveText('$1.25');
-  await expect(page).not.toHaveURL(/[?&]quick=1/);
   await page.reload();
   await expect(page.getByTestId('monthly-spending')).toHaveText('$1.25');
 
@@ -101,7 +100,7 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
     expect(await vocabulary.text()).not.toContain('工作餐');
   } finally { await outsider.close(); }
 
-  await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+  await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByLabel('支出名稱').fill('離線咖啡');
   await page.getByLabel('金額（TWD）').fill('10');
   await context.setOffline(true);
@@ -109,7 +108,8 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await expect(page.getByText(/目前離線，尚未入帳/)).toBeVisible();
   await context.setOffline(false);
   await page.reload();
-  // Reloading keeps ?quick=1, so the dialog opens again by itself.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
   await expect(page.getByLabel('支出名稱')).toBeDisabled();
   const month = await page.getByLabel('查看月份').inputValue();
@@ -135,11 +135,10 @@ test('personal box bookkeeping uses the real backend', async ({ page, context, b
   await page.reload();
   await expect(page.getByTestId('monthly-spending')).toHaveText('$12');
 
-  await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+  await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByLabel('支出名稱').fill('要丟棄的草稿');
   await page.getByRole('button', { name: '關閉', exact: true }).click();
-  await expect(page).not.toHaveURL(/[?&]quick=1/);
-  await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
+  await page.getByRole('button', { name: '記一筆支出', exact: true }).click();
   await page.getByRole('button', { name: '丟棄草稿', exact: true }).click();
   await expect(page.getByText(/還沒送出的草稿/)).toHaveCount(0);
   await page.getByRole('button', { name: '關閉', exact: true }).click();

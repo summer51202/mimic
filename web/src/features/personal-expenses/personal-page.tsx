@@ -12,6 +12,7 @@ import { useBrowserClock, useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { intlLocale, resolveLocale } from '@/i18n/config';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
+import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -76,6 +77,7 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
     }
     previousQuick.current = quick;
   }, [quick, space?.status]);
+  useQuickAction(space?.status === 'ACTIVE' && monthData != null, () => { setEditing(undefined); setDialog('expense'); });
   useEffect(() => {
     if (!expense) return;
     const url = new URL(window.location.href);

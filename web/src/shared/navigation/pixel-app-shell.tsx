@@ -4,14 +4,15 @@ import { useTranslations } from "next-intl";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { MilestoneCelebration } from "@/features/milestones/milestone-celebration";
 import { Wordmark } from "@/shared/brand/wordmark";
 
 import { NavigationIcon } from "./navigation-icon";
 import { AppNavigation } from "./app-navigation";
-import { currentAppSection, quickExpenseHref } from "./app-section";
+import { currentAppSection, quickExpenseHref, showsFloatingRecord } from "./app-section";
+import { QuickActionContext, type RegisterQuickAction } from "./quick-action";
 import styles from "./pixel-app-shell.module.css";
 
 interface PixelAppShellProps {
@@ -23,13 +24,18 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
   const nav = useTranslations("nav");
   const brandText = useTranslations("brand");
   const pathname = usePathname();
-  // Import P1: the import page has its own bottom bar with the page's main action, so no floating record button.
-  // The analysis page is for reading, and the button would cover its figures.
-  const showsQuickAction = !["/app", "/app/personal/import", "/app/analysis"].includes(pathname);
+  const showsQuickAction = showsFloatingRecord(pathname);
   const currentSection = currentAppSection(pathname);
   const quickHref = quickExpenseHref(pathname, useSearchParams().toString());
   const shellRef = useRef<HTMLDivElement>(null);
-  const quickRef = useRef<HTMLAnchorElement>(null);
+  const quickRef = useRef<HTMLElement | null>(null);
+  // Set by a chest page that can open its own record dialog; everywhere else the button is a link.
+  const [quickOpen, setQuickOpen] = useState<(() => void) | null>(null);
+  const registerQuickAction = useCallback<RegisterQuickAction>((open) => {
+    setQuickOpen(() => open);
+    return () => setQuickOpen((current) => (current === open ? null : current));
+  }, []);
+  const opensHere = quickOpen !== null;
   // The bottom clearance follows the floating button's real height (see --mimic-quick-action-clearance).
   useLayoutEffect(() => {
     const shell = shellRef.current;
@@ -40,7 +46,9 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
     const observer = new ResizeObserver(update);
     observer.observe(quick);
     return () => { observer.disconnect(); shell.style.removeProperty("--mimic-quick-action-measured"); };
-  }, [showsQuickAction]);
+  }, [showsQuickAction, opensHere]);
+
+  const quickLabel = <><NavigationIcon name="action-record-expense" size={32} />{t("record")}</>;
 
   return (
     <div className={styles.shell} ref={shellRef}>
@@ -58,13 +66,19 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         <div className={styles.desktopOnly}>
           <AppNavigation currentSection={currentSection} variant="desktop" />
         </div>
-        <main className={styles.main} data-quick-action={showsQuickAction || undefined}>{children}</main>
+        <main className={styles.main} data-quick-action={showsQuickAction || undefined}>
+          <QuickActionContext value={registerQuickAction}>{children}</QuickActionContext>
+        </main>
       </div>
-      {showsQuickAction &&
-        <Link className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={quickRef} scroll={quickHref.split("?")[0] !== pathname}>
-          <NavigationIcon name="action-record-expense" size={32} />
-          {t("record")}
-        </Link>}
+      {showsQuickAction && (quickOpen
+        ? <button className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" ref={(node) => { quickRef.current = node; }} type="button"
+            // Safari does not focus a clicked button; the dialog gives focus back to whatever had it.
+            onClick={(event) => { event.currentTarget.focus(); quickOpen(); }}>
+            {quickLabel}
+          </button>
+        : <Link className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={(node) => { quickRef.current = node; }} scroll={quickHref.split("?")[0] !== pathname}>
+            {quickLabel}
+          </Link>)}
       <div className={styles.mobileOnly}>
         <AppNavigation currentSection={currentSection} variant="mobile" />
       </div>
