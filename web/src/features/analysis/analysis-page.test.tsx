@@ -232,3 +232,76 @@ it('draws a day per cell, darker with more spending, that the arrow keys walk', 
   show(overview({ period: 'year', days: [] }));
   expect(document.querySelector('.analysis-days')).toBeNull();
 });
+
+const conversion = (change: Partial<NonNullable<Analysis['conversion']>> = {}): Analysis['conversion'] => ({ approximate: true, main_currency: 'TWD', source: 'BOT', converted_count: 5,
+  unconverted: { count: 0, by_currency: [] }, oldest_rate_date: '2026-12-01', newest_rate_date: '2026-12-23', ...change });
+const mixed = (change: Partial<Analysis> = {}) => overview({ currencies: ['JPY', 'TWD'], currency_counts: [{ currency: 'JPY', count: 3 }, { currency: 'TWD', count: 38 }], conversion: conversion(), ...change });
+const showMain = (data: Analysis, params: AnalysisParams = { period: 'month', scope: 'all' }, entries: AnalysisEntries | null = null) =>
+  render(<AnalysisPage data={data} entries={entries} params={params} userId={id(9)} mainCurrency="TWD" />);
+
+it('says that converted amounts are approximate, and what they rest on', async () => {
+  showMain(mixed());
+  expect(screen.getByTestId('analysis-total')).toHaveTextContent(/^約 \$21,300$/);
+  expect(screen.getByText('外幣依每筆支出當天的臺灣銀行牌告匯率換算，僅供參考')).toBeVisible();
+  expect(screen.queryByTestId('analysis-unconverted')).not.toBeInTheDocument();
+  expect(screen.getByTestId('analysis-insight')).toHaveTextContent('花最多的是飲食。飲食比上個月同期（1–23 日）多 $1,000。');
+  expect(document.querySelectorAll<HTMLElement>('.analysis-day button')[0]).toHaveAccessibleName('12/1（週二）：約 $100');
+  const last = screen.getByRole('button', { name: /^12月至今 約 \$20,000、飲食 約 \$15,000/ });
+  // The short number under the bar stays as it was.
+  expect(last).toHaveTextContent('20k');
+  await userEvent.click(screen.getByRole('button', { name: /^飲食.*約 \$10,000/ }));
+  expect(screen.getByText('最近 6 個月・平均 約 $7,500')).toBeVisible();
+  const menu = screen.getByRole('combobox', { name: '幣別' });
+  expect(menu).toHaveValue('CONVERTED');
+  expect(within(menu).getAllByRole('option').map(option => option.textContent)).toEqual(['全部換算成 TWD（約）', 'JPY', 'TWD']);
+});
+
+it('says how much was left out, in its own currency', () => {
+  const left = conversion({ unconverted: { count: 2, by_currency: [{ currency: 'KWD', amount: '5000' }, { currency: 'ZAR', amount: '120000' }] } });
+  showMain(mixed({ conversion: left }));
+  expect(screen.getByTestId('analysis-unconverted').textContent!.replaceAll('\u00a0', ' ')).toBe('另有 2 筆無法換算，沒有算進去（KWD 5、ZAR 1,200）');
+  cleanup();
+  show(mixed({ conversion: left }), null, undefined, 'en');
+  expect(screen.getByTestId('analysis-unconverted').textContent!.replaceAll('\u00a0', ' ')).toBe("2 more can't be converted and are left out (KWD 5, ZAR 1,200)");
+  expect(screen.getByTestId('analysis-total')).toHaveTextContent('≈ NT$21,300');
+});
+
+it('offers one currency when there are no rates at all, but not for a currency the bank never lists', () => {
+  const none = (currency: string) => mixed({ conversion: conversion({ converted_count: 0, oldest_rate_date: null, newest_rate_date: null, unconverted: { count: 3, by_currency: [{ currency, amount: '5000' }] } }) });
+  showMain(none('JPY'));
+  expect(screen.getByText('現在拿不到匯率，請稍後再試')).toBeVisible();
+  expect(screen.queryByTestId('analysis-total')).not.toBeInTheDocument();
+  expect(query('改看單一幣別')).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'all', currency: 'TWD' });
+  expect(screen.getByRole('combobox', { name: '幣別' })).toHaveValue('CONVERTED');
+  cleanup();
+  showMain(none('KWD'));
+  expect(screen.getByTestId('analysis-total')).toBeVisible();
+});
+
+it('remembers converting like a currency, and hides it without a main currency', async () => {
+  const yen = mixed({ conversion: undefined, currency: 'JPY' });
+  showMain(yen, { period: 'month', scope: 'all', currency: 'JPY' });
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: '幣別' }), 'CONVERTED');
+  expect(window.localStorage.getItem(`mimic.analysis.currency.${id(9)}`)).toBe('CONVERTED');
+  expect(calls.push).toHaveBeenCalledWith('/app/analysis?period=month&anchor=2026-12-01&scope=all&currency=CONVERTED', { scroll: false });
+  cleanup();
+  showMain(yen);
+  expect(calls.replace).toHaveBeenCalledWith('/app/analysis?period=month&scope=all&prefer=CONVERTED', { scroll: false });
+  cleanup(); calls.replace.mockReset();
+  showMain(mixed());
+  expect(calls.replace).not.toHaveBeenCalled();
+  cleanup();
+  show(yen);
+  expect(calls.replace).not.toHaveBeenCalled();
+  expect(screen.queryByRole('option', { name: /換算/ })).not.toBeInTheDocument();
+});
+
+it('lists converted entries in their own currency, with the converted amount beside it', () => {
+  const entry = { kind: 'PERSONAL' as const, space_id: id(4), occurred_on: '2026-12-03', correction_id: null, total_minor: null };
+  showMain(mixed(), { period: 'month', scope: 'all', currency: 'CONVERTED', category: id(1) }, { category: { id: id(1), name: '飲食' }, currency: 'TWD', truncated: false, conversion: conversion(), entries: [
+    { ...entry, expense_id: id(5), title: '拉麵', amount_minor: '1000', currency: 'JPY', converted_minor: '20010' },
+    { ...entry, expense_id: id(6), title: '便當', amount_minor: '12000', currency: 'TWD', converted_minor: null }] });
+  expect(screen.getByRole('link', { name: /拉麵/ }).textContent).toMatch(/1,000 ≈ \$200\.10$/);
+  expect(screen.getByRole('link', { name: /便當/ })).toHaveTextContent(/便當 \$120$/);
+  expect(query('週')).toMatchObject({ prefer: 'CONVERTED' });
+});

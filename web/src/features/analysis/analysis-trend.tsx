@@ -4,10 +4,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { resolveLocale } from '@/i18n/config';
 import type { Analysis } from '@/shared/api/analysis-contracts';
-import { useFormatMoney } from '@/shared/i18n/format';
 import type { TrendPeriod } from './analysis-categories';
 import { barShare, shortAmount } from './analysis-format';
 import { entranceDelay } from './analysis-insights';
+import { useAnalysisMoney } from './analysis-money';
 import { stackParts, type Part } from './category-colors';
 import { ChartTip, useChartTip } from './chart-tip';
 
@@ -28,9 +28,8 @@ export function TrendChart({ data, periods, nameOf }: { data: Analysis; periods:
   const t = useTranslations('analysis');
   const common = useTranslations('common');
   const locale = resolveLocale(useLocale());
-  const formatMoney = useFormatMoney();
   const { chart, shown, on } = useChartTip<HTMLOListElement>();
-  const money = (minor: string) => formatMoney(minor, data.currency);
+  const money = useAnalysisMoney(data);
   const tallest = data.trend.reduce((max, item) => BigInt(item.amount_minor) > max ? BigInt(item.amount_minor) : max, zero);
   return <>
     <p className="analysis-hidden">{t('trendSummary', { title: t(`trend.${data.period}`), items: data.trend.map((item, index) =>

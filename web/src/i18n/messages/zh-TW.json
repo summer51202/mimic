@@ -209,7 +209,9 @@
     "signout": "登出",
     "expired": "登入已過期，請重新登入後再試。",
     "service": "服務暫時無法使用，咪咪庫已保留你的修改。",
-    "profileTitle": "個人資料"
+    "profileTitle": "個人資料",
+    "mainCurrency": "我的主要幣別",
+    "mainCurrencyHint": "分析頁換算總額時用這個幣別"
   },
   "routeState": {
     "forbidden": {
@@ -1267,6 +1269,12 @@
       "shared": "共同分攤"
     },
     "currency": "幣別",
+    "currencyConverted": "全部換算成 {currency}（約）",
+    "approx": "約 {amount}",
+    "conversionNote": "外幣依每筆支出當天的臺灣銀行牌告匯率換算，僅供參考",
+    "unconverted": "另有 {count} 筆無法換算，沒有算進去",
+    "ratesUnavailable": "現在拿不到匯率，請稍後再試",
+    "backToOne": "改看單一幣別",
     "spent": {
       "week": "這週花了",
       "month": "這個月花了",

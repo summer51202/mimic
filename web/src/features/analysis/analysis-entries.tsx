@@ -19,16 +19,15 @@ export function EntryList({ data, onOpen }: { data: AnalysisEntries; onOpen: () 
   const t = useTranslations('analysis.entries');
   const formatMoney = useFormatMoney();
   const formatDay = useFormatDay();
-  const money = (minor: string) => formatMoney(minor, data.currency);
   if (!data.entries.length) return <p>{t('empty')}</p>;
   return <>
-    <ul className="analysis-entries">{data.entries.map(entry => <li key={entry.correction_id ?? entry.expense_id}>
+    <ul className="analysis-entries">{data.entries.map(entry => { const money = (minor: string) => formatMoney(minor, entry.currency ?? data.currency); return <li key={entry.correction_id ?? entry.expense_id}>
       <Link href={entryHref(entry)} prefetch={false} onClick={onOpen}>
         <span><time dateTime={entry.occurred_on}>{formatDay(entry.occurred_on)}</time>
           {entry.kind === 'SHARED' && <>{' '}<span className="analysis-badge">{t(entry.correction_id ? 'correction' : 'shared')}</span></>}</span>
-        <span className="analysis-line"><b>{entry.title}</b>{' '}<strong>{money(entry.amount_minor)}</strong></span>
+        <span className="analysis-line"><b>{entry.title}</b>{' '}<span className="analysis-line__amount"><strong>{money(entry.amount_minor)}</strong>{entry.converted_minor && <>{' '}<small>{'≈ '}{formatMoney(entry.converted_minor, data.currency)}</small></>}</span></span>
         {entry.total_minor !== null && <small>{t(entry.correction_id ? 'correctionShare' : 'share', { amount: money(entry.amount_minor), total: money(entry.total_minor) })}</small>}
-      </Link></li>)}</ul>
+      </Link></li>; })}</ul>
     {data.truncated && <p>{t('limit', { count: data.entries.length })}</p>}
   </>;
 }

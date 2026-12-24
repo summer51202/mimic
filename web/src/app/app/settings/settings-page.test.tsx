@@ -4,6 +4,7 @@ import { render } from '@/test/render-with-intl';
 import SettingsPage from './page';
 
 vi.mock('@/features/settings/settings-queries', () => ({ getSettingsProfile: vi.fn().mockResolvedValue({}) }));
+vi.mock('@/shared/api/money-preferences', () => ({ readMainCurrency: vi.fn().mockResolvedValue('TWD') }));
 vi.mock('@/features/settings/settings-form', () => ({ SettingsForm: () => <form aria-label="settings form" /> }));
 afterEach(cleanup);
 

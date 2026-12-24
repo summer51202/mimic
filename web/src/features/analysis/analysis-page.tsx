@@ -12,9 +12,10 @@ import { PixelDialog } from '@/shared/ui/pixel-dialog';
 import { SpendingCalendar } from './analysis-calendar';
 import { CategoryList, type TrendPeriod } from './analysis-categories';
 import { EntryList } from './analysis-entries';
+import { ratesUnavailable, useAnalysisMoney } from './analysis-money';
 import { compare, comparedDays, dailyAverage, periodLabel, trendLabel, weekRange } from './analysis-format';
 import { summarizePeriod } from './analysis-insights';
-import { analysisHref, honoursCurrency, nextDay, type AnalysisParams } from './analysis-params';
+import { analysisHref, CONVERTED, honoursCurrency, nextDay, type AnalysisParams } from './analysis-params';
 import { TrendChart } from './analysis-trend';
 import { stackParts } from './category-colors';
 import { readCurrency, rememberCurrency } from './currency-memory';
@@ -27,8 +28,8 @@ const sum = (values: string[]) => values.reduce((total, value) => total + BigInt
 let openedEntry = false;
 const noSubscription = () => () => undefined;
 
-export function AnalysisPage({ data, entries, params, userId = null, names = {} }: {
-  data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams; userId?: string | null; names?: Readonly<Record<string, string>>;
+export function AnalysisPage({ data, entries, params, userId = null, names = {}, mainCurrency = null }: {
+  data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams; userId?: string | null; names?: Readonly<Record<string, string>>; mainCurrency?: string | null;
 }) {
   const t = useTranslations('analysis');
   const common = useTranslations('common');
@@ -40,16 +41,18 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {} 
     openedEntry = false;
     router.refresh();
   }, [router]);
-  const { period, scope, currency, range, summary } = data;
+  const { period, scope, currency, range, summary, conversion } = data;
+  /** What the menu shows as chosen. */
+  const choice = conversion ? CONVERTED : currency;
   const { current } = range;
-  const money = (minor: string) => formatMoney(minor, currency);
+  const money = useAnalysisMoney(data);
   const remembered = useSyncExternalStore(noSubscription, () => readCurrency(userId), () => null);
   const prefer = params.prefer ?? remembered ?? undefined;
   const here: AnalysisParams = { period, anchor: range.start, scope, currency: params.currency, prefer };
   // Another period may have nothing in the picked currency, so there it is a preference.
   const elsewhere: AnalysisParams = { ...here, currency: undefined, prefer: params.currency ?? prefer };
   // The server cannot see the remembered currency: an address without one is completed here.
-  const wanted = !params.currency && !params.prefer && remembered && remembered !== currency
+  const wanted = !params.currency && !params.prefer && remembered && remembered !== choice && (remembered !== CONVERTED || mainCurrency)
     && honoursCurrency(data.currency_counts, remembered) ? remembered : null;
   const completed = wanted ? analysisHref({ ...params, prefer: wanted }) : null;
   useEffect(() => { if (completed) router.replace(completed, { scroll: false }); }, [completed, router]);
@@ -64,8 +67,9 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {} 
   const parts = stackParts(data.categories.map(line => ({ ...line, amount: BigInt(line.personal_minor) + BigInt(line.shared_minor) })));
   const nameOf = (id: string | null) => (id && (data.categories.find(line => line.category_id === id)?.name ?? names[id])) || t('other');
   // Changes are told in whole units, as on the total; a smaller one is told exactly.
-  const whole = (minor: string) => { const { difference } = compare(minor, '0', currency, locale); return money(difference === '0' ? minor : difference); };
-  const insight = summarizePeriod(data);
+  const whole = (minor: string) => { const { difference } = compare(minor, '0', currency, locale); return formatMoney(difference === '0' ? minor : difference, currency); };
+  const unavailable = ratesUnavailable(data);
+  const insight = unavailable ? null : summarizePeriod(data);
   const changes = insight?.up && insight.down
     ? t('summary.upDown', { before, up: insight.up.name, upAmount: whole(insight.up.amount), down: insight.down.name, downAmount: whole(insight.down.amount) })
     : insight?.up ? t('summary.up', { before, up: insight.up.name, upAmount: whole(insight.up.amount) })
@@ -89,19 +93,27 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {} 
         <div className="analysis-choices" role="group" aria-label={t('scope.label')}>{scopes.map(item =>
           <Link className="pixel-choice" key={item} href={analysisHref({ ...here, scope: item })} prefetch={false} scroll={false}
             aria-current={item === scope ? 'true' : undefined}>{t(`scope.${item}`)}</Link>)}</div>
-        {data.currencies.length > 1 && <select className="pixel-field__input" aria-label={t('currency')} value={currency}
+        {data.currencies.length > 1 && <select className="pixel-field__input" aria-label={t('currency')} value={choice}
           onChange={event => {
             rememberCurrency(userId, event.target.value);
             router.push(analysisHref({ ...here, currency: event.target.value }), { scroll: false });
           }}>
+          {(conversion || mainCurrency) && <option value={CONVERTED}>{t('currencyConverted', { currency: conversion ? currency : mainCurrency! })}</option>}
           {data.currencies.map(item => <option key={item}>{item}</option>)}</select>}
       </div>
     </div>
     {/* A new key replays the entrance and folds the open category when the period, scope or currency changes. */}
-    <Fragment key={[period, range.start, scope, currency].join()}>
+    {unavailable ? <section className="mimic-card analysis-card">
+      <p role="status">{t('ratesUnavailable')}</p>
+      <Link className="pixel-button" data-emphasis="secondary" data-focus-ring="visible" href={analysisHref({ ...here, currency: [...data.currency_counts].sort((a, b) => b.count - a.count)[0].currency })} prefetch={false} scroll={false}>{t('backToOne')}</Link>
+    </section> : <>
+    <Fragment key={[period, range.start, scope, choice].join()}>
     <section className="mimic-card analysis-card analysis-summary" aria-labelledby="analysis-spent">
       <h2 id="analysis-spent">{t(`spent.${current ? period : 'past'}`)}</h2>
       <strong className="analysis-total" data-testid="analysis-total">{money(summary.total)}</strong>
+      {conversion && <p className="analysis-basis">{t('conversionNote')}</p>}
+      {conversion && conversion.unconverted.count > 0 && <p className="analysis-basis" data-testid="analysis-unconverted">{t('unconverted', { count: conversion.unconverted.count })}{locale === 'en' ? ' (' : '\uFF08'}{
+        conversion.unconverted.by_currency.map(item => formatMoney(item.amount, item.currency)).join(common('listSeparator'))}{locale === 'en' ? ')' : '\uFF09'}</p>}
       <p className="analysis-compare" data-testid="analysis-compare">{total.direction === 'same' ? t('same', { before })
         : total.rate ? t(`${total.direction}Rate`, { before, amount: money(total.difference), rate: total.rate })
           : t(total.direction, { before, amount: money(total.difference) })}</p>
@@ -145,6 +157,7 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {} 
       <ul className="analysis-rows">{data.pools.map(pool => <li key={pool.space_id}><span>{pool.name}</span><span>{money(pool.amount_minor)}</span></li>)}</ul>
     </section>}
     {data.deduped_count > 0 && <p className="analysis-note">{t('deduped', { count: data.deduped_count })}</p>}
+    </>}
     <PixelDialog open={entries !== null} className="analysis-dialog" closeLabel={common('close')} onClose={() => router.replace(analysisHref(here), { scroll: false })}
       title={entries ? t('entries.title', { category: entries.category.name, period: label }) : ''}>
       {entries && <EntryList data={entries} onOpen={() => { openedEntry = true; }} />}

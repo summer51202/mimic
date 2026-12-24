@@ -5,6 +5,12 @@ const uuid = z.string().uuid();
 const signed = z.string().regex(/^(0|-?[1-9]\d*)$/);
 const systemKey = z.string().nullable();
 const count = z.number().int().nonnegative().safe();
+/** Only with `currency=CONVERTED`: what the numbers rest on, and what is not in them. */
+const conversion = z.object({
+  approximate: z.literal(true), main_currency: currencySchema, source: z.literal('BOT'), converted_count: count,
+  unconverted: z.object({ count, by_currency: z.array(z.object({ currency: currencySchema, amount: signed }).strict()) }).strict(),
+  oldest_rate_date: z.iso.date().nullable(), newest_rate_date: z.iso.date().nullable(),
+}).strict().optional();
 export const analysisPeriodSchema = z.enum(['week', 'month', 'year']);
 export const analysisScopeSchema = z.enum(['all', 'personal', 'shared']);
 /** The answer to `detail=2`. */
@@ -21,13 +27,15 @@ export const analysisSchema = z.object({
   days: z.array(z.object({ date: z.iso.date(), amount_minor: signed, count }).strict()).max(31),
   places: z.array(z.object({ name: z.string().min(1), count, amount_minor: signed, has_shared: z.boolean() }).strict()).max(5),
   pools: z.array(z.object({ space_id: uuid, name: z.string().min(1), amount_minor: signed }).strict()),
-  deduped_count: count,
+  deduped_count: count, conversion,
 }).strict();
 export const analysisEntriesSchema = z.object({
-  category: z.object({ id: uuid, name: z.string().min(1) }).strict(), currency: currencySchema, truncated: z.boolean(),
+  category: z.object({ id: uuid, name: z.string().min(1) }).strict(), currency: currencySchema, truncated: z.boolean(), conversion,
   entries: z.array(z.object({
     kind: z.enum(['PERSONAL', 'SHARED']), space_id: uuid, expense_id: uuid, correction_id: uuid.nullable(), occurred_on: z.iso.date(),
     title: z.string().min(1), amount_minor: signed, total_minor: signed.nullable(),
+    // Converted lists only: the entry's own currency, and the amount in the main one where there is a rate.
+    currency: currencySchema.optional(), converted_minor: signed.nullable().optional(),
   }).strict()),
 }).strict();
 export type AnalysisPeriod = z.infer<typeof analysisPeriodSchema>;

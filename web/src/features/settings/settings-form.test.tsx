@@ -35,6 +35,31 @@ afterEach(() => {
 beforeEach(() => appFetchMock.mockReset());
 
 describe("SettingsForm", () => {
+  it("saves the main currency with the profile, and only when it changed", async () => {
+    const user = userEvent.setup();
+    appFetchMock.mockResolvedValue({ data: profile });
+    render(<SettingsForm profile={profile} mainCurrency="TWD" />);
+    const select = screen.getByRole("combobox", { name: "我的主要幣別" });
+    expect(select).toHaveValue("TWD");
+    expect(select).toHaveAccessibleDescription("分析頁換算總額時用這個幣別");
+    expect(within(select).getAllByRole("option")).toHaveLength(20);
+    expect(within(select).getByRole("option", { name: /\(JPY\)$/ })).toHaveTextContent(/^日圓 \(JPY\)$/);
+
+    await user.click(screen.getByRole("button", { name: "儲存變更" }));
+    await waitFor(() => expect(profileNotice()).toHaveTextContent("已儲存個人資料。"));
+    expect(appFetchMock).toHaveBeenCalledTimes(1);
+
+    await user.selectOptions(select, "JPY");
+    await user.click(screen.getByRole("button", { name: "儲存變更" }));
+    await waitFor(() => expect(appFetchMock).toHaveBeenCalledTimes(3));
+    expect(appFetchMock).toHaveBeenLastCalledWith("/api/app/me/preferences/money", { body: JSON.stringify({ main_currency: "JPY" }), method: "PATCH" });
+  });
+
+  it("offers no main currency when it could not be read", () => {
+    render(<SettingsForm profile={profile} />);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
   it("shows immutable account identity and only edits display name", () => {
     render(<SettingsForm profile={profile} />);
 
