@@ -97,7 +97,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones', '20261216000100_import_batches', '20261222000100_import_text_ai_usage']);
+    expect(names.slice(names.indexOf('20261125000100_user_avatar_class') + 1)).toEqual(['20261201000100_milestones', '20261216000100_import_batches', '20261222000100_import_text_ai_usage', '20261225000100_exchange_rates']);
   });
 
   // Phase milestones (spec §4.1). The backfill must never queue a celebration: every backfilled recipient
@@ -125,7 +125,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261201000100_milestones') + 1)).toEqual(['20261216000100_import_batches', '20261222000100_import_text_ai_usage']);
+    expect(names.slice(names.indexOf('20261201000100_milestones') + 1)).toEqual(['20261216000100_import_batches', '20261222000100_import_text_ai_usage', '20261225000100_exchange_rates']);
   });
 
   // Import P1 (docs/superpowers/specs/2026-12-15-phase-import-p1-design.md §8). Only adds: a table, an enum, a
@@ -142,7 +142,7 @@ describe('Prisma migration contracts', () => {
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
     // Only later phases' migrations follow it, so it was not edited after deployment.
-    expect(names.slice(names.indexOf('20261216000100_import_batches') + 1)).toEqual(['20261222000100_import_text_ai_usage']);
+    expect(names.slice(names.indexOf('20261216000100_import_batches') + 1)).toEqual(['20261222000100_import_text_ai_usage', '20261225000100_exchange_rates']);
   });
 
   // Import P2 (docs/superpowers/specs/2026-12-22-phase-import-p2-design.md §6.4). Only adds an enum value and a table.
@@ -155,7 +155,22 @@ describe('Prisma migration contracts', () => {
     expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);
     const names = readdirSync(__dirname, { withFileTypes: true })
       .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-    expect(names.at(-1)).toBe('20261222000100_import_text_ai_usage');
+    // Only later phases' migrations follow it, so it was not edited after deployment.
+    expect(names.slice(names.indexOf('20261222000100_import_text_ai_usage') + 1)).toEqual(['20261225000100_exchange_rates']);
+  });
+
+  // Analysis totals in one currency (docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md §2, §4).
+  it('adds exchange rates and a main currency without touching existing rows', () => {
+    const migration = readFileSync(join(__dirname, '20261225000100_exchange_rates', 'migration.sql'), 'utf8').replace(/\r\n/g, '\n');
+    const statements = migration.split('\n').filter(line => line && !line.trimStart().startsWith('--')).join('\n');
+    expect(statements).toContain(`ALTER TABLE "User" ADD COLUMN "main_currency" CHAR(3) NOT NULL DEFAULT 'TWD';`);
+    expect(statements).toContain('"twd_per_unit" DECIMAL(18,8) NOT NULL');
+    expect(statements).toContain('CONSTRAINT "exchange_rates_pkey" PRIMARY KEY ("rate_date","currency")');
+    expect(statements).toContain('CONSTRAINT "exchange_rate_days_pkey" PRIMARY KEY ("rate_date")');
+    expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);
+    const names = readdirSync(__dirname, { withFileTypes: true })
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    expect(names.at(-1)).toBe('20261225000100_exchange_rates');
   });
   // Phase 2I-2S. Railway databases are built only by `prisma migrate deploy`, so system taxonomy must come
   // from migrations, not from prisma/seed.ts. NEVER edit a deployed taxonomy migration: when the catalog in

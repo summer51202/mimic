@@ -5,9 +5,12 @@ import { FinancialSpacesService } from '../financial-spaces/financial-spaces.ser
 import { parseExpenseDate } from '../expense-records/expense-values';
 import { resolveCanonical } from '../taxonomy/taxonomy-policy';
 import { localizedTermName, resolveUserLocale } from '../taxonomy/term-locale';
-import { AnalysisEntriesQueryDto, AnalysisOverviewQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
-import { AnalysisPeriod, analysisRange, AnalysisRange, AnalysisScope } from './analysis-period';
-import { AggregateRow, currencyCounts, DayRow, defaultCurrency, EntryKind, everyDay, summarize, TitleRow, topPlaces, trendCategories } from './analysis-summary';
+import { isMoneyCurrency } from '../exchange-rates/currencies';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { AnalysisEntriesQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
+import { aggregateRows, convert, convertAll, CONVERTED, dayRows, describeConversion, EntryRow, PoolRow, titleRows } from './analysis-conversion';
+import { AnalysisPeriod, analysisRange, AnalysisRange, AnalysisScope, periodStart } from './analysis-period';
+import { AggregateRow, currencyCounts, DayRow, defaultCurrency, EntryKind, everyDay, inScope, summarize, TitleRow, topPlaces, trendCategories } from './analysis-summary';
 
 type Tx = Prisma.TransactionClient;
 type Books = Awaited<ReturnType<AnalysisService['books']>>;
@@ -17,9 +20,11 @@ const EARLIEST = '1900-01-01';
 /** Spending analysis (docs/superpowers/specs/2026-12-23-phase-analysis-design.md). Reads only, and only the reader's own share. */
 @Injectable()
 export class AnalysisService {
-  constructor(private readonly prisma: PrismaService, private readonly spaces: FinancialSpacesService) {}
+  constructor(private readonly prisma: PrismaService, private readonly spaces: FinancialSpacesService,
+    private readonly rates: ExchangeRatesService) {}
 
-  overview(actorId: string, query: AnalysisOverviewQueryDto) {
+  overview(actorId: string, query: AnalysisQueryDto) {
+    if (query.currency === CONVERTED) return this.converted(actorId, query);
     return this.read(async tx => {
       const scope = query.scope ?? 'all';
       const books = await this.books(tx, actorId);
@@ -31,9 +36,7 @@ export class AnalysisService {
           COALESCE(SUM(e.amount) FILTER (WHERE e.occurred_on <= ${range.previousEnd}::date), 0)::text AS compared
         FROM entries e JOIN financial_spaces s ON s.id = e.space_id GROUP BY 1, 2, 3, 4`);
       const currency = this.currency(query.currency, books) ?? defaultCurrency(rows, range.start, books.currencies);
-      const locale = query.locale ?? await resolveUserLocale(tx, actorId);
-      const terms = await this.terms(tx, actorId, books);
-      const [places, pools, deduped] = await Promise.all([
+      const [places, pools] = await Promise.all([
         tx.$queryRaw<TitleRow[]>(Prisma.sql`
           WITH entries AS (${this.entriesSql(actorId, books, range.start, range.endExclusive)})
           SELECT e.kind, e.title, SUM(e.amount)::text AS amount, COUNT(*) FILTER (WHERE e.correction_id IS NULL)::int AS count,
@@ -41,36 +44,102 @@ export class AnalysisService {
           FROM entries e JOIN financial_spaces s ON s.id = e.space_id
           WHERE s.currency = ${currency} ${this.scopeSql(scope)} GROUP BY 1, 2`),
         this.pools(tx, actorId, books, range, currency),
-        scope === 'personal' ? 0 : tx.expenseRecord.count({ where: {
-          spaceId: { in: books.shared.filter(space => space.currency === currency).map(space => space.id) }, status: 'ACTIVE',
-          occurredOn: { gte: new Date(range.start), lt: new Date(range.endExclusive) },
-          sharedAllocations: { some: { userId: actorId, amountMinor: { gt: 0 } } },
-          personalReferences: { some: { ownerUserId: actorId, status: 'ACTIVE' } },
-        } }),
       ]);
-      const base = {
-        period: query.period as AnalysisPeriod, scope, currency, currencies: books.currencies,
-        range: { start: range.start, end: range.end, days_elapsed: range.daysElapsed, current: range.current, today: books.today },
-        previous_range: { start: range.previousStart, end: range.previousEnd },
-        currency_counts: currencyCounts(rows, range.start, books.currencies),
-        ...summarize(rows, range, scope, currency, id => {
-          const canonical = resolveCanonical(id, terms);
-          return { id: canonical, name: localizedTermName(terms.get(canonical)!, locale) };
-        }),
-        places: topPlaces(places), pools, deduped_count: deduped,
-      };
-      if (query.detail !== '2') return base;
-      const systemKey = (id: string) => terms.get(id)!.systemKey;
-      const split = trendCategories(rows, range, scope, currency, id => {
-        const canonical = resolveCanonical(id, terms);
-        return { id: canonical, systemKey: systemKey(canonical) };
-      });
-      return { ...base,
-        categories: base.categories.map(line => ({ ...line, system_key: systemKey(line.category_id) })),
-        trend: base.trend.map((item, index) => ({ ...item, categories: split[index] })),
-        days: query.period === 'year' ? [] : everyDay(await this.days(tx, actorId, books, range, scope, currency), range),
-      };
+      return this.present(tx, actorId, query, books, range, { currency, rows, places, pools,
+        counts: currencyCounts(rows, range.start, books.currencies), shared: books.shared.filter(space => space.currency === currency),
+        days: () => this.days(tx, actorId, books, range, scope, currency) });
     });
+  }
+
+  /**
+   * Everything in the reader's main currency, each entry by the rate of its own day (spec 2026-12-25). Only this answer is
+   * converted: nothing converted is ever stored. Entries without a rate stay out of every number and are listed instead.
+   */
+  private async converted(actorId: string, query: AnalysisQueryDto) {
+    if (query.detail !== '2') throw new BadRequestException('ANALYSIS_CURRENCY_INVALID');
+    const scope = query.scope ?? 'all';
+    // Outside the reading transaction: asking the bank may take seconds.
+    const wanted = await this.read(async tx => {
+      const books = await this.books(tx, actorId); const main = await this.mainCurrency(tx, actorId, books);
+      const range = this.range(query, books.today);
+      const [entries, pools] = await Promise.all([
+        tx.$queryRaw<Array<{ currency: string; day: string }>>(Prisma.sql`
+          WITH entries AS (${this.entriesSql(actorId, books, range.trend[0], range.endExclusive)})
+          SELECT DISTINCT s.currency, to_char(e.occurred_on, 'YYYY-MM-DD') AS day FROM entries e JOIN financial_spaces s ON s.id = e.space_id
+          WHERE s.currency <> ${main}`),
+        this.poolRows(tx, actorId, books, range),
+      ]);
+      return { main, groups: [...range.trend].reverse().map(start => [...entries.filter(row => periodStart(query.period, row.day) === start),
+        ...start === range.start ? pools : []]) };
+    });
+    await this.rates.ensure(wanted.groups, wanted.main);
+    return this.read(async tx => {
+      const books = await this.books(tx, actorId); const main = await this.mainCurrency(tx, actorId, books);
+      const range = this.range(query, books.today);
+      const [book, entries, contributions] = await Promise.all([
+        this.rates.book(tx, range.trend[0], range.end),
+        tx.$queryRaw<EntryRow[]>(Prisma.sql`
+          WITH entries AS (${this.entriesSql(actorId, books, range.trend[0], range.endExclusive)})
+          SELECT e.kind, s.currency, to_char(e.occurred_on, 'YYYY-MM-DD') AS day, e.category_id, e.title, e.amount::text AS amount, e.correction_id IS NOT NULL AS correction
+          FROM entries e JOIN financial_spaces s ON s.id = e.space_id`),
+        this.poolRows(tx, actorId, books, range),
+      ]);
+      const all = convertAll(entries, main, book); const pooled = convertAll(contributions, main, book);
+      const shown = all.filter(row => row.day >= range.start && inScope(scope, row.kind));
+      const originals = aggregateRows(entries.map(row => ({ ...row, minor: BigInt(row.amount) })), query.period, range);
+      const paid = new Map<string, bigint>();
+      for (const row of pooled) if (row.minor !== null) paid.set(row.space_id, (paid.get(row.space_id) ?? 0n) + row.minor);
+      const answer = await this.present(tx, actorId, query, books, range, { currency: main, rows: aggregateRows(all, query.period, range, main),
+        places: titleRows(shown), counts: currencyCounts(originals, range.start, books.currencies), shared: books.shared, days: async () => dayRows(shown),
+        pools: books.pooled.filter(space => space.status !== 'ARCHIVED' || contributions.some(row => row.space_id === space.id))
+          .map(space => ({ space_id: space.id, name: space.name, amount_minor: (paid.get(space.id) ?? 0n).toString() })) });
+      return { ...answer, conversion: describeConversion([...shown, ...pooled], main) };
+    });
+  }
+
+  /** The answer both ways of reading share. `days` is only asked for when they are part of it. */
+  private async present(tx: Tx, actorId: string, query: AnalysisQueryDto, books: Books, range: AnalysisRange, data: {
+    currency: string; rows: AggregateRow[]; places: TitleRow[]; pools: Array<{ space_id: string; name: string; amount_minor: string }>;
+    counts: ReturnType<typeof currencyCounts>; shared: Books['shared']; days: () => Promise<DayRow[]>;
+  }) {
+    const scope = query.scope ?? 'all'; const { currency, rows } = data;
+    const locale = query.locale ?? await resolveUserLocale(tx, actorId);
+    const terms = await this.terms(tx, actorId, books);
+    const deduped = scope === 'personal' ? 0 : await tx.expenseRecord.count({ where: {
+      spaceId: { in: data.shared.map(space => space.id) }, status: 'ACTIVE',
+      occurredOn: { gte: new Date(range.start), lt: new Date(range.endExclusive) },
+      sharedAllocations: { some: { userId: actorId, amountMinor: { gt: 0 } } },
+      personalReferences: { some: { ownerUserId: actorId, status: 'ACTIVE' } },
+    } });
+    const base = {
+      period: query.period as AnalysisPeriod, scope, currency, currencies: books.currencies,
+      range: { start: range.start, end: range.end, days_elapsed: range.daysElapsed, current: range.current, today: books.today },
+      previous_range: { start: range.previousStart, end: range.previousEnd },
+      currency_counts: data.counts,
+      ...summarize(rows, range, scope, currency, id => {
+        const canonical = resolveCanonical(id, terms);
+        return { id: canonical, name: localizedTermName(terms.get(canonical)!, locale) };
+      }),
+      places: topPlaces(data.places), pools: data.pools, deduped_count: deduped,
+    };
+    if (query.detail !== '2') return base;
+    const systemKey = (id: string) => terms.get(id)!.systemKey;
+    const split = trendCategories(rows, range, scope, currency, id => {
+      const canonical = resolveCanonical(id, terms);
+      return { id: canonical, systemKey: systemKey(canonical) };
+    });
+    return { ...base,
+      categories: base.categories.map(line => ({ ...line, system_key: systemKey(line.category_id) })),
+      trend: base.trend.map((item, index) => ({ ...item, categories: split[index] })),
+      days: query.period === 'year' ? [] : everyDay(await data.days(), range),
+    };
+  }
+
+  /** Converting is offered with two currencies or more, and only to a currency the bank lists. */
+  private async mainCurrency(tx: Tx, actorId: string, books: Books) {
+    const { mainCurrency } = await tx.user.findUniqueOrThrow({ where: { id: actorId }, select: { mainCurrency: true } });
+    if (books.currencies.length < 2 || !isMoneyCurrency(mainCurrency)) throw new BadRequestException('ANALYSIS_CURRENCY_INVALID');
+    return mainCurrency;
   }
 
   private days(tx: Tx, actorId: string, books: Books, range: AnalysisRange, scope: AnalysisScope, currency: string) {
@@ -82,7 +151,9 @@ export class AnalysisService {
   }
 
   async entries(actorId: string, query: AnalysisEntriesQueryDto) {
-    const currency = query.currency ?? (await this.overview(actorId, query)).currency;
+    const converted = query.currency === CONVERTED;
+    if (converted && query.detail !== '2') throw new BadRequestException('ANALYSIS_CURRENCY_INVALID');
+    const currency = converted ? null : query.currency ?? (await this.overview(actorId, query)).currency;
     return this.read(async tx => {
       const books = await this.books(tx, actorId);
       const range = this.range(query, books.today);
@@ -91,18 +162,25 @@ export class AnalysisService {
       if (!selected || selected.kind !== 'CATEGORY') throw new NotFoundException('TAXONOMY_NOT_FOUND');
       const canonical = resolveCanonical(selected.id, terms);
       const ids = [...terms.keys()].filter(id => resolveCanonical(id, terms) === canonical);
-      this.currency(query.currency, books);
-      const rows = await tx.$queryRaw<Array<{ kind: EntryKind; space_id: string; expense_id: string; correction_id: string | null;
+      if (!converted) this.currency(query.currency, books);
+      const main = converted ? await this.mainCurrency(tx, actorId, books) : null;
+      const found = await tx.$queryRaw<Array<{ currency: string; kind: EntryKind; space_id: string; expense_id: string; correction_id: string | null;
         occurred_on: string; title: string; amount_minor: string; total_minor: string | null }>>(Prisma.sql`
         WITH entries AS (${this.entriesSql(actorId, books, range.start, range.endExclusive)})
-        SELECT e.kind, e.space_id, e.expense_id, e.correction_id, to_char(e.occurred_on, 'YYYY-MM-DD') AS occurred_on, e.title,
+        SELECT s.currency, e.kind, e.space_id, e.expense_id, e.correction_id, to_char(e.occurred_on, 'YYYY-MM-DD') AS occurred_on, e.title,
           e.amount::text AS amount_minor, e.total::text AS total_minor
         FROM entries e JOIN financial_spaces s ON s.id = e.space_id
-        WHERE s.currency = ${currency} AND e.category_id = ANY(${ids}::uuid[]) ${this.scopeSql(query.scope ?? 'all')}
+        WHERE ${currency === null ? Prisma.sql`TRUE` : Prisma.sql`s.currency = ${currency}`} AND e.category_id = ANY(${ids}::uuid[]) ${this.scopeSql(query.scope ?? 'all')}
         ORDER BY e.occurred_on DESC, e.expense_id DESC, e.correction_id DESC NULLS LAST LIMIT ${ANALYSIS_ENTRY_LIMIT + 1}`);
       const locale = query.locale ?? await resolveUserLocale(tx, actorId);
-      return { category: { id: canonical, name: localizedTermName(terms.get(canonical)!, locale) }, currency,
-        entries: rows.slice(0, ANALYSIS_ENTRY_LIMIT), truncated: rows.length > ANALYSIS_ENTRY_LIMIT };
+      const category = { id: canonical, name: localizedTermName(terms.get(canonical)!, locale) };
+      const rows = found.slice(0, ANALYSIS_ENTRY_LIMIT); const truncated = found.length > ANALYSIS_ENTRY_LIMIT;
+      if (main === null) return { category, currency, entries: rows.map(({ currency: _own, ...row }) => row), truncated };
+      // Stored rates only: the list explains numbers that are on the page already.
+      const book = await this.rates.book(tx, range.start, range.end);
+      const items = rows.map(row => { const amount = { currency: row.currency, day: row.occurred_on, amount: row.amount_minor }; return { row, ...amount, ...convert(amount, main, book) }; });
+      return { category, currency: main, truncated, conversion: describeConversion(items, main),
+        entries: items.map(({ row, minor, rate }) => ({ ...row, converted_minor: rate && minor !== null ? minor.toString() : null })) };
     });
   }
 
@@ -184,21 +262,30 @@ export class AnalysisService {
   private async pools(tx: Tx, actorId: string, books: Books, range: AnalysisRange, currency: string) {
     const pools = books.pooled.filter(space => space.currency === currency);
     if (!pools.length) return [];
-    const ids = pools.map(space => space.id);
     const rows = await tx.$queryRaw<Array<{ space_id: string; amount: string }>>(Prisma.sql`
-      SELECT space_id, SUM(amount)::text AS amount FROM (
-        SELECT c.space_id, c.amount_minor AS amount FROM pooled_contributions c
+      SELECT space_id, SUM(amount)::text AS amount FROM (${this.paidSql(actorId, pools.map(space => space.id), range)}) paid GROUP BY space_id`);
+    const paid = new Map(rows.map(row => [row.space_id, row.amount]));
+    return pools.filter(space => space.status !== 'ARCHIVED' || paid.has(space.id))
+      .map(space => ({ space_id: space.id, name: space.name, amount_minor: paid.get(space.id) ?? '0' }));
+  }
+
+  private paidSql(actorId: string, ids: string[], range: AnalysisRange) {
+    return Prisma.sql`
+        SELECT c.space_id, o.due_on AS paid_on, c.amount_minor AS amount FROM pooled_contributions c
         JOIN pooled_contribution_occurrences o ON o.id = c.occurrence_id
         WHERE c.space_id = ANY(${ids}::uuid[]) AND c.participant_user_id = ${actorId}::uuid
           AND o.due_on >= ${range.start}::date AND o.due_on < ${range.endExclusive}::date
         UNION ALL
-        SELECT x.space_id, x.amount_minor FROM pooled_corrections x
+        SELECT x.space_id, x.occurred_on, x.amount_minor FROM pooled_corrections x
         JOIN pooled_contributions c ON c.id = x.source_id AND c.participant_user_id = ${actorId}::uuid
         WHERE x.space_id = ANY(${ids}::uuid[]) AND x.source_kind = 'CONTRIBUTION'
-          AND x.occurred_on >= ${range.start}::date AND x.occurred_on < ${range.endExclusive}::date
-      ) paid GROUP BY space_id`);
-    const paid = new Map(rows.map(row => [row.space_id, row.amount]));
-    return pools.filter(space => space.status !== 'ARCHIVED' || paid.has(space.id))
-      .map(space => ({ space_id: space.id, name: space.name, amount_minor: paid.get(space.id) ?? '0' }));
+          AND x.occurred_on >= ${range.start}::date AND x.occurred_on < ${range.endExclusive}::date`;
+  }
+
+  /** What `pools` adds up, one line per contribution or correction, for every fund. */
+  private poolRows(tx: Tx, actorId: string, books: Books, range: AnalysisRange) {
+    return tx.$queryRaw<PoolRow[]>(Prisma.sql`
+      SELECT p.space_id, s.currency, to_char(p.paid_on, 'YYYY-MM-DD') AS day, p.amount::text AS amount
+      FROM (${this.paidSql(actorId, books.pooled.map(space => space.id), range)}) p JOIN financial_spaces s ON s.id = p.space_id`);
   }
 }

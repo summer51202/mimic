@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Patch, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard, RequestUser } from '../auth/jwt-auth.guard';
 import { toAvatarClass } from './avatar-class';
+import { MoneyPreferencesDto } from './dto/money-preferences.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { UsersService } from './users.service';
 
@@ -27,6 +28,20 @@ export class UsersController {
     @Body() dto: UpdateMeDto,
   ) {
     return this.updateCurrentUser(user, dto);
+  }
+
+  /** Its own endpoint: an open web checks the shape of `GET /me` strictly, so nothing can be added there. */
+  @Get('me/preferences/money')
+  async moneyPreferences(@CurrentUser() user: RequestUser) {
+    const currentUser = await this.usersService.findById(user.userId);
+    if (!currentUser) throw new NotFoundException('USER_NOT_FOUND');
+    return { data: { main_currency: currentUser.mainCurrency } };
+  }
+
+  @Patch('me/preferences/money')
+  async updateMoneyPreferences(@CurrentUser() user: RequestUser, @Body() dto: MoneyPreferencesDto) {
+    const updatedUser = await this.usersService.updateProfile(user.userId, { mainCurrency: dto.main_currency });
+    return { data: { main_currency: updatedUser.mainCurrency } };
   }
 
   private async updateCurrentUser(
