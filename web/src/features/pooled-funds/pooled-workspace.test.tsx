@@ -7,7 +7,7 @@ import type { PooledWorkspaceData } from './pooled-queries';
 import { PooledWorkspace } from './pooled-workspace';
 
 const { replaceMock } = vi.hoisted(() => ({ replaceMock: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: replaceMock }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: replaceMock }), useSearchParams: () => new URLSearchParams('quick=1') }));
 vi.mock('@/shared/api/app-fetch', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/app-fetch')>()), appFetch: vi.fn(),
 }));

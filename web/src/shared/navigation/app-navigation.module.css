@@ -119,6 +119,20 @@
   white-space: nowrap;
 }
 
+/* On the smallest phones a label may take a second line; the icons stay level. */
+@media (max-width: 360px) {
+  .navigation[data-variant="mobile"] .link {
+    height: 100%;
+    justify-content: flex-start;
+  }
+
+  .navigation[data-variant="mobile"] .label {
+    line-height: 1;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 .navigation[data-variant="desktop"] .label {
   font-size: 0.95rem;
   overflow-wrap: anywhere;

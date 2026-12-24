@@ -43,6 +43,8 @@ async function api<T>(session: Session, path: string, body?: object, method = bo
 
 async function personalFixture(context: BrowserContext, info: TestInfo) {
   const session = await signInWithApiSession(context, uniqueAccounts(info).owner);
+  // Answered before: the avatar question would cover the scene.
+  await api(session, "/me", { avatar_prompt_dismissed: true }, "PATCH");
   const space = await api<Space>(session, "/me/spaces", { name: "日常帳本", mode: "PERSONAL_EXPENSES" });
   const root = `/spaces/${space.id}/personal-expenses`;
   const input = (title: string, occurred_on = space.opened_on) => ({
@@ -130,6 +132,8 @@ test.describe("with the Phase 2H API", () => {
       const response = await submitted;
       expect(response.ok()).toBe(true);
       const { data: { reference } } = await response.json();
+      // Home remembers the context shown last (the group), so ask for the personal one.
+      await context.addCookies([{ name: "mimic_home_context", value: "personal", url: baseURL! }]);
       await expectLedger(page, true);
       expect(await readKey(page)).toBe(keyFor(reference));
     } finally {

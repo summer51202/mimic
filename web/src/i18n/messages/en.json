@@ -1293,8 +1293,6 @@
     "countValue": "{count}",
     "sourceAmount": "{source} {amount}",
     "categories": "Categories",
-    "comparedTo": "vs. previous period",
-    "comparedToSame": "vs. same days before",
     "delta": {
       "more": "{amount} more",
       "less": "{amount} less",
@@ -1316,6 +1314,28 @@
     "pools": "Pooled funds",
     "poolsNote": "What you paid into funds in this period. Everyone records how a fund is spent together, so it is not part of the spending above.",
     "deduped": "{count, plural, one {# shared expense is} other {# shared expenses are}} also linked in your chests and counted only once here.",
+    "summary": {
+      "top": "Most went to {category}.",
+      "upDown": "{up} is up {upAmount} from {before}; {down} is down {downAmount}.",
+      "up": "{up} is up {upAmount} from {before}.",
+      "down": "{down} is down {downAmount} from {before}."
+    },
+    "previousMark": "Line = {before}",
+    "expand": {
+      "average": "{title} · average {amount}",
+      "details": "See entries →"
+    },
+    "days": {
+      "month": "Day by day",
+      "week": "This week, day by day",
+      "fewer": "Less",
+      "more": "More",
+      "active": "Spent on {days} of {elapsed, plural, one {# day} other {# days}}",
+      "cell": "{date}: {amount}",
+      "none": "{date}: nothing spent",
+      "future": "{date}: not yet"
+    },
+    "other": "Other",
     "entries": {
       "title": "{category} · {period}",
       "shared": "Shared",

@@ -3,17 +3,22 @@ import { currencySchema } from './domain-contracts';
 
 const uuid = z.string().uuid();
 const signed = z.string().regex(/^(0|-?[1-9]\d*)$/);
+const systemKey = z.string().nullable();
 const count = z.number().int().nonnegative().safe();
 export const analysisPeriodSchema = z.enum(['week', 'month', 'year']);
 export const analysisScopeSchema = z.enum(['all', 'personal', 'shared']);
+/** The answer to `detail=2`. */
 export const analysisSchema = z.object({
   period: analysisPeriodSchema, scope: analysisScopeSchema, currency: currencySchema, currencies: z.array(currencySchema),
   range: z.object({ start: z.iso.date(), end: z.iso.date(), days_elapsed: z.number().int().positive(), current: z.boolean(), today: z.iso.date() }).strict(),
   previous_range: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
   currency_counts: z.array(z.object({ currency: currencySchema, count }).strict()),
   summary: z.object({ total: signed, personal: signed, shared: signed, previous_total: signed, count }).strict(),
-  categories: z.array(z.object({ category_id: uuid, name: z.string().min(1), personal_minor: signed, shared_minor: signed, previous_minor: signed }).strict()),
-  trend: z.array(z.object({ start: z.iso.date(), amount_minor: signed }).strict()).length(6),
+  categories: z.array(z.object({ category_id: uuid, name: z.string().min(1), personal_minor: signed, shared_minor: signed, previous_minor: signed, system_key: systemKey }).strict()),
+  trend: z.array(z.object({ start: z.iso.date(), amount_minor: signed,
+    categories: z.array(z.object({ category_id: uuid, system_key: systemKey, amount_minor: signed }).strict()) }).strict()).length(6),
+  // Every day of a week or a month, the days to come too; empty for a year.
+  days: z.array(z.object({ date: z.iso.date(), amount_minor: signed, count }).strict()).max(31),
   places: z.array(z.object({ name: z.string().min(1), count, amount_minor: signed, has_shared: z.boolean() }).strict()).max(5),
   pools: z.array(z.object({ space_id: uuid, name: z.string().min(1), amount_minor: signed }).strict()),
   deduped_count: count,

@@ -19,10 +19,12 @@ function overview(change: Partial<Analysis> = {}): Analysis {
     previous_range: { start: '2026-11-01', end: '2026-11-23' }, currency_counts: [{ currency: 'TWD', count: 41 }],
     summary: { total: '2130000', personal: '1430000', shared: '700000', previous_total: '2000000', count: 41 },
     categories: [
-      { category_id: id(1), name: '飲食', personal_minor: '700000', shared_minor: '300000', previous_minor: '900000' },
-      { category_id: id(2), name: '交通', personal_minor: '500000', shared_minor: '0', previous_minor: '500000' },
+      { category_id: id(1), name: '飲食', personal_minor: '700000', shared_minor: '300000', previous_minor: '900000', system_key: 'category.food' },
+      { category_id: id(2), name: '交通', personal_minor: '500000', shared_minor: '0', previous_minor: '500000', system_key: 'category.transportation' },
     ],
-    trend: ['07', '08', '09', '10', '11', '12'].map((month, index) => ({ start: `2026-${month}-01`, amount_minor: String(index * 400000) })),
+    trend: ['07', '08', '09', '10', '11', '12'].map((month, index) => ({ start: `2026-${month}-01`, amount_minor: String(index * 400000), categories: index ? [
+      { category_id: id(1), system_key: 'category.food', amount_minor: String(index * 300000) }, { category_id: id(2), system_key: null, amount_minor: String(index * 100000) }] : [] })),
+    days: Array.from({ length: 31 }, (_, index) => ({ date: `2026-12-${String(index + 1).padStart(2, '0')}`, amount_minor: index < 4 ? String((index + 1) * 10000) : '0', count: index < 4 ? 1 : 0 })),
     places: [{ name: '全聯', count: 6, amount_minor: '320000', has_shared: false }, { name: '家樂福', count: 2, amount_minor: '180000', has_shared: true }],
     pools: [{ space_id: id(3), name: '蜜月基金', amount_minor: '500000' }], deduped_count: 3, ...change });
 }
@@ -119,14 +121,14 @@ it('says once that nothing was recorded, and still shows the trend', () => {
 
 it('reads the trend as text, with short numbers for the eye only', () => {
   show();
-  expect(document.querySelector('.analysis-trend')).toHaveAttribute('aria-hidden', 'true');
   expect(document.querySelector('.analysis-trend')).toHaveTextContent('12月至今20k');
   expect(document.querySelector('.analysis-hidden')).toHaveTextContent(/12月至今 .*20,000/);
 });
 
 it('opens a category as a list of its records, and closes it out of the address', async () => {
   show();
-  expect(query(/飲食/)).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'all', category: id(1) });
+  await userEvent.click(screen.getByRole('button', { name: /^飲食/ }));
+  expect(query(/看明細/)).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'all', category: id(1) });
   cleanup();
   const entry = { occurred_on: '2026-12-03', correction_id: null, total_minor: null };
   show(overview(), { category: { id: id(1), name: '飲食' }, currency: 'TWD', truncated: false, entries: [
@@ -156,4 +158,77 @@ it('reads the page again after an entry was opened from it', async () => {
   cleanup();
   show(open, entries);
   expect(calls.refresh).toHaveBeenCalledTimes(1);
+});
+
+it('says what was spent most on and what changed, and nothing for an empty period', () => {
+  show();
+  expect(screen.getByTestId('analysis-insight')).toHaveTextContent('花最多的是飲食。飲食比上個月同期（1–23 日）多 $1,000。');
+  cleanup();
+  const [food, ride] = overview().categories;
+  show(overview({ categories: [food, { ...ride, previous_minor: '700000' }] }), null, undefined, 'en');
+  expect(screen.getByTestId('analysis-insight')).toHaveTextContent('Most went to 飲食. 飲食 is up NT$1,000 from the same days last month (1–23); 交通 is down NT$2,000.');
+  cleanup();
+  show(overview({ summary: { total: '0', personal: '0', shared: '0', previous_total: '0', count: 0 }, categories: [] }));
+  expect(screen.queryByTestId('analysis-insight')).not.toBeInTheDocument();
+});
+
+it('marks where the period before was, and opens one category at a time', async () => {
+  show();
+  expect(screen.getByText('黑線＝上個月同期（1–23 日）')).toBeVisible();
+  // The longest amount of either period fills the bar.
+  expect([...document.querySelectorAll<HTMLElement>('.analysis-bar__previous')].map(mark => mark.style.left)).toEqual(['90%', '50%']);
+  const [food, ride] = [/^飲食/, /^交通/].map(name => screen.getByRole('button', { name }));
+  await userEvent.click(food);
+  expect(food).toHaveAttribute('aria-expanded', 'true');
+  const panel = document.getElementById(food.getAttribute('aria-controls')!)!;
+  expect(panel).toHaveTextContent('最近 6 個月・平均 $7,500');
+  expect(panel.querySelectorAll('.analysis-history li')).toHaveLength(6);
+  await userEvent.click(ride);
+  expect(food).toHaveAttribute('aria-expanded', 'false');
+  expect(panel).not.toBeVisible();
+  expect(screen.getAllByRole('link', { name: /看明細/ })).toHaveLength(1);
+  await userEvent.click(ride);
+  expect(screen.queryByRole('link', { name: /看明細/ })).not.toBeInTheDocument();
+});
+
+it('stacks each trend bar by category and names its parts on focus', async () => {
+  render(<AnalysisPage data={overview()} entries={null} params={{ period: 'month', scope: 'all' }} names={{ [id(1)]: '飲食' }} />);
+  const last = screen.getByRole('button', { name: '12月至今 $20,000、飲食 $15,000、其他 $5,000' });
+  expect([...last.querySelectorAll<HTMLElement>('.analysis-stack span')].map(part => part.style.background)).toEqual(['rgb(224, 116, 43)', 'rgb(168, 155, 138)']);
+  expect(last.closest('li')).toHaveAttribute('data-running', 'true');
+  await userEvent.hover(last);
+  expect(document.querySelector('.analysis-tip')).toHaveTextContent('12月至今 $20,000飲食 $15,000其他 $5,000');
+  await userEvent.keyboard('{Escape}');
+  expect(document.querySelector('.analysis-tip')).toBeNull();
+  await userEvent.click(last);
+  expect(document.querySelector('.analysis-tip')).not.toBeNull();
+  await userEvent.click(screen.getByRole('heading', { level: 1 }));
+  expect(document.querySelector('.analysis-tip')).toBeNull();
+});
+
+it('draws a day per cell, darker with more spending, that the arrow keys walk', async () => {
+  show();
+  expect(screen.getByText('23 天裡有 4 天有支出')).toBeVisible();
+  const cells = [...document.querySelectorAll<HTMLButtonElement>('.analysis-day button')];
+  expect(cells).toHaveLength(31);
+  expect(cells.slice(0, 5).map(cell => cell.dataset.level)).toEqual(['1', '2', '3', '4', '0']);
+  // 1 December 2026 is a Tuesday: second column from Monday, third from Sunday.
+  expect(cells[0].parentElement!.style.gridColumnStart).toBe('2');
+  expect(cells[0]).toHaveAccessibleName('12/1（週二）：$100');
+  expect(cells[22]).toHaveAttribute('aria-current', 'date');
+  expect(cells[23]).toHaveAttribute('data-future', 'true');
+  expect(cells.filter(cell => cell.tabIndex === 0)).toEqual([cells[22]]);
+  cells[22].focus();
+  await userEvent.keyboard('{ArrowUp}{ArrowLeft}');
+  expect(cells[14]).toHaveFocus();
+  expect(cells.filter(cell => cell.tabIndex === 0)).toEqual([cells[14]]);
+  expect(document.querySelector('.analysis-tip')).toHaveTextContent(/沒有支出/);
+  await userEvent.keyboard('{Home}{ArrowLeft}');
+  expect(cells[0]).toHaveFocus();
+  cleanup();
+  show(overview(), null, undefined, 'en');
+  expect(document.querySelector<HTMLElement>('.analysis-day')!.style.gridColumnStart).toBe('3');
+  cleanup();
+  show(overview({ period: 'year', days: [] }));
+  expect(document.querySelector('.analysis-days')).toBeNull();
 });

@@ -101,6 +101,45 @@ describe('spending analysis', () => {
     await entries(`${base}&category_id=${food}`, 1, 404);
   });
 
+  it('adds the parts of every number with detail=2, and nothing without it', async () => {
+    const own = await chest(); const shared = await groupChest(); const yen = await chest(0, 'JPY');
+    await expense(own, '2024-01-31', 700, food); await expense(own, '2024-02-01', 2000, food); await expense(own, '2024-02-01', 300, dining);
+    await expense(own, '2024-02-29', 3000, dining); await expense(own, '2023-11-05', 40, transport); await expense(yen, '2024-02-03', 99, food);
+    await expense(shared, '2024-02-15', 1000, groupFood, 'Dinner', [400, 600]);
+    const parts = (lines: Array<{ amount_minor: string }>) => lines.reduce((sum, line) => sum + BigInt(line.amount_minor), 0n).toString();
+    for (const scope of ['all', 'personal', 'shared']) for (const period of ['week', 'month', 'year']) {
+      const query = `period=${period}&anchor=2024-02-15&currency=TWD&scope=${scope}`;
+      const plain = await overview(query); const detail = await overview(`${query}&detail=2`);
+      expect(Object.keys(plain).sort()).toEqual(['categories', 'currencies', 'currency', 'currency_counts', 'deduped_count', 'period', 'places', 'pools',
+        'previous_range', 'range', 'scope', 'summary', 'trend']);
+      for (const line of plain.categories) expect(Object.keys(line).sort()).toEqual(['category_id', 'name', 'personal_minor', 'previous_minor', 'shared_minor']);
+      for (const item of plain.trend) expect(Object.keys(item).sort()).toEqual(['amount_minor', 'start']);
+      // Taking the new fields away gives the old answer, key for key.
+      const { days, ...rest } = detail;
+      expect({ ...rest, categories: rest.categories.map(({ system_key: _key, ...line }: { system_key: string | null }) => line),
+        trend: rest.trend.map(({ categories: _parts, ...item }: { categories: unknown }) => item) }).toEqual(plain);
+      for (const item of detail.trend) expect(parts(item.categories)).toBe(item.amount_minor);
+      expect(days).toHaveLength({ week: 7, month: 29, year: 0 }[period]!);
+      if (period !== 'year') {
+        expect(parts(days)).toBe(plain.summary.total);
+        expect(days.reduce((sum: number, item: { count: number }) => sum + item.count, 0)).toBe(plain.summary.count);
+        expect([days[0].date, days.at(-1).date]).toEqual([plain.range.start, plain.range.end]);
+      }
+    }
+    const month = await overview('period=month&anchor=2024-02-15&currency=TWD&detail=2');
+    const system = await f.prisma.taxonomyTerm.findUniqueOrThrow({ where: { id: dining } });
+    const keys = Object.fromEntries(month.categories.map((line: { category_id: string; system_key: string | null }) => [line.category_id, line.system_key]));
+    expect(keys).toEqual({ [dining]: system.systemKey, [food]: null, [groupFood]: null });
+    expect(month.trend[5].categories[0]).toEqual({ category_id: dining, system_key: system.systemKey, amount_minor: '3300' });
+    expect(month.trend[2].categories).toEqual([{ category_id: transport, system_key: null, amount_minor: '40' }]);
+    expect(month.days[0]).toEqual({ date: '2024-02-01', amount_minor: '2300', count: 2 });
+    expect(month.days[14]).toEqual({ date: '2024-02-15', amount_minor: '400', count: 1 });
+    // The days to come are listed as well.
+    const now = await overview('period=month&detail=2');
+    expect(now.days).toHaveLength(Number(now.range.end.slice(8)));
+    await overview('period=month&detail=1', 0, 400); await entries(`period=month&detail=2&category_id=${food}`, 0, 400);
+  });
+
   it('keeps currencies apart and counts archived chests', async () => {
     const own = await chest(); const yen = await chest(0, 'JPY');
     await expense(own, '2024-02-02', 20000, food); await expense(yen, '2024-02-02', 5000, food);
@@ -140,6 +179,9 @@ describe('spending analysis', () => {
     // Six weeks always hold both days, whatever weekday the test runs on.
     const total = (await overview(`period=week&scope=shared`)).trend.reduce((sum: bigint, item: { amount_minor: string }) => sum + BigInt(item.amount_minor), 0n);
     expect(total).toBe(100n);
+    // The correction is on its own day, with its sign, and is not a record of its own.
+    const { days } = await overview(`period=month&anchor=${c.today}&scope=shared&detail=2`);
+    expect(days.find((item: { date: string }) => item.date === c.today)).toEqual({ date: c.today, amount_minor: '-300', count: 0 });
     const list = await entries(`period=week&anchor=${c.today}&scope=shared&currency=TWD&category_id=${record.category_id}`);
     expect(list.entries[0]).toMatchObject({ occurred_on: c.today, expense_id: record.id, amount_minor: '-300', total_minor: '-300', correction_id: expect.any(String) });
   });

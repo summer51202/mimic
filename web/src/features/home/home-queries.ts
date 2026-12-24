@@ -3,12 +3,16 @@ import { z } from 'zod';
 import { authenticatedServerApi } from '@/shared/api/authenticated-server-api';
 import { ApiError } from '@/shared/api/errors';
 import { homeResponseSchema, taskCenterSchema } from '@/shared/api/home-contracts';
+import { loadCategoryNames } from '@/shared/i18n/taxonomy-locale';
 import { isAvatarClass, type AvatarClass } from '@/shared/avatar/avatar-classes';
 
 export async function loadHome(groupId?: string) {
   if (groupId && !z.string().uuid().safeParse(groupId).success) throw new ApiError(404, 'GROUP_NOT_FOUND');
   const path = groupId ? `/home?group_id=${encodeURIComponent(groupId)}` : '/home';
-  return homeResponseSchema.parse(await authenticatedServerApi(path, { method: 'GET' }));
+  const [home, names] = await Promise.all([authenticatedServerApi(path, { method: 'GET' }).then(value => homeResponseSchema.parse(value)), loadCategoryNames()]);
+  // `/home` names categories in the account's language; the page follows the interface language.
+  return { ...home, cards: home.cards.map(card => 'recent_categories' in card
+    ? { ...card, recent_categories: card.recent_categories.map(item => ({ ...item, category_name: names[item.category_id] ?? item.category_name })) } : card) };
 }
 
 export async function loadTasks() {

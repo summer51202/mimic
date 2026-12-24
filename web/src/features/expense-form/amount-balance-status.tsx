@@ -2,7 +2,8 @@
 import { useTranslations } from 'next-intl';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
-import { amountBalance, minorToMajorString } from './amount-balance';
+import { minorToInput } from '@/shared/finance/minor-to-input';
+import { amountBalance } from './amount-balance';
 
 /** Live remaining/over/exact line for a block of amount fields, with a one-click fill when exactly one field is empty. */
 export function AmountBalanceStatus({ total, values, ids, currency, nameFor, disabled = false, onFill }: {
@@ -20,7 +21,7 @@ export function AmountBalanceStatus({ total, values, ids, currency, nameFor, dis
         : balance.state === 'OVER' ? t('balanceOver', { amount }) : t('balanceExact'))}
     </p>
     {fillId && balance && <PixelButton type="button" emphasis="secondary" disabled={disabled}
-      onClick={() => onFill(fillId, minorToMajorString(balance.differenceMinor, currency))}>
+      onClick={() => onFill(fillId, minorToInput(balance.differenceMinor, currency))}>
       {t('fillRemaining', { amount, name: nameFor(fillId) })}
     </PixelButton>}
   </div>;

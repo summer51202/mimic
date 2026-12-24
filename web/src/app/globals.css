@@ -549,6 +549,12 @@ input[type="radio"]:focus-visible {
   border: 0;
 }
 .board .board-entry { min-width: 0; flex: 1; }
+/* On the narrowest phones a long action goes under its row instead of breaking into three lines. */
+@media (max-width: 22.5rem) {
+  .board .pooled-ledger > li { flex-wrap: wrap; }
+  .board .pooled-ledger > li > div { flex: 1 1 9rem; min-width: 0; }
+  .board .pooled-ledger > li > :is(.pixel-button, .mimic-text-button) { margin-inline-start: auto; }
+}
 .board .settlement-trail > li:not(:last-child),
 .board .pooled-ledger > li:not(:last-child) { border-bottom: 2px dashed var(--mimic-color-board-rule); }
 .summary-notebook strong[data-testid] { white-space: nowrap; font-variant-numeric: tabular-nums; }

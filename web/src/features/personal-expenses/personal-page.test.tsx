@@ -7,7 +7,7 @@ import { PersonalPage } from './personal-page';
 import type { PersonalPageData } from './personal-queries';
 const calls = vi.hoisted(() => ({ request: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock('@/shared/api/app-fetch', async original => ({ ...await original<object>(), appFetch: calls.request }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: calls.push, refresh: calls.refresh }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: calls.push, refresh: calls.refresh }), useSearchParams: () => new URLSearchParams('quick=1') }));
 beforeEach(() => { calls.request.mockReset(); calls.push.mockReset(); calls.refresh.mockReset(); });
 afterEach(cleanup);
 it('offers a usable personal box without requiring a group', async () => {

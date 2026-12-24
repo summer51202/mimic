@@ -15,6 +15,7 @@ describe('text rows as candidates', () => {
     expect(one({ flags: ['AMOUNT_UNVERIFIED'] })).toMatchObject({ checked: false, flags: ['amountUnverified'] });
     expect(hasError(one({ flags: ['AMOUNT_UNVERIFIED'] }))).toBe(false);
     expect(one({ flags: ['REFUND_OR_INCOME'] }).checked).toBe(false);
+    expect(one({ flags: ['CURRENCY_MISMATCH'] })).toMatchObject({ checked: false, flags: ['currency'] });
     expect(one({ duplicate_of: { occurred_on: '2026-12-22', title: '木盒', amount_minor: '30000' } })).toMatchObject({ checked: false, flags: ['existingDuplicate'] });
   });
   it('blocks rows without a usable amount or date', () => {

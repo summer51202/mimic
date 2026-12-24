@@ -1,6 +1,5 @@
 "use client";
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
@@ -12,6 +11,7 @@ import { useFormatMoney } from '@/shared/i18n/format';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
+import { useQuickRequest } from '@/shared/navigation/use-quick-request';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -30,9 +30,9 @@ import { CorrectionForm } from '../shared-settlements/correction-form';
 import { SharedLifecyclePanel } from '../shared-settlements/shared-lifecycle-panel';
 import { PersonalReferenceForm } from './personal-reference-form';
 
-export function SharedWorkspace({ initial, quick = false, task }: { initial: SharedWorkspaceData; quick?: boolean; task?: string }) {
+export function SharedWorkspace({ initial, quick: requested = false, task }: { initial: SharedWorkspaceData; quick?: boolean; task?: string }) {
   const t = useTranslations();
-  const router = useRouter();
+  const quick = useQuickRequest(requested);
   const [data, setData] = useState(initial);
   const [dialog, setDialog] = useState<'expense' | 'delete' | 'correction' | 'reference' | null>(
     quick && initial.space.status === 'ACTIVE' ? 'expense' : null,
@@ -65,7 +65,7 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
   const formatMoney = useFormatMoney();
   const money = (minor: string) => formatMoney(minor, space.currency);
   function closeExpense() {
-    if (!editing) clearQuickExpense(router);
+    if (!editing) clearQuickExpense();
     setDialog(null); setEditing(undefined);
   }
   const lockKind = (record: SharedExpense | undefined) => {

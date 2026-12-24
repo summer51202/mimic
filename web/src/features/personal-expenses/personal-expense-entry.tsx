@@ -56,7 +56,7 @@ export function PersonalExpenseEntry({ startWithText, remaining, aiLimit, onUsed
       && <PixelButton key="review" emphasis="primary" type="button" onClick={() => openReview(result.rows, text, setError)}>{t('toReview')}</PixelButton>}
     renderFilled={(filled: Filled) => <>
       <p>{t('filled')}</p>
-      {filled.notes.map(key => <p key={key}>{t(key)}</p>)}
+      {filled.notes.map(key => <p key={key}>{key === 'currency' ? p('review.flag.currency') : t(key)}</p>)}
       {filled.duplicate && <p>{filled.duplicate.today ? t('duplicateToday') : t('duplicateOn', { date: formatDay(filled.duplicate.date) })}</p>}
     </>}
     renderForm={slot => <PersonalExpenseForm {...form} {...slot} />} />;

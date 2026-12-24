@@ -20,8 +20,9 @@ function withoutDates(text: string): string {
   return text
     .replace(/\d{2,4}[-/.]\d{1,2}[-/.]\d{1,2}/g, ' ')
     .replace(/(?<![\d/])\d{1,2}\/\d{1,2}(?![\d/])/g, ' ')
-    .replace(/\d{1,4}\s*年/g, ' ').replace(/\d{1,2}\s*月(?:\s*\d{1,2}\s*[日號号]?)?/g, ' ')
-    .replace(/\d{1,2}\s*[日號号]/g, ' ')
+    // "50 日圓" is an amount, not the 50th.
+    .replace(/\d{1,4}\s*年/g, ' ').replace(/\d{1,2}\s*月(?:\s*\d{1,2}(?!\d)(?!\s*日[圓圆幣币])\s*[日號号]?)?/g, ' ')
+    .replace(/\d{1,2}\s*(?:日(?![圓圆幣币])|[號号])/g, ' ')
     .replace(/\d{1,2}:\d{2}/g, ' ')
     .replace(/7-(?:11|eleven)/gi, ' ');
 }
@@ -52,11 +53,14 @@ function readRun(tokens: string[]): number | null {
   return Number(value.toPrecision(15));
 }
 
-export function numbersInText(text: string): Set<string> {
-  const found = new Set<string>();
-  const source = withoutDates(text.normalize('NFKC'));
+interface NumberRun { keys: Set<string>; start: number; end: number }
+
+function numberRuns(source: string): NumberRun[] {
+  const runs: NumberRun[] = [];
   for (const match of source.matchAll(RUN)) {
     const tokens = match[0].match(TOKEN) ?? [];
+    const found = new Set<string>();
+    runs.push({ keys: found, start: match.index, end: match.index + match[0].length });
     const after = source.slice(match.index + match[0].length);
     const arabic = tokens.filter(token => /^\d/.test(token));
     for (const token of arabic) {
@@ -77,6 +81,39 @@ export function numbersInText(text: string): Set<string> {
     const value = readRun(tokens);
     if (value !== null) found.add(amountKey(value));
   }
-  found.delete('0');
+  for (const run of runs) run.keys.delete('0');
+  return runs.filter(run => run.keys.size);
+}
+
+export function numbersInText(text: string): Set<string> {
+  return new Set(numberRuns(withoutDates(text.normalize('NFKC'))).flatMap(run => [...run.keys]));
+}
+
+/** Fix round 5: the currency words that name one currency. 元, 塊, $ and ¥ do not. Longer words first. */
+const CURRENCY_WORDS: ReadonlyArray<readonly [string, string]> = [
+  ['TWD', '新台幣|新臺幣|台幣|臺幣|TWD|NT\\$'], ['USD', '美金|美元|USD|US\\$'], ['JPY', '日圓|日幣|円|JPY'], ['EUR', '歐元|EUR|€'],
+  ['CNY', '人民幣|RMB|CNY'], ['HKD', '港幣|HKD'], ['KRW', '韓元|KRW'],
+];
+const ANY_CURRENCY = CURRENCY_WORDS.map(([, words]) => words).join('|');
+// Letters on either side make it another word; "50美金" and "5 塊美金" are both read.
+const CURRENCY_AFTER = new RegExp(`^(?:\\s*k(?![a-z]))?\\s*(?:元|塊|块)?\\s*(${ANY_CURRENCY})(?![a-z])`, 'iu');
+const CURRENCY_BEFORE = new RegExp(`(?<![a-z])(${ANY_CURRENCY})\\s*[:：]?\\s*\\$?\\s*$`, 'iu');
+const currencyCode = (word: string) => CURRENCY_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, 'iu').test(word))![0];
+
+/**
+ * For each amount key, the currency written beside it at each place it occurs, in text order; null where none is written.
+ * A word between two numbers belongs to the one before it ("5 USD 100"), unless that one already has its own.
+ */
+export function currenciesInText(text: string): Map<string, Array<string | null>> {
+  const source = withoutDates(text.normalize('NFKC'));
+  const found = new Map<string, Array<string | null>>();
+  let taken = 0;
+  for (const run of numberRuns(source)) {
+    const before = CURRENCY_BEFORE.exec(source.slice(taken, run.start));
+    const after = before ? null : CURRENCY_AFTER.exec(source.slice(run.end));
+    if (after) taken = run.end + after[0].length; else taken = run.end;
+    const word = before?.[1] ?? after?.[1];
+    for (const key of run.keys) found.set(key, [...found.get(key) ?? [], word ? currencyCode(word) : null]);
+  }
   return found;
 }

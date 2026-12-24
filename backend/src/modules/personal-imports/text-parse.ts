@@ -1,5 +1,5 @@
 import { parseExpenseDate } from '../expense-records/expense-values';
-import { amountKey, numbersInText } from './text-numbers';
+import { amountKey, currenciesInText, numbersInText } from './text-numbers';
 
 /**
  * Import P2 (spec §3, §5): the prompts, the answer schemas and the checks on the answer. Pure functions. The model only
@@ -10,7 +10,7 @@ export const TEXT_TITLE_MAX = 200;
 
 export interface CategoryChoice { id: string; name: string }
 export type TextFlag = 'AMOUNT_MISSING' | 'AMOUNT_PRECISION' | 'AMOUNT_UNVERIFIED' | 'DATE_ASSUMED' | 'DATE_INVALID' | 'DATE_FUTURE'
-  | 'REFUND_OR_INCOME' | 'TITLE_MISSING';
+  | 'REFUND_OR_INCOME' | 'TITLE_MISSING' | 'CURRENCY_MISMATCH';
 export interface TextEntry {
   title: string; amount_parts: number[]; date: string; date_stated: boolean; category_id: string | null; is_refund_or_income: boolean;
 }
@@ -126,6 +126,12 @@ const MAX_MINOR = 9223372036854775807n;
 
 export function buildTextRows(entries: TextEntry[], input: { text: string; today: string; currency: string }): TextRow[] {
   const numbers = numbersInText(input.text);
+  const currencies = currenciesInText(input.text);
+  // The same number twice in the text: the first entry with it takes the first place, the next one the next.
+  const currencyOf = (part: number) => {
+    const places = currencies.get(amountKey(part));
+    return (places && places.length > 1 ? places.shift() : places?.[0]) ?? null;
+  };
   const digits = currencyDigits(input.currency);
   return entries.map((entry, index): TextRow => {
     const flags: TextFlag[] = [];
@@ -141,6 +147,8 @@ export function buildTextRows(entries: TextEntry[], input: { text: string; today
       else { amountMinor = total.toString(); amountPartsMinor = (parts as bigint[]).map(String); }
     }
     if (entry.amount_parts.some(part => !numbers.has(amountKey(part)))) flags.push('AMOUNT_UNVERIFIED');
+    // Every part is looked up, so that each takes its own place in the text. Nothing is converted.
+    if (entry.amount_parts.map(currencyOf).some(code => code !== null && code !== input.currency)) flags.push('CURRENCY_MISMATCH');
     let occurredOn: string | null = input.today;
     if (!entry.date_stated) flags.push('DATE_ASSUMED');
     else {

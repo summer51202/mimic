@@ -52,6 +52,33 @@ export function summarize(rows: readonly AggregateRow[], range: AnalysisRange, s
   };
 }
 
+export interface TrendCategory { category_id: string; system_key: string | null; amount_minor: string }
+/** `detail=2`: every trend amount split by category, largest first. Categories that come to zero are left out, so the parts still add up. */
+export function trendCategories(rows: readonly AggregateRow[], range: AnalysisRange, scope: AnalysisScope, currency: string,
+  category: (id: string) => { id: string; systemKey: string | null }): TrendCategory[][] {
+  const buckets = new Map(range.trend.map(start => [start, new Map<string, { systemKey: string | null; amount: bigint }>()]));
+  for (const row of rows) {
+    const bucket = buckets.get(row.bucket);
+    if (!bucket || row.currency !== currency || !inScope(scope, row.kind)) continue;
+    const { id, systemKey } = category(row.category_id);
+    bucket.set(id, { systemKey, amount: (bucket.get(id)?.amount ?? 0n) + BigInt(row.amount) });
+  }
+  return range.trend.map(start => [...buckets.get(start)!].filter(([, line]) => line.amount !== 0n)
+    .sort(([a, x], [b, y]) => descending(x.amount, y.amount) || a.localeCompare(b))
+    .map(([category_id, line]) => ({ category_id, system_key: line.systemKey, amount_minor: line.amount.toString() })));
+}
+
+export interface DayRow { day: string; amount: string; count: number }
+/** `detail=2`: one line for every day of the period, days still to come included. */
+export function everyDay(rows: readonly DayRow[], range: AnalysisRange) {
+  const byDay = new Map(rows.map(row => [row.day, row])); const days = [];
+  for (let at = Date.parse(range.start); at < Date.parse(range.endExclusive); at += 86_400_000) {
+    const date = new Date(at).toISOString().slice(0, 10); const row = byDay.get(date);
+    days.push({ date, amount_minor: row?.amount ?? '0', count: row?.count ?? 0 });
+  }
+  return days;
+}
+
 /** Groups titles the way the import does (branch suffixes dropped) and names a group by its most used title. */
 export function topPlaces(rows: readonly TitleRow[], limit = 5) {
   const groups = new Map<string, { amount: bigint; count: number; shared: boolean; titles: Map<string, { count: number; last: string }> }>();

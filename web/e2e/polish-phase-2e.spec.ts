@@ -7,6 +7,8 @@ const viewports = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 const iconRoot = "/pixel-ui/v1/icons/install-warm/";
 const light = ["rgb(236, 227, 211)", "rgb(90, 78, 68)", "rgb(138, 124, 108)"] as const;
 const dark = ["rgb(58, 44, 36)", "rgb(188, 155, 101)", "rgb(183, 149, 86)"] as const;
+const lightStripe = "rgb(226, 215, 196)";
+const darkStripe = "rgb(51, 38, 31)";
 const api = process.env.MIMIC_API_BASE_URL;
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
@@ -29,6 +31,19 @@ async function expectDisabledStyle(control: Locator, colors: typeof light | type
   await expect(control).toHaveCSS("box-shadow", "none");
   await expect(control).toHaveCSS("opacity", "1");
   await expect(control).toHaveCSS("cursor", "not-allowed");
+}
+
+/** A pixel button paints its outline (::before) and its face (::after); the box itself stays empty. */
+async function expectDisabledPixelButton(control: Locator, [surface, text, edge]: typeof light | typeof dark, stripe?: string) {
+  await expect(control).toHaveCSS("color", text);
+  await expect(control).toHaveCSS("opacity", "1");
+  await expect(control).toHaveCSS("cursor", "not-allowed");
+  const painted = () => control.evaluate((node) => {
+    const face = getComputedStyle(node, "::after");
+    return { edge: getComputedStyle(node, "::before").backgroundColor, face: `${face.backgroundColor} ${face.backgroundImage}`, drop: getComputedStyle(node).getPropertyValue("--px-drop").trim() };
+  });
+  await expect.poll(painted).toEqual({ edge, face: expect.stringContaining(surface), drop: "0px" });
+  if (stripe) expect((await painted()).face).toContain(stripe);
 }
 
 async function holdMutation(page: Page, url: string, method: string) {
@@ -114,11 +129,11 @@ for (const viewport of viewports) {
         await button.click();
         await create.started;
         await expect(button).toBeDisabled();
-        await expectDisabledStyle(button, light);
+        await expectDisabledPixelButton(button, light, lightStripe);
         await button.hover();
         await page.mouse.down();
         try {
-          await expectDisabledStyle(button, light);
+          await expectDisabledPixelButton(button, light, lightStripe);
           await expect(button).toHaveCSS("transform", "none");
         } finally {
           await page.mouse.up();
@@ -135,7 +150,7 @@ for (const viewport of viewports) {
         for (const name of ["儲存中...", "登出"]) {
           const button = page.getByRole("button", { name, exact: true });
           await expect(button).toBeDisabled();
-          await expectDisabledStyle(button, light);
+          await expectDisabledPixelButton(button, light, lightStripe);
         }
       } finally {
         await save.finish();
@@ -159,7 +174,8 @@ for (const viewport of viewports) {
         try {
           if (count === 1) await expect(cta).toHaveAttribute("aria-disabled", "true");
           else await expect(cta).toBeDisabled();
-          await expectDisabledStyle(cta, dark);
+          // The button is striped in two dark shades (light stripes would hide its words); the span has a plain face.
+          await expectDisabledPixelButton(cta, dark, count === 1 ? undefined : darkStripe);
         } finally {
           await context.setOffline(false);
         }

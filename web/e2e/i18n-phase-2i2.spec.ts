@@ -174,7 +174,8 @@ async function capture(page: Page, expected: Locator, name: string) {
       const lines = new Set<number>();
       while (walker.nextNode()) {
         const current = walker.currentNode;
-        if (!current.textContent?.trim() || current.parentElement?.closest('[aria-hidden="true"]')) continue;
+        // The small "New" mark stands under the words of its button; it is not a line of them.
+        if (!current.textContent?.trim() || current.parentElement?.closest('[aria-hidden="true"], .expense-entry__new')) continue;
         const range = document.createRange();
         range.selectNodeContents(current);
         for (const rect of range.getClientRects()) if (rect.width > 0) lines.add(Math.round(rect.top));
@@ -183,7 +184,8 @@ async function capture(page: Page, expected: Locator, name: string) {
     };
     const buttons = [...surface.querySelectorAll<HTMLElement>("button, a.quick-expense, [class*='floatingAction']")]
       .filter(node => node.offsetWidth && node.getBoundingClientRect().height && node.textContent?.trim())
-      .map(node => ({ text: node.textContent?.trim(), width: node.clientWidth, scrollWidth: node.scrollWidth,
+      // The outline of a pixel button is drawn 2px outside its padding box and counts as scrollable; text past that is cut or spills.
+      .map(node => ({ text: node.textContent?.trim(), width: node.clientWidth + (node.matches(".pixel-button, .pixel-choice") ? 2 : 0), scrollWidth: node.scrollWidth,
         renderedWidth: node.getBoundingClientRect().width, lines: textLines(node) }));
     const amounts = [...surface.querySelectorAll<HTMLElement>(
       ".space-card > strong, .personal-total > strong, .notebook-amount > strong, [data-testid='shared-spending'], .pooled-balance-card > strong",
@@ -270,11 +272,14 @@ for (const viewport of viewports) {
     assertLoopback();
     await requireBackend();
     await page.setViewportSize(viewport);
+    // Milestone cards are tested on their own; close one whenever it covers the page.
+    await page.addLocatorHandler(page.locator("dialog[open][data-milestone-celebration]"), async () => { await page.keyboard.press("Escape"); });
     await english(context, baseURL!);
     const accounts = uniqueAccounts(info);
     const owner = await signInWithApiSession(context, accounts.owner);
     const profile = await api<{ id: string }>(owner, "/me");
-    await api(owner, "/me", { locale: "en" }, "PATCH");
+    // The avatar question is answered before: open, it would be measured in place of the page.
+    await api(owner, "/me", { locale: "en", avatar_prompt_dismissed: true }, "PATCH");
     await page.goto("/app");
     await capture(page, page.getByText("It's empty in here. Let's make your first chest!", { exact: true }), "home-empty");
     const settings = { currency: "TWD", timezone: "Asia/Taipei" };
@@ -321,7 +326,9 @@ for (const viewport of viewports) {
     await capture(page, page.getByRole("heading", { name: "Daily expenses", exact: true }), "personal-ready");
     await dialog(page, page.getByRole("button", { name: "Record expense", exact: true }), "Record expense", "personal-add");
     await dialog(page, page.getByRole("button", { name: "Edit Lunch", exact: true }), "Edit expense", "personal-edit");
-    await dialog(page, page.getByRole("button", { name: "Delete Lunch", exact: true }), "Delete this expense?", "personal-delete");
+    // Delete is inside the edit dialog, beside Save.
+    await page.getByRole("button", { name: "Edit Lunch", exact: true }).click();
+    await dialog(page, page.getByRole("dialog", { name: "Edit expense" }).getByRole("button", { name: "Delete", exact: true }), "Delete this expense?", "personal-delete");
     await dialog(page, page.getByRole("button", { name: "Manage categories and tags", exact: true }), "Manage categories and tags", "personal-taxonomy");
     const draftChest = await api<Space>(owner, "/me/spaces", { ...settings, name: "Draft chest", mode: "PERSONAL_EXPENSES" });
     const draftRoute = `/app/personal?space=${draftChest.id}`;
@@ -363,7 +370,8 @@ for (const viewport of viewports) {
     await capture(page, page.getByRole("heading", { name: "Participants and archiving" }), "shared-lifecycle");
     await dialog(page, page.getByRole("button", { name: "Record expense", exact: true }), "Add shared expense", "shared-add");
     await dialog(page, page.getByRole("button", { name: "Edit Train", exact: true }), "Edit shared expense", "shared-edit");
-    await dialog(page, page.getByRole("button", { name: "Delete Train", exact: true }), "Delete this shared expense?", "shared-delete");
+    await page.getByRole("button", { name: "Edit Train", exact: true }).click();
+    await dialog(page, page.getByRole("dialog", { name: "Edit shared expense" }).getByRole("button", { name: "Delete", exact: true }), "Delete this shared expense?", "shared-delete");
     await dialog(page, page.getByRole("button", { name: "Add Train to my ledger", exact: true }), "Add to my ledger", "shared-reference");
     await page.getByRole("button", { name: "Start settlement round", exact: true }).click();
     await page.getByRole("button", { name: "Create round and lock period", exact: true }).click();
@@ -385,7 +393,7 @@ for (const viewport of viewports) {
       has: page.getByText("Overdue", { exact: true }),
     }), "fund-overdue-contribution");
     await dialog(page, page.getByRole("button", { name: "Create contribution schedule", exact: true }), "Create contribution schedule", "fund-schedule");
-    await dialog(page, page.getByRole("button", { name: "Add fund expense", exact: true }), "Add fund expense", "fund-expense");
+    await dialog(page, page.getByRole("button", { name: "Record expense", exact: true }), "Add fund expense", "fund-expense");
     await capture(page, page.getByRole("button", { name: "Start closing out", exact: true }), "fund-closing-panel");
 
     const funded = await api<Space>(owner, `/groups/${group.id}/spaces`, {

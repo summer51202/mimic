@@ -110,7 +110,8 @@ test('adds up this month from every chest, and leads back to the records', async
   await expect(total).toHaveText('$650');
 
   // A personal record opens in its own edit dialog; the change shows on the way back.
-  await press(page, page.getByRole('link', { name: /測試飲食/ }));
+  await press(page, page.getByRole('button', { name: /測試飲食/ }));
+  await press(page, page.getByRole('link', { name: /看明細/ }));
   const list = page.getByRole('dialog', { name: /^測試飲食 · / });
   await expect(list.getByRole('link')).toHaveCount(3);
   await noOverflow(page);
@@ -132,7 +133,8 @@ test('adds up this month from every chest, and leads back to the records', async
   await expect(page).not.toHaveURL(/category=/);
 
   // A shared one leads to its row in the group chest.
-  await press(page, page.getByRole('link', { name: /共同餐飲/ }));
+  await press(page, page.getByRole('button', { name: /共同餐飲/ }));
+  await press(page, page.getByRole('link', { name: /看明細/ }));
   const sharedRow = page.getByRole('dialog', { name: /^共同餐飲 · / }).getByRole('link', { name: /共同晚餐/ });
   await expect(sharedRow).toContainText('我的分攤 $400／總額 $1,000');
   await press(page, sharedRow);

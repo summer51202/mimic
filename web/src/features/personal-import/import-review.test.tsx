@@ -72,6 +72,11 @@ describe('ImportItem', () => {
     expect(screen.getByText('-$200')).toHaveClass('import-item__amount');
   });
 
+  it('shows a refund from a sentence with a minus sign too (fix round 5)', () => {
+    render(<Harness initial={{ ...candidates()[0], flags: ['refundOrIncome'], checked: false }} seen={[]} />);
+    expect(screen.getByText('-$120')).toHaveClass('import-item__amount');
+  });
+
   it('marks a row the server refused in red and keeps it unticked (fix round 4)', () => {
     const refused: ImportCandidate = { ...candidates()[0], flags: ['rejected'], checked: false };
     render(<Harness initial={refused} seen={[]} />);

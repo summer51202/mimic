@@ -9,7 +9,7 @@ import type { PooledWorkspaceData } from './pooled-queries';
 import { PooledWorkspace } from './pooled-workspace';
 import { pooledCorrectionDelta, pooledCorrectionView } from './pooled-correction';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }), useSearchParams: () => new URLSearchParams('quick=1') }));
 vi.mock('@/shared/api/app-fetch', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/app-fetch')>()), appFetch: vi.fn(),
 }));

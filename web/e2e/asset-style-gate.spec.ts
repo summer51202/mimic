@@ -119,6 +119,9 @@ test("review index is deterministic at the native project viewport", async ({
     {
       animations: "disabled",
       fullPage: true,
+      // The stored pictures come from Playwright's own Chromium. Edge and Chrome scale the artwork and draw
+      // text slightly differently (0.02% to 0.28% of the page); a changed sample is far larger than this.
+      maxDiffPixelRatio: 0.004,
     },
   );
 });

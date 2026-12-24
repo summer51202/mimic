@@ -18,6 +18,22 @@ describe('TaxonomyPicker', () => {
     expect(change).toHaveBeenCalledWith(id, []);
     await waitFor(() => expect(mocks.call.mock.calls.every(call => call[1].method === 'GET')).toBe(true));
   });
+  it('lists "uncategorized" once, and shows a record that carries the system one on it', async () => {
+    const none = '20000000-0000-4000-8000-000000000016';
+    mocks.call.mockImplementation(async (path: string) => ({ data: { terms: path.includes('kind=CATEGORY') ? [
+      { id, canonical_id: id, name: '餐飲', kind: 'CATEGORY', scope: 'SYSTEM', status: 'ACTIVE', version: 1 },
+      { id: none, canonical_id: none, name: '未分類', kind: 'CATEGORY', scope: 'SYSTEM', status: 'ACTIVE', version: 1 }] : [], recent_ids: [none], frequent_ids: [], context_ids: [] } }));
+    const change = vi.fn(); const named = vi.fn();
+    render(<TaxonomyPicker spaceId={id} categoryId={none} tagIds={[]} onChange={change} onCategoryNameChange={named} />);
+    await screen.findByRole('option', { name: /餐飲/ });
+    expect(screen.getAllByRole('option', { name: /未分類/ })).toHaveLength(1);
+    expect(screen.getByLabelText('類別')).toHaveValue('');
+    expect(named).toHaveBeenLastCalledWith('');
+    // Nothing is changed by looking: the record keeps its id until another category is picked.
+    expect(change).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText('搜尋類別'), '未分類');
+    expect(screen.queryByRole('button', { name: /新增類別/ })).not.toBeInTheDocument();
+  });
   it('asks for system terms in the interface language (fix round 4)', async () => {
     mocks.call.mockResolvedValue({ data: { terms: [], recent_ids: [], frequent_ids: [], context_ids: [] } });
     render(<TaxonomyPicker spaceId={id} categoryId="" tagIds={[]} onChange={vi.fn()} />, {

@@ -61,6 +61,14 @@
     {"id": "ja-07", "locale": "ja", "currency": "JPY", "kind": "weekday", "text": "先週の金曜に映画 2000円", "expect": [{"amount": 2000, "date": "2026-12-18", "category": ["entertainment"]}]},
     {"id": "ja-08", "locale": "ja", "currency": "JPY", "kind": "date", "text": "12/20 新幹線 13870円", "expect": [{"amount": 13870, "date": "2026-12-20", "category": ["transportation", "travel"]}]},
     {"id": "ja-09", "locale": "ja", "currency": "JPY", "kind": "no-date", "text": "本 1650円", "expect": [{"amount": 1650, "date": "2026-12-22", "category": ["education", "entertainment", "shopping"], "date_stated": false}]},
-    {"id": "ja-10", "locale": "ja", "currency": "JPY", "kind": "small-talk", "text": "明日は雨が降りそうですね", "expect": []}
+    {"id": "ja-10", "locale": "ja", "currency": "JPY", "kind": "small-talk", "text": "明日は雨が降りそうですね", "expect": []},
+    {"id": "cur-usd", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天咖啡 50 美金", "expect": [{"amount": 50, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-jpy", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天拉麵 980 日圓", "expect": [{"amount": 980, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-eur", "locale": "en", "currency": "TWD", "kind": "foreign-currency", "text": "Museum ticket today €18", "expect": [{"amount": 18, "date": "2026-12-22", "category": ["entertainment", "travel", "education"], "currency_mismatch": true}]},
+    {"id": "cur-cny", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天搭計程車 30 人民幣", "expect": [{"amount": 30, "date": "2026-12-22", "category": ["transportation"], "currency_mismatch": true}]},
+    {"id": "cur-hkd", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天奶茶 25 港幣", "expect": [{"amount": 25, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-krw", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天烤肉 32000 韓元", "expect": [{"amount": 32000, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-twd", "locale": "zh-TW", "currency": "JPY", "kind": "foreign-currency", "text": "今天便當 100 台幣", "expect": [{"amount": 100, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-mixed", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天早餐 80 元，機場咖啡 5 美金", "expect": [{"amount": 80, "date": "2026-12-22", "category": ["food"]}, {"amount": 5, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]}
   ]
 }

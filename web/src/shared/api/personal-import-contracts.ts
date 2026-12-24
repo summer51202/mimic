@@ -19,7 +19,7 @@ export const importTextSchema = z.object({ usage: aiUsageSchema, rows: z.array(z
   amount_parts_minor: z.array(positive), category_id: uuid, tag_ids: z.array(uuid).max(20),
   source: z.enum(['HISTORY', 'KEYWORD', 'NONE', 'AI']), reason_key: z.enum(['HISTORY_EXACT', 'HISTORY_PREFIX', 'KEYWORD', 'NONE', 'AI']),
   reason_params: z.record(z.string(), z.string()),
-  flags: z.array(z.enum(['AMOUNT_MISSING', 'AMOUNT_PRECISION', 'AMOUNT_UNVERIFIED', 'DATE_ASSUMED', 'DATE_INVALID', 'DATE_FUTURE', 'REFUND_OR_INCOME', 'TITLE_MISSING'])),
+  flags: z.array(z.enum(['AMOUNT_MISSING', 'AMOUNT_PRECISION', 'AMOUNT_UNVERIFIED', 'DATE_ASSUMED', 'DATE_INVALID', 'DATE_FUTURE', 'REFUND_OR_INCOME', 'TITLE_MISSING', 'CURRENCY_MISMATCH'])),
   duplicate_of: z.object({ expense_id: uuid, occurred_on: z.iso.date(), title: z.string(), amount_minor: positive }).optional(),
 })) });
 export const importSuggestSchema = z.object({ usage: aiUsageSchema, suggestions: z.array(z.object({ title: z.string(), category_id: uuid.nullable() })) });

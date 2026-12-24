@@ -23,6 +23,10 @@ test.beforeEach(async ({}, info) => {
 async function session(context: BrowserContext, info: TestInfo, state = "fixture") {
   const account = uniqueAccounts(info).owner;
   const auth = await signInWithApiSession(context, { ...account, email: `${state}-${account.email}` });
+  // Answered before: the avatar question would cover the scene.
+  const dismissed = await fetch(`${process.env.MIMIC_API_BASE_URL}/me`, { method: "PATCH", body: JSON.stringify({ avatar_prompt_dismissed: true }),
+    headers: { authorization: `Bearer ${auth.access_token}`, "content-type": "application/json" } });
+  expect(dismissed.ok).toBe(true);
   return async function post<T = unknown>(url: string, body: object): Promise<T> {
     const response = await fetch(`${process.env.MIMIC_API_BASE_URL}${url}`, {
       method: "POST",
@@ -145,7 +149,7 @@ test("renders eleven viewports and three data states against real financial data
           expect(frame.y).toBeCloseTo(bounds.y + scene.safeZones.dialogue[1] * scale, 1);
           expect(frame.width).toBeCloseTo(scene.safeZones.dialogue[2] * scale, 1);
           expect(frame.height).toBeCloseTo(scene.safeZones.dialogue[3] * scale, 1);
-          const inset = await dialogue.locator("section").evaluate((element) => {
+          const inset = await dialogue.getByRole("region", { name: "咪咪庫 / Mimiku" }).evaluate((element) => {
             const css = getComputedStyle(element);
             return [parseFloat(css.paddingLeft) + parseFloat(css.borderLeftWidth),
               parseFloat(css.paddingTop) + parseFloat(css.borderTopWidth), css.alignContent];

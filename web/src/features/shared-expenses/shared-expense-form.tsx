@@ -6,6 +6,7 @@ import { appFetch, AppClientError } from '@/shared/api/app-fetch';
 import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
 import { sharedExpenseMutationSchema, type SharedExpense, type SharedExpenseMutation, type SharedParticipant } from '@/shared/api/shared-finance-contracts';
 import { majorToMinorString } from '@/shared/finance/major-to-minor';
+import { minorToInput } from '@/shared/finance/minor-to-input';
 import { DraftRecovery } from '@/shared/drafts/draft-recovery';
 import type { DraftLoadResult, SharedExpenseDraftPayload } from '@/shared/drafts/expense-draft';
 import { useExpenseDraft } from '@/shared/drafts/use-expense-draft';
@@ -25,13 +26,8 @@ function today(timezone: string) {
   const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)!.value).join('-');
 }
-function majorFromMinor(value: string, currency: string) {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  const raw = value.padStart(digits + 1, '0');
-  return digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
-}
 function valuesFrom(rows: SharedExpense['payers'] | SharedExpense['allocations'], currency: string) {
-  return Object.fromEntries(rows.map(row => [row.user_id, majorFromMinor(row.amount_minor, currency)]));
+  return Object.fromEntries(rows.map(row => [row.user_id, minorToInput(row.amount_minor, currency)]));
 }
 
 export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, currency, timezone, currentUserId, participants, terms, record, lockKind, onSaved, onReload, onCorrection, onDelete, hidden, notice, onRecovery, ref }: {
@@ -51,7 +47,7 @@ export function SharedExpenseForm({ groupId, spaceId, spaceVersion, writable, cu
 }) {
   const t = useTranslations();
   const [title, setTitle] = useState(record?.title ?? '');
-  const [amount, setAmount] = useState(record ? majorFromMinor(record.amount_minor, currency) : '');
+  const [amount, setAmount] = useState(record ? minorToInput(record.amount_minor, currency) : '');
   const [date, setDate] = useState(record?.occurred_on ?? today(timezone));
   const [note, setNote] = useState(record?.note ?? '');
   const [category, setCategory] = useState(record?.category_id ?? '');

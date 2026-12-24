@@ -1293,8 +1293,6 @@
     "countValue": "{count} 筆",
     "sourceAmount": "{source} {amount}",
     "categories": "分類",
-    "comparedTo": "和上一期比",
-    "comparedToSame": "和上一期同期比",
     "delta": {
       "more": "多 {amount}",
       "less": "少 {amount}",
@@ -1316,6 +1314,28 @@
     "pools": "共同基金",
     "poolsNote": "這期繳進基金的錢。基金怎麼花由大家一起記，所以不算進上面的花費。",
     "deduped": "有 {count} 筆共同帳已經用「個人參照」帶進我的寶箱，這裡只算一次。",
+    "summary": {
+      "top": "花最多的是{category}。",
+      "upDown": "{up}比{before}多 {upAmount}，{down}少了 {downAmount}。",
+      "up": "{up}比{before}多 {upAmount}。",
+      "down": "{down}比{before}少了 {downAmount}。"
+    },
+    "previousMark": "黑線＝{before}",
+    "expand": {
+      "average": "{title}・平均 {amount}",
+      "details": "看明細 →"
+    },
+    "days": {
+      "month": "每一天",
+      "week": "這週每一天",
+      "fewer": "少",
+      "more": "多",
+      "active": "{elapsed} 天裡有 {days} 天有支出",
+      "cell": "{date}：{amount}",
+      "none": "{date}：沒有支出",
+      "future": "{date}：還沒到"
+    },
+    "other": "其他",
     "entries": {
       "title": "{category} · {period}",
       "shared": "共同",
