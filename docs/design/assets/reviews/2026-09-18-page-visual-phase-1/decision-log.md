@@ -769,3 +769,9 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Words: 13 keys removed (eyebrows, intro sentences, "as of" time); `tasks.title` 任務中心 → 任務 and `auth.login.submitLabel` 登入 mimic → 登入 (third exception to "existing Chinese unchanged", only these). Rule, privacy and deletion sentences stay. No new strings.
 - Verification was a before/after screenshot sheet (27 screens, 390 zh-TW, 320 en/ja, 1280), not the 0-difference pixel standard.
 - Later: entering through `?quick=1` and then going offline, closing the dialog lands on the offline page; the floating button can cover content while scrolling on small phones; English "My Chests" truncates at 320 px (existing).
+
+### Mimiku buddy assets (held, sleep, look base) — 2026-12-24
+
+- Ed approved the native assets in `docs/design/assets/reviews/2026-12-24-mimiku-buddy/` for the floating Mimiku companion (next phase; prototype https://claude.ai/artifact/U3eHSnk1S1ZfbyjXqTrPaG): `mimiku-held-{desktop,phone}` (picked up: wide eyes, tiny pupils looking up, three short surprise lines), `mimiku-sleep-{desktop,phone}` (the blink lids with a downward-curved lash line, no brows, no Z), `mimiku-lookbase-{desktop,phone}` (idle with the pupils painted back to eye white) and `eyes.json` (eye bounds, pupil pixels, per-direction ranges) so code draws the pupils in eight directions.
+- Same rules as the 2026-11-30 states: every pixel outside the face mask equals the Home actor (RGBA), mask colours come from the actor, binary alpha, same centre and baseline. `build-buddy.cjs` rebuilds all outputs and checks this; lookbase plus `eyes.json` restores the actor with 0 difference. `mimiku-sleep-*-v1.png` is the rejected first sleep (brow lines read as scratches), kept for reference.
+- Not promoted to runtime yet; the buddy phase does that through `assets:promote`.
