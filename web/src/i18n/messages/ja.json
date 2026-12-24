@@ -1286,8 +1286,6 @@
     "countValue": "{count} 件",
     "sourceAmount": "{source} {amount}",
     "categories": "カテゴリ",
-    "comparedTo": "前の期間との差",
-    "comparedToSame": "前の同じ期間との差",
     "delta": {
       "more": "{amount} 多い",
       "less": "{amount} 少ない",
@@ -1309,6 +1307,28 @@
     "pools": "共同資金",
     "poolsNote": "この期間に共同資金へ入れたお金です。使いみちはみんなで記録するため、上の支出には含めていません。",
     "deduped": "割り勘の支出 {count} 件はマイ宝箱にもリンクされていますが、ここでは 1 回だけ数えています。",
+    "summary": {
+      "top": "いちばん多いのは{category}です。",
+      "upDown": "{up}は{before}より{upAmount}多く、{down}は{downAmount}少なめです。",
+      "up": "{up}は{before}より{upAmount}多めです。",
+      "down": "{down}は{before}より{downAmount}少なめです。"
+    },
+    "previousMark": "線＝{before}",
+    "expand": {
+      "average": "{title}・平均 {amount}",
+      "details": "明細を見る →"
+    },
+    "days": {
+      "month": "日ごと",
+      "week": "今週の日ごと",
+      "fewer": "少",
+      "more": "多",
+      "active": "{elapsed} 日のうち {days} 日に支出",
+      "cell": "{date}：{amount}",
+      "none": "{date}：支出なし",
+      "future": "{date}：まだ先"
+    },
+    "other": "その他",
     "entries": {
       "title": "{category} · {period}",
       "shared": "割り勘",

@@ -3,27 +3,33 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useEffect, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import { resolveLocale } from '@/i18n/config';
 import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
+import { SpendingCalendar } from './analysis-calendar';
+import { CategoryList, type TrendPeriod } from './analysis-categories';
 import { EntryList } from './analysis-entries';
-import { barShare, compare, comparedDays, dailyAverage, periodLabel, shortAmount, trendLabel, weekRange } from './analysis-format';
+import { compare, comparedDays, dailyAverage, periodLabel, trendLabel, weekRange } from './analysis-format';
+import { summarizePeriod } from './analysis-insights';
 import { analysisHref, honoursCurrency, nextDay, type AnalysisParams } from './analysis-params';
+import { TrendChart } from './analysis-trend';
+import { stackParts } from './category-colors';
 import { readCurrency, rememberCurrency } from './currency-memory';
 
 const periods = ['week', 'month', 'year'] as const;
 const scopes = ['all', 'personal', 'shared'] as const;
 const sum = (values: string[]) => values.reduce((total, value) => total + BigInt(value), BigInt(0)).toString();
-const largest = (values: string[]) => values.reduce((max, value) => BigInt(value) > max ? BigInt(value) : max, BigInt(0));
 
 /** Set when a listed expense is opened: Back shows the router's saved copy, which an edit there has made stale. */
 let openedEntry = false;
 const noSubscription = () => () => undefined;
 
-export function AnalysisPage({ data, entries, params, userId = null }: { data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams; userId?: string | null }) {
+export function AnalysisPage({ data, entries, params, userId = null, names = {} }: {
+  data: Analysis; entries: AnalysisEntries | null; params: AnalysisParams; userId?: string | null; names?: Readonly<Record<string, string>>;
+}) {
   const t = useTranslations('analysis');
   const common = useTranslations('common');
   const locale = resolveLocale(useLocale());
@@ -50,16 +56,23 @@ export function AnalysisPage({ data, entries, params, userId = null }: { data: A
   const label = periodLabel(period, range, locale, (key, values) => t(key, values));
   const before = current ? t(`beforeSame.${period}`, { range: comparedDays(period, data.previous_range, locale) }) : t(`beforePast.${period}`);
   const total = compare(summary.total, summary.previous_total, currency, locale);
-  const widest = largest(data.categories.map(line => sum([line.personal_minor, line.shared_minor])));
-  const tallest = largest(data.trend.map(item => item.amount_minor));
-  const trend = data.trend.map((item, index) => {
-    const last = index === data.trend.length - 1;
+  const periodsShown = data.trend.map((item, index): TrendPeriod => {
+    const running = current && index === data.trend.length - 1;
     const name = trendLabel(period, item.start, locale);
-    return { ...item, last, label: !last || !current ? name : period === 'week' ? t('thisWeek') : t('trendSoFar', { label: name }) };
+    return { start: item.start, running, label: !running ? name : period === 'week' ? t('thisWeek') : t('trendSoFar', { label: name }) };
   });
-  const split = largest([summary.personal]) + largest([summary.shared]);
+  const parts = stackParts(data.categories.map(line => ({ ...line, amount: BigInt(line.personal_minor) + BigInt(line.shared_minor) })));
+  const nameOf = (id: string | null) => (id && (data.categories.find(line => line.category_id === id)?.name ?? names[id])) || t('other');
+  // Changes are told in whole units, as on the total; a smaller one is told exactly.
+  const whole = (minor: string) => { const { difference } = compare(minor, '0', currency, locale); return money(difference === '0' ? minor : difference); };
+  const insight = summarizePeriod(data);
+  const changes = insight?.up && insight.down
+    ? t('summary.upDown', { before, up: insight.up.name, upAmount: whole(insight.up.amount), down: insight.down.name, downAmount: whole(insight.down.amount) })
+    : insight?.up ? t('summary.up', { before, up: insight.up.name, upAmount: whole(insight.up.amount) })
+      : insight?.down ? t('summary.down', { before, down: insight.down.name, downAmount: whole(insight.down.amount) }) : null;
   return <div className="analysis-page">
     <h1>{t('title')}</h1>
+    {insight && <p className="analysis-insight" data-testid="analysis-insight">{insight.top && t('summary.top', { category: insight.top })}{insight.top && changes && locale === 'en' && ' '}{changes}</p>}
     <div className="analysis-controls">
       <div className="analysis-choices" role="group" aria-label={t('period.label')}>{periods.map(item =>
         <Link className="pixel-choice" key={item} href={analysisHref({ ...elsewhere, period: item, anchor: current ? range.today : range.start })} prefetch={false} scroll={false}
@@ -84,6 +97,8 @@ export function AnalysisPage({ data, entries, params, userId = null }: { data: A
           {data.currencies.map(item => <option key={item}>{item}</option>)}</select>}
       </div>
     </div>
+    {/* A new key replays the entrance and folds the open category when the period, scope or currency changes. */}
+    <Fragment key={[period, range.start, scope, currency].join()}>
     <section className="mimic-card analysis-card analysis-summary" aria-labelledby="analysis-spent">
       <h2 id="analysis-spent">{t(`spent.${current ? period : 'past'}`)}</h2>
       <strong className="analysis-total" data-testid="analysis-total">{money(summary.total)}</strong>
@@ -94,39 +109,30 @@ export function AnalysisPage({ data, entries, params, userId = null }: { data: A
         <div><dt>{t('daily')}</dt><dd>{money(dailyAverage(summary.total, range.days_elapsed, currency))}</dd></div>
         <div><dt>{t('count')}</dt><dd>{t('countValue', { count: summary.count })}</dd></div>
       </dl>
-      {scope === 'all' && <div className="analysis-split">
-        <div className="analysis-split__bar" aria-hidden="true">
-          <span className="analysis-bar--own" style={{ width: barShare(summary.personal, split) }} />
-          <span className="analysis-bar--shared" style={{ width: barShare(summary.shared, split) }} />
-        </div>
-        <p><span><i className="analysis-bar--own" aria-hidden="true" />{t('sourceAmount', { source: t('scope.personal'), amount: money(summary.personal) })}</span>{' '}
-          <span><i className="analysis-bar--shared" aria-hidden="true" />{t('sourceAmount', { source: t('scope.shared'), amount: money(summary.shared) })}</span></p>
+      {parts.length > 0 && <div className="analysis-composition">
+        <div className="analysis-composition__bar" aria-hidden="true">{parts.map(part =>
+          <span key={part.id ?? 'other'} style={{ flexGrow: Number(part.amount), background: part.color }} />)}</div>
+        <ul className="analysis-legend">{parts.map(part => <li key={part.id ?? 'other'} style={{ '--category': part.color } as CSSProperties}>
+          <i className="analysis-swatch" aria-hidden="true" />{nameOf(part.id)}</li>)}</ul>
       </div>}
+      {scope === 'all' && <p className="analysis-split">
+        <span><i className="analysis-source" aria-hidden="true" />{t('sourceAmount', { source: t('scope.personal'), amount: money(summary.personal) })}</span>{' '}
+        <span><i className="analysis-source" data-shared="true" aria-hidden="true" />{t('sourceAmount', { source: t('scope.shared'), amount: money(summary.shared) })}</span></p>}
     </section>
     <section className="mimic-card analysis-card" aria-labelledby="analysis-categories">
-      <div className="analysis-heading"><h2 id="analysis-categories">{t('categories')}</h2>{data.categories.length > 0 && <span>{t(current ? 'comparedToSame' : 'comparedTo')}</span>}</div>
-      {!data.categories.length ? <p>{t('empty')}</p> : <ul className="analysis-categories">{data.categories.map(line => {
-        const amount = sum([line.personal_minor, line.shared_minor]);
-        const change = compare(amount, line.previous_minor, currency, locale);
-        return <li key={line.category_id}><Link href={analysisHref({ ...here, category: line.category_id })} prefetch={false} scroll={false}>
-          <span className="analysis-line"><span>{line.name}</span>{' '}
-            <span className="analysis-line__amount"><small>{t(`delta.${change.direction}`, { amount: money(change.difference) })}</small>{' '}
-              <strong>{money(amount)}</strong><span aria-hidden="true">{'›'}</span></span></span>
-          <span className="analysis-bar" aria-hidden="true">
-            <span className="analysis-bar--own" style={{ width: barShare(line.personal_minor, widest) }} />
-            <span className="analysis-bar--shared" style={{ width: barShare(line.shared_minor, widest) }} />
-          </span>
-        </Link></li>;
-      })}</ul>}
+      <div className="analysis-heading"><h2 id="analysis-categories">{t('categories')}</h2>{data.categories.length > 0 && <span>{t('previousMark', { before })}</span>}</div>
+      {!data.categories.length ? <p>{t('empty')}</p>
+        : <CategoryList data={data} periods={periodsShown} detailsHref={category => analysisHref({ ...here, category })} />}
     </section>
+    {period !== 'year' && data.days.length > 0 && <section className="mimic-card analysis-card" aria-labelledby="analysis-days">
+      <h2 id="analysis-days">{t(period === 'week' && current ? 'days.week' : 'days.month')}</h2>
+      <SpendingCalendar data={data} />
+    </section>}
     <section className="mimic-card analysis-card" aria-labelledby="analysis-trend">
       <h2 id="analysis-trend">{t(`trend.${period}`)}</h2>
-      <p className="analysis-hidden">{t('trendSummary', { title: t(`trend.${period}`), items: trend.map(item =>
-        t('trendItem', { label: item.label, amount: money(item.amount_minor) })).join(common('listSeparator')) })}</p>
-      <ol className="analysis-trend" aria-hidden="true">{trend.map(item => <li key={item.start} data-last={item.last || undefined}>
-        <div>{BigInt(item.amount_minor) > BigInt(0) && <span className={item.last ? 'analysis-bar--own' : 'analysis-bar--shared'} style={{ height: barShare(item.amount_minor, tallest) }} />}</div>
-        <b>{item.label}</b><span>{shortAmount(item.amount_minor, currency, locale)}</span></li>)}</ol>
+      <TrendChart data={data} periods={periodsShown} nameOf={nameOf} />
     </section>
+    </Fragment>
     {data.places.length > 0 && <section className="mimic-card analysis-card" aria-labelledby="analysis-places">
       <h2 id="analysis-places">{t('places')}</h2>
       <ul className="analysis-rows">{data.places.map(place => <li key={place.name}>
