@@ -3196,3 +3196,16 @@
 - The two `it.todo` are real tests, and one e2e covers "50 美金".  
 **Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
 **Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Analysis page: totals converted to one main currency
+
+**Task:** run `.tmp/fx/prompt.md` (spec `docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md`): with chests in several currencies the analysis page adds everything up in the reader's main currency, each entry by Bank of Taiwan's rate of its own day.  
+**Scope:** backend `modules/exchange-rates/` (new), `modules/analysis/` (`analysis-conversion.ts` new), `modules/users/` (money preference), migration `20261225000100_exchange_rates`, `ops/backup/verify-restore.sql`, tests; web `features/analysis/` (`analysis-money.ts` new), `features/settings/settings-form.tsx`, `shared/finance/money-currencies.ts`, `shared/api/`, one BFF route, three message files, tests and `e2e/analysis-converted.real-backend.spec.ts` (new).  
+**What changed:**
+- `exchange_rates` and `exchange_rate_days` keep the bank's board per day; `users.main_currency` (default TWD) is read and changed with `GET/PATCH /me/preferences/money`.
+- `/me/analysis` and `/me/analysis/entries` take `currency=CONVERTED` together with `detail=2`. Existing answers did not change (332 answers compared with main's backend).
+- Every converted entry is rounded first and then added. Entries without a rate stay out of every number and are listed with their count and amounts.
+- The page opens converted when the period has records in two currencies or more; one currency can still be picked and is remembered. The settings form has "我的主要幣別" above the language.
+- `MIMIC_FX_PROVIDER`: empty or `bot` asks the bank, `off` uses only stored rates. Tests never contact the bank.  
+**Decisions:** the bank answers parallel requests with a bot check, so requests go one at a time, at most 10 days per visit within 5 seconds, and stop for 5 minutes after a failure. Missing days are filled by later visits, so a converted total can become more exact. The Web asks for the conversion in a second request, because an older Web would reject new fields. Rates are kept, converted amounts never.  
+**Known gaps / follow-ups:** whether the bank accepts requests from the production host is untested. Queue and pause are per process. An earlier period in the trend can miss entries without a rate and does not say so. At 320×568 the total lies under the bottom menu when the currency menu shows; this was so before. Going back right after editing a record can show the old total (1 of 8 runs, also on `2b16ca9`). Japanese strings go to the next review batch. Report: `.tmp/fx/report.md`.

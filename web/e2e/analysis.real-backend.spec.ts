@@ -157,8 +157,10 @@ test('comes back to the currency picked last', async ({ page, context }, info) =
     }
   }
   const currency = page.getByRole('combobox', { name: '幣別' });
-  // Two records in dollars against one in yen, although the yen figure is larger.
+  // Two currencies in the period: converted first (see analysis-converted.real-backend.spec.ts).
   await page.goto('/app/analysis');
+  await expect(currency).toHaveValue('CONVERTED');
+  await page.goto('/app/analysis?currency=TWD');
   await expect(currency).toHaveValue('TWD');
   await expect(page.getByTestId('analysis-total')).toHaveText('$300');
   await tabTo(page, currency);
