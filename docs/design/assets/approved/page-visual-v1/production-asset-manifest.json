@@ -4331,6 +4331,181 @@
       "reduced_motion": "Static asset.",
       "runtime_target": "web/public/pixel-ui/v1/icons/ui/nav-analysis.png",
       "disposition": "promoted-phase-analysis"
+    },
+    {
+      "path": "mimiku-native/buddy-held-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-held-desktop.png",
+          "sha256": "46c909b392c8da450e3405e257ffe5ca29bae147e1459ce95bf339977908b73d"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "46c909b392c8da450e3405e257ffe5ca29bae147e1459ce95bf339977908b73d",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, while it is being dragged",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-held-desktop.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-held-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-held-phone.png",
+          "sha256": "2c72950aaf215a7273960a130cca0f5e73debf9b976a0fc085f91805db172230"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2c72950aaf215a7273960a130cca0f5e73debf9b976a0fc085f91805db172230",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, while it is being dragged",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-held-phone.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-sleep-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-sleep-desktop.png",
+          "sha256": "97755d67a0d6dc68cfa90b69ec72331ef7b4c82cef189f722ebb5bc421e52f24"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "97755d67a0d6dc68cfa90b69ec72331ef7b4c82cef189f722ebb5bc421e52f24",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, after 15 seconds without interaction",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-sleep-desktop.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-sleep-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-sleep-phone.png",
+          "sha256": "a98f6a6e518c38b39256c5345569a0ffc2a8fe657334d223d470cb0734414e41"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "a98f6a6e518c38b39256c5345569a0ffc2a8fe657334d223d470cb0734414e41",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, after 15 seconds without interaction",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-sleep-phone.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-lookbase-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-lookbase-desktop.png",
+          "sha256": "95b351efea17a7969995b42afa12e768607bcb48b927f58f43d988ae9abb7455"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "95b351efea17a7969995b42afa12e768607bcb48b927f58f43d988ae9abb7455",
+      "width": 118,
+      "height": 123,
+      "frames": 1,
+      "frame_width": 118,
+      "frame_height": 123,
+      "alpha": true,
+      "css_size": "118 × 123 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, under the drawn pupils, when it looks at a point",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-lookbase-desktop.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-lookbase-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/mimiku-lookbase-phone.png",
+          "sha256": "c5937b931793c7eda1c2f570f01d9099eaf88aabe617954f3b5aeee7da2de406"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c5937b931793c7eda1c2f570f01d9099eaf88aabe617954f3b5aeee7da2de406",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px, shown at 1×",
+      "consumer": "Mimiku buddy in the app shell, under the drawn pupils, when it looks at a point",
+      "loading": "Load only the active variant, after the page.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-lookbase-phone.png",
+      "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "mimiku-native/buddy-eyes.json",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/eyes.json",
+          "sha256": "ba64ad99d6959582a91415eabb119f303f19fae553fe46163386c8e5c608393c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "ba64ad99d6959582a91415eabb119f303f19fae553fe46163386c8e5c608393c",
+      "width": null,
+      "height": null,
+      "frames": 0,
+      "frame_width": null,
+      "frame_height": null,
+      "alpha": null,
+      "css_size": "data only",
+      "consumer": "Mimiku buddy in the app shell: pupil pixels and ranges in native pixels",
+      "loading": "Load only with the named consumer.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Do not show the buddy.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy-eyes.json",
+      "disposition": "promoted-phase-mimiku-buddy"
     }
   ]
 }

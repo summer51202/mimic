@@ -150,6 +150,20 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   const analysis = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-analysis");
   expect(analysis.map(({ path }) => path)).toEqual([analysisIcon]);
   expect(analysis[0].sources).toEqual([{ path: "docs/design/assets/reviews/2026-12-23-analysis-icon/nav-analysis.png", sha256: analysis[0].sha256 }]);
+  // The floating Mimiku buddy: byte copies of the review files, served under mimiku/.
+  const buddyFiles = [
+    ...["held", "sleep", "lookbase"].flatMap((state) => ["desktop", "phone"].map((variant) => `${state}-${variant}.png`)),
+    "eyes.json",
+  ];
+  const buddy = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-mimiku-buddy");
+  expect(buddy.map(({ path }) => path).sort()).toEqual(buddyFiles.map((name) => `mimiku-native/buddy-${name}`).sort());
+  for (const asset of buddy) {
+    const name = asset.path.slice("mimiku-native/buddy-".length);
+    const review = `docs/design/assets/reviews/2026-12-24-mimiku-buddy/${name === "eyes.json" ? name : `mimiku-${name}`}`;
+    expect(asset.runtime_target).toBe(`${runtime}/mimiku/buddy-${name}`);
+    expect(asset.sources).toEqual([{ path: review, sha256: asset.sha256 }]);
+    expect((await readFile(path.join(directory, `mimiku/buddy-${name}`))).equals(await readFile(path.join(process.cwd(), "..", review)))).toBe(true);
+  }
   const master = manifest.assets.find(({ path }) => path === "mimiku/action-record-ledger-inkline.png")!;
   expect(master.export_method).toBe("local-paper-sample-composite-2r");
   for (const variant of ["desktop", "phone"]) {
@@ -169,6 +183,7 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
     ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar, placeholderAvatar,
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
     ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips, analysisIcon,
+    ...buddyFiles.map((name) => `mimiku/buddy-${name}`),
   ].sort());
 
   for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars, ...analysis]) {
