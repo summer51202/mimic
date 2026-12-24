@@ -14,6 +14,7 @@ import {
 import { taxonomyPickerSchema } from '@/shared/api/taxonomy-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
 
+import { loadAiStatus } from '../personal-import/ai-status';
 import { loadSharedCorrections } from './load-shared-corrections';
 
 const uuid = z.string().uuid();
@@ -47,7 +48,7 @@ export async function loadSharedWorkspace(spaceId: string, expenseId?: string) {
   }
   const groupId = space.group_id;
   const localeParam = await taxonomyLocaleParam();
-  const [participants, group, members, categories, tags, expenses, summary, batches, corrections, personalSpaces, personalTags] = await Promise.all([
+  const [participants, group, members, categories, tags, expenses, summary, batches, corrections, personalSpaces, personalTags, ai] = await Promise.all([
     authenticatedServerApi(`/spaces/${spaceId}/participants`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${groupId}`, { method: 'GET' }),
     authenticatedServerApi(`/groups/${groupId}/members`, { method: 'GET' }),
@@ -59,6 +60,8 @@ export async function loadSharedWorkspace(spaceId: string, expenseId?: string) {
     loadSharedCorrections(suffix => authenticatedServerApi(`/spaces/${spaceId}/shared-corrections${suffix}`, { method: 'GET' })),
     authenticatedServerApi('/me/spaces', { method: 'GET' }),
     authenticatedServerApi(`/me/taxonomy?kind=TAG&include_inactive=true${localeParam}`, { method: 'GET' }),
+    // Decides whether the expense dialog offers "use a sentence".
+    space.status === 'ACTIVE' ? loadAiStatus(spaceId, 'shared-expenses') : null,
   ]);
   const categoryPicker = taxonomyPickerSchema.parse(categories);
   const tagPicker = taxonomyPickerSchema.parse(tags);
@@ -75,6 +78,7 @@ export async function loadSharedWorkspace(spaceId: string, expenseId?: string) {
     personalSpaces: financialSpaceSchema.array().parse(personalSpaces).flatMap(item => item.access === 'PARTICIPANT'
       && item.mode === 'PERSONAL_EXPENSES' && item.status === 'ACTIVE' && item.currency === space.currency ? [item] : []),
     personalTags: taxonomyTermSchema.array().parse(personalTags),
+    ai,
   };
 }
 

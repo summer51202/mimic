@@ -399,6 +399,13 @@
     "resend": "重新送出草稿"
   },
   "shared": {
+    "entry": {
+      "payerMatched": "付款人：{name}（照你寫的）",
+      "payerNotFound": "找不到「{text}」這位成員，付款人先填你",
+      "payerAmbiguous": "有好幾位成員符合「{text}」，付款人先填你",
+      "tooMany": "一次只能記一筆，請分開寫（這段有 {count} 筆）",
+      "refund": "共同分帳只記支出"
+    },
     "reference": {
       "conflict": "這筆支出已加入或資料已變更。重新讀取共同分帳後再確認。",
       "unconfirmed": "還沒確認是否加入成功。用相同內容再試一次，不會重複加入。",

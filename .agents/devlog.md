@@ -3172,3 +3172,27 @@
 - Found by the old specs and fixed: on Home the offline record button had light stripes on dark, which hid its words; a fund return row broke its button into three lines at 360px and below.  
 **Decisions:** a calendar cell only shows its amount and leads nowhere, because the entries API has no day filter. Places have no colour, because they have no category. Records stored with the system "uncategorized" term keep it until another category is picked. The review-index snapshot allows 0.4% difference, because Edge and Chrome draw scaled art and text differently from Playwright's own Chromium.  
 **Known gaps / follow-ups:** a web tab from before this release rejects the new row flag while the backend is already new. "yen", "¥" and "NTD" are not recognised as another currency. With a single chest the floating button on other pages leads to Home, where the record button has to be pressed once more (unchanged). Japanese strings go to the next review batch. Report: `.tmp/ana2/report.md`.
+
+## 2026-12-25 — Shared split: record an expense from one sentence
+
+**Task:** run `.tmp/shtext/prompt.md` (spec `docs/superpowers/specs/2026-12-25-phase-shared-text-entry-design.md`): the new-expense dialog of a shared-split chest gets the "one sentence" entry, with the payer read from the sentence.  
+**Scope:** backend `personal-imports` (`ai-calls.*` extracted), `shared-expenses` (`shared-text*`, two routes), `llm/fake.provider.ts`, `test/llm-eval/shared-*`; web `features/expense-form/expense-entry-shell.tsx`, `features/shared-expenses`, `personal-expenses` (entry and `text-entry.ts`), two BFF routes, three message files, tests and one e2e spec. No schema change.  
+**What changed:**
+- `GET .../shared-expenses/ai-status` and `POST .../shared-expenses/parse-text`: one entry with amount, date, category and payer. Nothing is written and the sentence is not stored.
+- `AiCallsService` holds the idempotent gate, the per-minute limit and the daily count; personal and shared use the same instance, so 20 a day is the total of both.
+- `ExpenseEntryShell` holds the two tabs, the sentence box, the notice and the draft recovery; the personal and the shared dialog both use it. The chosen tab and the badge are remembered per dialog.
+- The form is filled with one payer and an equal split between the members of that day; the reader checks it and saves as usual.
+- `npm run llm:eval:shared`: 30 made-up sentences in three languages.  
+**Decisions:** member names never go to the model: it copies the payer's words and the backend matches them. No match or several matches fall back to the caller, with a note. Only members who had joined by the expense date can be matched, the same rule as saving. Words for "me" that the model copies are read as the caller. A refund or more than one expense fills nothing.  
+**Known gaps / follow-ups:** the currency check (`CURRENCY_MISMATCH`, branch `ana2`) is a TODO: after both branches are merged the backend sends the flag by itself, but `shared-text-entry.ts` must leave the amount empty and show the note. A one-letter name can match by "contains". Japanese strings go to the next review batch. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Shared split sentence entry: merged with main, currency check connected
+
+**Task:** run `.tmp/shtext/prompt-merge.md`: merge `main` (analysis colour, fix round 5) into `shtext` and connect the currency check to the shared dialog.  
+**Scope:** web `features/shared-expenses` (`shared-text-entry.ts`, `shared-expense-entry.tsx`), `personal-expenses` (conflicts only), tests; backend test and one comment.  
+**What changed:**
+- An amount written in another currency is left empty in the shared dialog, with the note 幣別和寶箱不同, as in the personal dialog. This closes the first gap of the entry above.
+- `minorToInput` comes from `shared/finance`; whole amounts are filled as `900`.
+- The two `it.todo` are real tests, and one e2e covers "50 美金".  
+**Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
+**Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.

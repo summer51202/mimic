@@ -3,6 +3,8 @@ import { authenticatedApi } from '@/shared/api/authenticated-api';
 import { hasValidCsrf } from '@/shared/auth/session';
 import { GET as listExpenses, POST as createExpense } from './spaces/[spaceId]/shared-expenses/route';
 import { GET as summary } from './spaces/[spaceId]/shared-expenses/summary/route';
+import { GET as aiStatus } from './spaces/[spaceId]/shared-expenses/ai-status/route';
+import { POST as parseText } from './spaces/[spaceId]/shared-expenses/parse-text/route';
 import { POST as sent } from './spaces/[spaceId]/shared-settlements/[batchId]/transfers/[transferId]/sent/route';
 import { POST as endParticipant } from './spaces/[spaceId]/participants/[participantId]/end/route';
 import { POST as createSpace } from './groups/[groupId]/spaces/route';
@@ -31,6 +33,16 @@ describe('shared financial BFF routes', () => {
     expect(authenticatedApi).toHaveBeenCalledWith(confirmation,
       `/spaces/${id}/shared-settlements/${id2}/transfers/${id3}/sent`,
       { method: 'POST', body: { request_id: id, version: 1 } });
+  });
+
+  it('forwards the sentence routes, with a longer timeout for the one that calls the model', async () => {
+    const params = { params: Promise.resolve({ spaceId: id }) };
+    const status = new Request('http://localhost');
+    await aiStatus(status, params);
+    expect(authenticatedApi).toHaveBeenLastCalledWith(status, `/spaces/${id}/shared-expenses/ai-status`, { method: 'GET' });
+    const request = new Request('http://localhost', { method: 'POST', body: JSON.stringify({ request_id: id }) });
+    await parseText(request, params);
+    expect(authenticatedApi).toHaveBeenLastCalledWith(request, `/spaces/${id}/shared-expenses/parse-text`, { method: 'POST', body: { request_id: id }, timeoutMs: 45_000 });
   });
 
   it('allows only shared cursor pagination and preserves summary without query', async () => {
