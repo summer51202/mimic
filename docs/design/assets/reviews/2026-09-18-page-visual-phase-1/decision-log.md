@@ -752,3 +752,12 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - "New" badge until the sentence mode is first opened on that device. App shortcut (Android) `/api/shortcuts/text-entry` refreshes the session before opening the dialog, because the access cookie lasts 15 minutes and `/app` would otherwise land on Home.
 - `form-dirty.ts` now settles after the input event: settling during capture could re-render a controlled field before React read the new value and drop the character just typed.
 - Later: try the shortcut on a real Android phone (does the keyboard open by itself); the amount field shows `281.00` (same helper as editing an expense).
+
+### Spending analysis — 2026-12-24
+
+- Spec `docs/superpowers/specs/2026-12-23-phase-analysis-design.md`. `/app/analysis`: week, month, year; "my spending" = my chests + my share in shared spaces (a personal reference counts once, corrections on their own date as the difference); pooled funds shown apart as contributions by due date. Menu: Home, My chests, Parties, Analysis, Quests; Settings is a gear in the top bar on phone and desktop.
+- A running period is compared with the same days of the previous one (Dec 1–24 vs Nov 1–24); past periods compare whole periods. Comparison amounts are whole numbers. The default currency is the remembered one, else the one with most records this period. No floating record button on the analysis page.
+- Read-only API `GET /me/analysis` and `/me/analysis/entries`, aggregated in the database; `previous_range` and `currency_counts` added. Only what the user can still see counts: leaving a shared space drops its past shares.
+- Pixel standard: E = top bar + bottom menu (desktop side menu) on every page; elsewhere 0 difference.
+- Later: Home "this month" card; budgets; tags; calendar; export; English "My Chests" truncates at 320 px (existing); `polish-phase-2e` (4), `i18n-phase-2i2` (3), `home-phase-2c` (4) e2e fail on the baseline too.
+
