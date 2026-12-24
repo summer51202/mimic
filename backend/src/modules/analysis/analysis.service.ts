@@ -7,7 +7,7 @@ import { resolveCanonical } from '../taxonomy/taxonomy-policy';
 import { localizedTermName, resolveUserLocale } from '../taxonomy/term-locale';
 import { AnalysisEntriesQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
 import { AnalysisPeriod, analysisRange, AnalysisRange, AnalysisScope } from './analysis-period';
-import { AggregateRow, defaultCurrency, EntryKind, summarize, TitleRow, topPlaces } from './analysis-summary';
+import { AggregateRow, currencyCounts, defaultCurrency, EntryKind, summarize, TitleRow, topPlaces } from './analysis-summary';
 
 type Tx = Prisma.TransactionClient;
 type Books = Awaited<ReturnType<AnalysisService['books']>>;
@@ -27,7 +27,8 @@ export class AnalysisService {
       const rows = await tx.$queryRaw<AggregateRow[]>(Prisma.sql`
         WITH entries AS (${this.entriesSql(actorId, books, range.trend[0], range.endExclusive)})
         SELECT s.currency, e.kind, to_char(date_trunc(${query.period}, e.occurred_on::timestamp), 'YYYY-MM-DD') AS bucket, e.category_id,
-          SUM(e.amount)::text AS amount, COUNT(*) FILTER (WHERE e.correction_id IS NULL)::int AS count
+          SUM(e.amount)::text AS amount, COUNT(*) FILTER (WHERE e.correction_id IS NULL)::int AS count,
+          COALESCE(SUM(e.amount) FILTER (WHERE e.occurred_on <= ${range.previousEnd}::date), 0)::text AS compared
         FROM entries e JOIN financial_spaces s ON s.id = e.space_id GROUP BY 1, 2, 3, 4`);
       const currency = this.currency(query.currency, books) ?? defaultCurrency(rows, range.start, books.currencies);
       const locale = query.locale ?? await resolveUserLocale(tx, actorId);
@@ -50,6 +51,8 @@ export class AnalysisService {
       return {
         period: query.period as AnalysisPeriod, scope, currency, currencies: books.currencies,
         range: { start: range.start, end: range.end, days_elapsed: range.daysElapsed, current: range.current, today: books.today },
+        previous_range: { start: range.previousStart, end: range.previousEnd },
+        currency_counts: currencyCounts(rows, range.start, books.currencies),
         ...summarize(rows, range, scope, currency, id => {
           const canonical = resolveCanonical(id, terms);
           return { id: canonical, name: localizedTermName(terms.get(canonical)!, locale) };

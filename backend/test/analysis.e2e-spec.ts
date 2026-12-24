@@ -44,6 +44,7 @@ describe('spending analysis', () => {
     const month = await overview('period=month&anchor=2024-02-20');
     expect(month).toMatchObject({ period: 'month', scope: 'all', currency: 'TWD', currencies: ['TWD'], deduped_count: 0, pools: [],
       range: { start: '2024-02-01', end: '2024-02-29', days_elapsed: 29, current: false, today: expect.any(String) },
+      previous_range: { start: '2024-01-01', end: '2024-01-31' }, currency_counts: [{ currency: 'TWD', count: 3 }],
       summary: { total: '5400', personal: '5000', shared: '400', previous_total: '1000', count: 3 } });
     expect(month.categories).toEqual([
       { category_id: transport, name: 'My transport', personal_minor: '3000', shared_minor: '0', previous_minor: '0' },
@@ -104,10 +105,28 @@ describe('spending analysis', () => {
     const own = await chest(); const yen = await chest(0, 'JPY');
     await expense(own, '2024-02-02', 20000, food); await expense(yen, '2024-02-02', 5000, food);
     await f.prisma.financialSpace.update({ where: { id: yen }, data: { status: 'ARCHIVED', archivedAt: new Date() } });
-    // 200 dollars against 5,000 yen: the default is the larger number of units.
-    expect(await overview('period=month&anchor=2024-02-02')).toMatchObject({ currency: 'JPY', currencies: ['JPY', 'TWD'], summary: { total: '5000' } });
-    expect((await overview('period=month&anchor=2024-02-02&currency=TWD')).summary.total).toBe('20000');
+    // One record each: 200 dollars against 5,000 yen, so the larger number of units decides.
+    expect(await overview('period=month&anchor=2024-02-02')).toMatchObject({ currency: 'JPY', currencies: ['JPY', 'TWD'], summary: { total: '5000' },
+      currency_counts: [{ currency: 'JPY', count: 1 }, { currency: 'TWD', count: 1 }] });
+    await expense(own, '2024-02-03', 100, food);
+    expect((await overview('period=month&anchor=2024-02-02')).currency).toBe('TWD');
+    expect((await overview('period=month&anchor=2024-02-02&currency=TWD')).summary.total).toBe('20100');
     await overview('period=month&anchor=2024-02-02&currency=USD', 0, 400);
+  });
+
+  it('compares a running period with the same days before, and keeps the trend whole', async () => {
+    const own = await chest();
+    const { range, previous_range } = await overview('period=year');
+    const lastYear = Number(range.today.slice(0, 4)) - 1;
+    expect(previous_range).toEqual({ start: `${lastYear}-01-01`, end: `${lastYear}${range.today.slice(4) === '-02-29' ? '-02-28' : range.today.slice(4)}` });
+    const after = new Date(day(previous_range.end).getTime() + 86_400_000).toISOString().slice(0, 10);
+    await expense(own, range.today, 5000, food); await expense(own, previous_range.end, 300, food); await expense(own, after, 40, food);
+    const year = await overview('period=year');
+    // On 31 December the day after is in this year already.
+    const spill = after.startsWith(String(lastYear)) ? 40 : 0;
+    expect(year.summary).toMatchObject({ previous_total: '300' });
+    expect(year.categories[0]).toMatchObject({ previous_minor: '300' });
+    expect(year.trend[4].amount_minor).toBe(String(300 + spill));
   });
 
   it('adds signed corrections on their own date, as the shared chest does', async () => {

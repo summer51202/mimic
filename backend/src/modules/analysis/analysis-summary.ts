@@ -2,23 +2,26 @@ import { merchantKey, normalizeImportTitle } from '../personal-imports/import-ma
 import type { AnalysisRange, AnalysisScope } from './analysis-period';
 
 export type EntryKind = 'PERSONAL' | 'SHARED';
-/** One line of the aggregate query. Amounts are the reader's own; `count` leaves corrections out. */
-export interface AggregateRow { currency: string; kind: EntryKind; bucket: string; category_id: string; amount: string; count: number }
+/** One line of the aggregate query. Amounts are the reader's own; `count` leaves corrections out; `compared` is the part of `amount` up to the last compared day. */
+export interface AggregateRow { currency: string; kind: EntryKind; bucket: string; category_id: string; amount: string; compared: string; count: number }
 export interface TitleRow { kind: EntryKind; title: string; amount: string; count: number; last_on: string }
 
 export const inScope = (scope: AnalysisScope, kind: EntryKind) => scope === 'all' || (scope === 'personal') === (kind === 'PERSONAL');
 const descending = (a: bigint, b: bigint) => (a > b ? -1 : a < b ? 1 : 0);
 
-/**
- * The currency with the most recorded in this period, both scopes together so that switching scope never
- * switches currency. Amounts are compared as numbers of whole units: there are no exchange rates here.
- */
+/** How many records each currency has in this period, both scopes together so that switching scope never switches currency. */
+export function currencyCounts(rows: readonly AggregateRow[], start: string, currencies: readonly string[]) {
+  return currencies.map(currency => ({ currency,
+    count: rows.reduce((sum, row) => row.bucket === start && row.currency === currency ? sum + row.count : sum, 0) }));
+}
+
+/** The currency with the most records in this period. A tie goes to the larger number of whole units: there are no exchange rates here. */
 export function defaultCurrency(rows: readonly AggregateRow[], start: string, currencies: readonly string[]): string {
   const totals = new Map<string, number>();
   for (const row of rows) if (row.bucket === start) totals.set(row.currency, (totals.get(row.currency) ?? 0) + Number(row.amount));
   const units = (currency: string) => (totals.get(currency) ?? 0)
     / 10 ** (new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0);
-  return [...currencies].sort((a, b) => units(b) - units(a))[0] ?? 'TWD';
+  return currencyCounts(rows, start, currencies).sort((a, b) => b.count - a.count || units(b.currency) - units(a.currency))[0]?.currency ?? 'TWD';
 }
 
 export function summarize(rows: readonly AggregateRow[], range: AnalysisRange, scope: AnalysisScope, currency: string,
@@ -34,7 +37,7 @@ export function summarize(rows: readonly AggregateRow[], range: AnalysisRange, s
     const { id, name } = category(row.category_id);
     const line = categories.get(id) ?? { name, personal: 0n, shared: 0n, previous: 0n, current: false };
     categories.set(id, line);
-    if (row.bucket === range.previousStart) { previous += amount; line.previous += amount; continue; }
+    if (row.bucket === range.previousStart) { previous += BigInt(row.compared); line.previous += BigInt(row.compared); continue; }
     line.current = true; count += row.count;
     if (row.kind === 'PERSONAL') { personal += amount; line.personal += amount; }
     else { shared += amount; line.shared += amount; }

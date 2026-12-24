@@ -1,8 +1,8 @@
 import { analysisRange } from './analysis-period';
-import { AggregateRow, defaultCurrency, summarize, topPlaces } from './analysis-summary';
+import { AggregateRow, currencyCounts, defaultCurrency, summarize, topPlaces } from './analysis-summary';
 
 const range = analysisRange('month', '2026-12-01', '2026-12-23');
-const row = (over: Partial<AggregateRow>): AggregateRow => ({ currency: 'TWD', kind: 'PERSONAL', bucket: '2026-12-01', category_id: 'food', amount: '100', count: 1, ...over });
+const row = (over: Partial<AggregateRow>): AggregateRow => ({ currency: 'TWD', kind: 'PERSONAL', bucket: '2026-12-01', category_id: 'food', amount: '100', compared: over.amount ?? '100', count: 1, ...over });
 const category = (id: string) => ({ id: id === 'old-food' ? 'food' : id, name: id === 'old-food' ? 'Food' : id });
 
 describe('analysis summary', () => {
@@ -14,6 +14,12 @@ describe('analysis summary', () => {
       { category_id: 'travel', name: 'travel', personal_minor: '900', shared_minor: '0', previous_minor: '0' },
       { category_id: 'food', name: 'food', personal_minor: '300', shared_minor: '200', previous_minor: '50' }]);
     expect(result.trend.map(item => item.amount_minor)).toEqual(['0', '0', '0', '0', '50', '1400']);
+  });
+  it('compares with the counted days only, while the trend keeps whole periods', () => {
+    const result = summarize([row({ amount: '300' }), row({ bucket: '2026-11-01', amount: '900', compared: '200' })], range, 'all', 'TWD', category);
+    expect(result.summary.previous_total).toBe('200');
+    expect(result.categories[0].previous_minor).toBe('200');
+    expect(result.trend[4].amount_minor).toBe('900');
   });
   it('keeps to one currency and one scope', () => {
     const rows = [row({}), row({ currency: 'JPY', amount: '999' }), row({ kind: 'SHARED', amount: '7' })];
@@ -29,9 +35,11 @@ describe('analysis summary', () => {
       summary: { total: '0', personal: '0', shared: '0', previous_total: '0', count: 0 },
       trend: range.trend.map(start => ({ start, amount_minor: '0' })) });
   });
-  it('picks the currency with the most whole units this period', () => {
-    const rows = [row({ currency: 'JPY', amount: '1000' }), row({ currency: 'TWD', amount: '50000' }), row({ currency: 'JPY', bucket: '2026-11-01', amount: '99999999' })];
+  it('picks the currency with the most records this period, then the most whole units', () => {
+    const rows = [row({ currency: 'JPY', amount: '1000' }), row({ currency: 'TWD', amount: '50000' }), row({ currency: 'JPY', bucket: '2026-11-01', amount: '99999999', count: 9 })];
     expect(defaultCurrency(rows, range.start, ['JPY', 'TWD'])).toBe('JPY');
+    expect(defaultCurrency([...rows, row({ kind: 'SHARED', amount: '1' })], range.start, ['JPY', 'TWD'])).toBe('TWD');
+    expect(currencyCounts(rows, range.start, ['JPY', 'TWD', 'USD'])).toEqual([{ currency: 'JPY', count: 1 }, { currency: 'TWD', count: 1 }, { currency: 'USD', count: 0 }]);
     expect(defaultCurrency([], range.start, ['JPY', 'TWD'])).toBe('JPY');
     expect(defaultCurrency([], range.start, [])).toBe('TWD');
   });

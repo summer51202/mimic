@@ -28,8 +28,18 @@ export function shiftPeriod(period: AnalysisPeriod, start: string, count: number
 
 export interface AnalysisRange {
   start: string; endExclusive: string; end: string; current: boolean; daysElapsed: number; previousStart: string;
+  /** Last day of the comparison: the same days of the previous period while this one is running, otherwise all of it. */
+  previousEnd: string;
   /** First days of the last six periods, this one last. */
   trend: string[];
+}
+
+/** The day of the period before that `today` is compared with; a shorter month ends on its own last day. */
+function samePoint(period: AnalysisPeriod, previousStart: string, today: string): string {
+  if (period === 'week') return toDay(new Date(toDate(today).getTime() - 7 * DAY_MS));
+  const month = period === 'month' ? previousStart.slice(0, 7) : `${previousStart.slice(0, 4)}${today.slice(4, 7)}`;
+  const last = new Date(toDate(shiftPeriod('month', `${month}-01`, 1)).getTime() - DAY_MS).getUTCDate();
+  return `${month}-${String(Math.min(Number(today.slice(8)), last)).padStart(2, '0')}`;
 }
 
 export function analysisRange(period: AnalysisPeriod, anchor: string, today: string): AnalysisRange {
@@ -37,11 +47,12 @@ export function analysisRange(period: AnalysisPeriod, anchor: string, today: str
   if (start > today) throw new Error('ANALYSIS_ANCHOR_FUTURE');
   const endExclusive = shiftPeriod(period, start, 1);
   const current = today < endExclusive;
+  const previousStart = shiftPeriod(period, start, -1);
   const until = current ? toDate(today).getTime() + DAY_MS : toDate(endExclusive).getTime();
   return {
     start, endExclusive, end: toDay(new Date(toDate(endExclusive).getTime() - DAY_MS)), current,
     daysElapsed: Math.round((until - toDate(start).getTime()) / DAY_MS),
-    previousStart: shiftPeriod(period, start, -1),
+    previousStart, previousEnd: current ? samePoint(period, previousStart, today) : toDay(new Date(toDate(start).getTime() - DAY_MS)),
     trend: Array.from({ length: TREND_PERIODS }, (_, index) => shiftPeriod(period, start, index - TREND_PERIODS + 1)),
   };
 }
