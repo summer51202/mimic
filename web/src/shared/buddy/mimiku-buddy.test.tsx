@@ -165,6 +165,22 @@ it("goes away for a dialog, the record animation and a text field, and comes bac
   expect(buddy().hidden).toBe(false);
 });
 
+it("does not stand on the links of a low desktop menu", () => {
+  desktop = true;
+  localStorage.setItem("mimic.buddy.place", '{"side":"right","ratio":1}');
+  const menu = document.createElement("div");
+  const links = menu.appendChild(document.createElement("ul"));
+  links.getBoundingClientRect = () => rect(0, 72, 240, 700);
+  const { container } = render(<div><MimikuBuddy quick quickRef={refs.quickRef} sideMenuRef={{ current: menu }} /></div>);
+  act(() => sheets.forEach((sheet) => sheet.onload!()));
+  const buddy = container.querySelector<HTMLElement>("[data-mimiku-buddy]")!;
+  expect(buddy.hidden).toBe(false);
+  fireEvent.pointerDown(buddy, point(350, 620));
+  fireEvent.pointerMove(buddy, point(100, 620));
+  fireEvent.pointerUp(buddy, point(100, 620));
+  expect(buddy.hidden).toBe(true);
+});
+
 it("goes away while the on-screen keyboard takes 150px or more, but not for a zoomed page", () => {
   const viewport = Object.assign(new EventTarget(), { height: 844, scale: 1 });
   vi.stubGlobal("visualViewport", viewport);

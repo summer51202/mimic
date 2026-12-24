@@ -184,7 +184,10 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
       else if (event.pointerType === "mouse" && !onBuddy(event)) send({ type: "hover", point: pointOf(event) });
     }
     function up(event: PointerEvent) {
-      if (state.press) send({ type: "up", id: event.pointerId, point: pointOf(event) });
+      if (!state.press) return;
+      send({ type: "up", id: event.pointerId, point: pointOf(event) });
+      // It may have come back to a menu too low for it.
+      cover();
     }
     function cancel(event: PointerEvent) {
       if (state.press) send({ type: "cancel", id: event.pointerId });
