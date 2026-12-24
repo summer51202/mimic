@@ -65,9 +65,9 @@ export function SharedLifecyclePanel({ space, currentUserId, participants, membe
         name: () => <>{person.display_name}</>, role: () => <span className="board-participant__role">{person.role === 'MANAGER' ? t('keeper') : t('participant')}</span>,
       })}</span></span>
       {active && manager && person.user_id !== currentUserId && <div>
-        <PixelButton emphasis="ghost" aria-label={t(person.role === 'MANAGER' ? 'makeParticipantFor' : 'makeKeeperFor', { name: person.display_name })} disabled={busy || !online}
+        <button type="button" className="mimic-text-button" aria-label={t(person.role === 'MANAGER' ? 'makeParticipantFor' : 'makeKeeperFor', { name: person.display_name })} disabled={busy || !online}
           onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${person.id}/role`, { role: person.role === 'MANAGER' ? 'PARTICIPANT' : 'MANAGER', version: space.version })}>
-          {person.role === 'MANAGER' ? t('makeParticipant') : t('makeKeeper')}</PixelButton>
+          {person.role === 'MANAGER' ? t('makeParticipant') : t('makeKeeper')}</button>
         <PixelButton emphasis="danger" aria-label={t('endFor', { name: person.display_name })} disabled={busy || !online}
           onClick={() => void mutate(`/api/app/spaces/${space.id}/participants/${person.id}/end`, { version: space.version })}>{t('end')}</PixelButton>
       </div>}

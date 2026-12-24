@@ -102,7 +102,7 @@ export function InviteCreatePanel({ groupId, onCreated }: InviteCreatePanelProps
             type="email"
             value={email}
           />
-          <PixelButton emphasis="primary" disabled={pending} type="submit">
+          <PixelButton emphasis="secondary" disabled={pending} type="submit">
             {t(pending ? "generating" : "generate")}
           </PixelButton>
         </form>

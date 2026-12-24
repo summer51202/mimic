@@ -27,7 +27,7 @@ export function GroupList({ groups }: GroupListProps) {
                 sibling above it, never nested in it. */}
             <Link
               className={`pixel-button ${styles.groupSecondary}`}
-              data-emphasis="ghost"
+              data-emphasis="secondary"
               href={`/app?group=${encodeURIComponent(group.id)}`}
             >
               {t("openChests")}

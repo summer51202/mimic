@@ -5,7 +5,6 @@ import type { SharedCorrection, SharedExpense } from '@/shared/api/shared-financ
 import { useFormatMoney } from '@/shared/i18n/format';
 import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
-import { PixelButton } from '@/shared/ui/pixel-button';
 
 export function SharedExpenseList({ expenses, corrections = [], currency, currentUserId, manager, readOnly = false, nameFor, onEdit, onReference }: {
   corrections?: SharedCorrection[];
@@ -42,7 +41,7 @@ export function SharedExpenseList({ expenses, corrections = [], currency, curren
       </div></div>}
     </div><div className="notebook-amount"><strong>{money(expense.amount_minor, currency)}</strong>
       {onReference && expense.allocations.some(row => row.user_id === currentUserId && row.amount_minor !== '0')
-        && <PixelButton emphasis="ghost" aria-label={t('shared.list.addToLedger', { title: expense.title })} onClick={() => onReference(expense)}>{t('common.addToLedger')}</PixelButton>}
+        && <button type="button" className="mimic-text-button" aria-label={t('shared.list.addToLedger', { title: expense.title })} onClick={() => onReference(expense)}>{t('common.addToLedger')}</button>}
     </div>
   </li>;
   })}</ul>;

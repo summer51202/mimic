@@ -202,7 +202,7 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
   const expenseForm = space && { actorUserId: space.owner_user_id!, spaceId: space.id, spaceVersion: monthData?.space_version ?? space.version,
     writable: space.status === 'ACTIVE', currency: space.currency, timezone: space.timezone, terms, onSaved: (result: ExpenseMutation) => void saved(result, !editing) };
   return <div className="personal-page">
-    <header className="personal-heading"><div><p className="personal-eyebrow ledger-with-icon"><LedgerIcon name="mode-personal" />{t('eyebrow')}</p><h1>{nav('chests')}</h1><p>{t('intro')}</p></div>
+    <header className="personal-heading"><div><h1>{nav('chests')}</h1></div>
       <PixelButton emphasis="secondary" onClick={() => setDialog('box')}>{t('addChest')}</PixelButton></header>
     {space && space.status !== 'ACTIVE' && <BlockedExpenseDrafts actorUserId={space.owner_user_id!} groupId={null} spaceId={space.id}
       mode="PERSONAL_EXPENSES" spaceVersion={space.version} />}
@@ -213,28 +213,27 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
           {data.spaces.map(item => <option value={item.id} key={item.id}>{item.name}{item.access === 'PARTICIPANT' ? t('withCurrency', { currency: item.currency }) : ''}{item.status === 'ARCHIVED' ? t('archivedSuffix') : ''}</option>)}
         </select></label>
         <div className="personal-month">
-          <PixelButton type="button" emphasis="ghost" className="personal-month__previous" aria-label={t('previousMonthLabel', { month: monthName(previousMonth!, locale) })}
+          <PixelButton type="button" emphasis="secondary" className="personal-month__previous" aria-label={t('previousMonthLabel', { month: monthName(previousMonth!, locale) })}
             onClick={() => router.push(`/app/personal?space=${space.id}&month=${previousMonth}`)}>{t('previousMonth')}</PixelButton>
           <label className="pixel-field">{t('month')}<input className="pixel-field__input" type="month" value={monthData.month} max={currentMonth} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) router.push(`/app/personal?space=${space.id}&month=${e.target.value}`); }} /></label>
-          <PixelButton type="button" emphasis="ghost" className="personal-month__next" aria-label={t('nextMonthLabel', { month: monthName(nextMonth!, locale) })}
+          <PixelButton type="button" emphasis="secondary" className="personal-month__next" aria-label={t('nextMonthLabel', { month: monthName(nextMonth!, locale) })}
             disabled={nextMonth! > currentMonth} onClick={() => router.push(`/app/personal?space=${space.id}&month=${nextMonth}`)}>{t('nextMonth')}</PixelButton>
         </div>
       </div>
-      <PixelNotebook className="personal-summary summary-notebook" titleId="personal-breakdown-title">
+      <PixelNotebook className="personal-summary summary-notebook" titleId="personal-summary-title">
         <div className="personal-total">
-          <p>{t.rich('monthlySpending', {
+          <h2 id="personal-summary-title">{t.rich('monthlySpending', {
             nowrap: nowrapDate,
             month: () => <>{monthData.month}</>,
             currency: () => <>{monthData.currency}</>,
-          })}</p>
+          })}</h2>
           <strong data-testid="monthly-spending">{money(monthData.spending_minor)}</strong>
-          <p>{t.rich('onlyChest', { chest: () => <>{space.name}</> })}</p>
         </div>
-        <div><h2 id="personal-breakdown-title">{t('breakdown')}</h2>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{categoryName(category.category_id, category.category_name)}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
+        <div>{monthData.categories.length ? <ul className="personal-breakdown">{monthData.categories.map(category => <li key={category.category_id}><span>{categoryName(category.category_id, category.category_name)}</span><strong>{money(category.spending_minor)}</strong></li>)}</ul> : <p>{t('noExpenses')}</p>}</div>
       </PixelNotebook>
       <PixelNotebook titleId="personal-records-title"><div className="personal-heading"><h2 id="personal-records-title">{t('dailyExpenses')}</h2><div className="personal-record-actions">{writable
           ? <Link className="pixel-button" data-emphasis="secondary" data-focus-ring="visible" href={`/app/personal/import?space=${space.id}`}>{t('importExpenses')}</Link>
-          : <PixelButton emphasis="secondary" disabled>{t('importExpenses')}</PixelButton>}<PixelButton emphasis="primary" disabled={space.status !== 'ACTIVE'} onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('record')}</PixelButton></div></div>
+          : <PixelButton emphasis="secondary" disabled>{t('importExpenses')}</PixelButton>}</div></div>
         {!online && <NotebookOfflineNotice />}
         <ul className="notebook-list personal-records">{monthData.items.map(record => {
           // U8: a manual expense in an open chest is edited by clicking its row; delete lives in the edit dialog.
@@ -242,9 +241,9 @@ export function PersonalPage({ data, quick = false, entry, preferRecentChest = f
           return <li key={record.id} id={`expense-${record.id}`} tabIndex={record.id === expense ? -1 : undefined} className={open ? 'notebook-row notebook-row--open' : 'notebook-row'}><LedgerIcon name="event-expense" /><div>{record.entry_type === 'SHARED_REFERENCE' && <div className="personal-record-source"><span className="personal-source-badge">{t('sharedSource')}</span>{record.source_locked && <span className="personal-lock-badge notebook-secondary"><LedgerIcon name="status-lock" size={32} />{t('sourceLocked')}</span>}</div>}
           <time dateTime={record.occurred_on}>{record.entry_type === 'MANUAL' ? t.rich('expenseDate', { nowrap: nowrapDate, date: () => <>{formatDay(record.occurred_on)}</> }) : t.rich('referenceDate', { date: formatDay(record.occurred_on), nowrap: nowrapDate })}</time>
           <h3>{open ? <button type="button" className="notebook-row__open" aria-label={t('editExpenseLabel', { title: record.title })} onClick={() => openRecord(record)}>{record.title}</button> : record.title}</h3><p>{categoryName(record.category_id, record.category_name)}{record.tag_ids.map(id => t('withTag', { tag: termName(id) })).join('')}</p>{record.note && <p>{record.note}</p>}</div><div className="notebook-amount"><strong>{money(record.amount_minor)}</strong>
-          {record.entry_type === 'MANUAL' ? !writable && <div><PixelButton emphasis="ghost" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</PixelButton>
-          <PixelButton emphasis="danger" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><PixelButton emphasis="ghost" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</PixelButton>
-          <PixelButton emphasis="ghost" disabled={!writable} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</PixelButton></div>}
+          {record.entry_type === 'MANUAL' ? !writable && <div><button type="button" className="mimic-text-button" disabled aria-label={t('editExpenseLabel', { title: record.title })}>{common('edit')}</button>
+          <PixelButton emphasis="danger" disabled aria-label={t('deleteExpenseLabel', { title: record.title })}>{common('delete')}</PixelButton></div> : <div><button type="button" className="mimic-text-button" disabled={!writable} aria-label={t('editDetailsLabel', { title: record.title })} onClick={() => { setEditing(record); setDialog('reference'); }}>{t('editDetails')}</button>
+          <button type="button" className="mimic-text-button" disabled={!writable} aria-label={t('removeLinkLabel', { title: record.title })} onClick={() => { setEditing(record); setError(''); setDialog('remove-reference'); }}>{t('removeLink')}</button></div>}
         </div></li>;
         })}</ul>
         {monthData.next_cursor && <PixelButton emphasis="secondary" onClick={() => void more()} disabled={busy || !online}>{common('loadMore')}</PixelButton>}

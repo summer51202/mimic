@@ -120,7 +120,7 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
   }
   return <main className="shared-page">
     <header className="shared-hero"><div><p className="shared-eyebrow ledger-with-icon"><LedgerIcon name="mode-shared" />{t('shared.eyebrow')}</p><h1>{space.name}</h1><p>{t.rich('shared.chestDetails', {
-      group: () => <Link className="pixel-link chest-group-link" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
+      group: () => <Link className="mimic-text-button mimic-text-button--inline" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
       role: () => <>{t(manager ? 'shared.chestKeeper' : 'common.participant')}</>,
     })}</p>
       {!active && <p className="shared-archive-state">{t('shared.archived')}</p>}</div></header>
@@ -138,7 +138,6 @@ export function SharedWorkspace({ initial, quick = false, task }: { initial: Sha
     <SettlementPanel spaceId={space.id} spaceVersion={space.version} currency={space.currency} timezone={space.timezone} currentUserId={group.current_user_id}
       manager={active && manager} batches={data.batches.items} nameFor={nameFor} onChanged={async () => { await refresh(); setNotice(t('shared.settlementUpdated')); }} />
     <PixelNotebook titleId="shared-expenses-title"><div className="shared-section-heading"><h2 id="shared-expenses-title">{t('shared.expenses')}</h2>
-      {active && <PixelButton emphasis="primary" onClick={() => { setEditing(undefined); setDialog('expense'); }}>{t('shared.addExpense')}</PixelButton>}
     </div>
       {!online && <NotebookOfflineNotice />}
       <SharedExpenseList corrections={data.corrections.items} expenses={data.expenses.items} currency={space.currency} currentUserId={group.current_user_id} manager={manager} readOnly={!active} nameFor={nameFor}

@@ -62,7 +62,7 @@ export function PersonalReferenceForm({ sourceExpenseId, sourceLocked, personalS
 
   if (!personalSpaces.length) return <div className="personal-reference-empty">
     <p>{t('shared.reference.noMatchingChest')}</p>
-    <a className="pixel-link" href="/app/personal">{t('shared.reference.createPersonal')}</a>
+    <a className="mimic-text-button" href="/app/personal">{t('shared.reference.createPersonal')}</a>
   </div>;
 
   return <form className="personal-reference-form" onSubmit={submit}>

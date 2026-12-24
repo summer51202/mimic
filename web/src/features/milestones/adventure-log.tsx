@@ -42,8 +42,8 @@ function Row({ item, timeZone }: { item: MilestoneItem; timeZone: string }) {
   </>;
   // V16: the whole entry opens its chest; a chest the reader can no longer open (no `space_id`) is plain text.
   return <li data-milestone-kind={item.kind}>
-    {item.space_id ? <Link className={`${styles.row} ${styles.rowLink}`} href={`/app/spaces/${item.space_id}`}>{content}</Link>
-      : <div className={styles.row}>{content}</div>}
+    {item.space_id ? <Link className={`mimic-card ${styles.row} ${styles.rowLink}`} href={`/app/spaces/${item.space_id}`}>{content}</Link>
+      : <div className={`mimic-card ${styles.row}`}>{content}</div>}
   </li>;
 }
 
@@ -74,7 +74,7 @@ export function AdventureLog({ initial, timeZone }: { initial: MilestonePage; ti
   }
 
   return <section aria-labelledby="adventure-log-title" className={styles.page}>
-    <Link className={styles.back} href="/app">{t("backHome")}</Link>
+    <Link className={`mimic-text-button ${styles.back}`} href="/app">{t("backHome")}</Link>
     <h1 className={styles.title} id="adventure-log-title">{t("title")}</h1>
     {items.length === 0 ? <p className={styles.empty}>{t("empty")}</p>
       : <ol className={styles.list}>{items.map((item) => <Row item={item} key={item.id} timeZone={timeZone} />)}</ol>}

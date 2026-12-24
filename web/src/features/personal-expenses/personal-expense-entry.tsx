@@ -117,8 +117,8 @@ export function PersonalExpenseEntry({ startWithText, remaining, aiLimit, onUsed
   return <>
     <div className="expense-entry">
       <div className="expense-entry__modes" role="group" aria-label={t('modeLabel')}>
-        <button type="button" className="expense-entry__mode" aria-pressed={mode === 'form'} disabled={busy} onClick={() => choose('form')}>{t('form')}</button>
-        <button type="button" className="expense-entry__mode" aria-pressed={mode === 'text'} disabled={busy || offlineHint}
+        <button type="button" className="pixel-choice" aria-pressed={mode === 'form'} disabled={busy} onClick={() => choose('form')}>{t('form')}</button>
+        <button type="button" className="pixel-choice" aria-pressed={mode === 'text'} disabled={busy || offlineHint}
           aria-describedby={offlineHint ? 'expense-entry-offline' : undefined} onClick={() => choose('text')}>{t('text')}
           {mode === 'form' && !textSeen && <> <span className="expense-entry__new">{t('new')}</span></>}</button>
       </div>
@@ -134,7 +134,7 @@ export function PersonalExpenseEntry({ startWithText, remaining, aiLimit, onUsed
         {result && <div className="import-note" ref={note} tabIndex={-1}>
           {many ? <p>{t('many', { count: many.rows.length })}</p> : <p>{t('refund')}</p>}
           {many?.unfinished && <><p>{t('unfinished')}</p>
-            <Link className="pixel-link" href={`/app/personal/import?space=${spaceId}`}>{t('openUnfinished')}</Link></>}
+            <Link className="mimic-text-button" href={`/app/personal/import?space=${spaceId}`}>{t('openUnfinished')}</Link></>}
         </div>}
       </div>
       <div className="import-actions">

@@ -64,7 +64,7 @@ export function ImportHistory({ spaceId, currency, writable, refreshKey, onUndon
     setBatches(list => list?.map(item => item.id === batch.id ? batch : item) ?? null);
     onUndone(batch, deleted);
   });
-  return <section className="import-history" aria-labelledby="import-history-title" id="import-history">
+  return <section className="mimic-card import-history" aria-labelledby="import-history-title" id="import-history">
     <h2 id="import-history-title">{t('history.title')}</h2>
     <p className="import-muted">{t('history.intro')}</p>
     {failed ? <div role="alert"><p>{t('history.loadFailed')}</p>

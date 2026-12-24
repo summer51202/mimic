@@ -259,7 +259,7 @@ function CelebrationDialog({ item, more, onClose, t }: {
     >
       <div className={styles.paper}>
         <div className={styles.skipRow}>
-          <PixelButton emphasis="ghost" onClick={onClose} type="button">{t("skip")}</PixelButton>
+          <PixelButton emphasis="secondary" onClick={onClose} type="button">{t("skip")}</PixelButton>
         </div>
         <div
           aria-hidden="true"

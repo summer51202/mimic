@@ -75,12 +75,12 @@ export function QuickExpense({ cards, sections, contexts, current = null, initia
 
   if (!lazy && !eligible.length) {
     const hasGroupChests = all.some((section) => section.cards.some((card) => card.mode !== 'PERSONAL_EXPENSES'));
-    return <Link className="quick-expense quick-expense--empty" href={hasGroupChests ? '/app/groups' : '/app/personal'}>{t('home.quick.createFirst')}</Link>;
+    return <Link className="pixel-button quick-expense" data-emphasis="primary" data-focus-ring="visible" href={hasGroupChests ? '/app/groups' : '/app/personal'}>{t('home.quick.createFirst')}</Link>;
   }
   if (!lazy && eligible.length === 1) return online
-    ? <Link className="quick-expense" href={destination(eligible[0])}
+    ? <Link className="pixel-button quick-expense" data-emphasis="primary" data-focus-ring="visible" href={destination(eligible[0])}
       onClick={() => rememberRecent(eligible[0].id)}>{t('common.recordExpense')}</Link>
-    : <span aria-disabled="true" className="quick-expense">{t('common.recordExpense')}</span>;
+    : <span aria-disabled="true" className="pixel-button quick-expense" data-emphasis="primary">{t('common.recordExpense')}</span>;
   const settled = !lazy || loadState === 'done';
   const hasGroupChests = all.some((section) => section.cards.some((card) => card.mode !== 'PERSONAL_EXPENSES'));
   return <>
@@ -92,7 +92,7 @@ export function QuickExpense({ cards, sections, contexts, current = null, initia
       </div> : null}
       {lazy && loadState === 'failed' ? <div className="quick-expense-failed">
         <PixelNotice variant="error">{t('home.quick.loadFailed')}</PixelNotice>
-        <PixelButton emphasis="ghost" type="button" onClick={() => void loadOthers()}>{t('home.quick.retry')}</PixelButton>
+        <PixelButton emphasis="secondary" type="button" onClick={() => void loadOthers()}>{t('home.quick.retry')}</PixelButton>
       </div> : null}
       <div className="quick-expense-sections">{ordered.map((section) => <section key={section.key} aria-labelledby={`quick-expense-${section.key}`}>
         <h3 className="quick-expense-group" id={`quick-expense-${section.key}`}>{section.name ?? t('nav.chests')}</h3>
@@ -102,7 +102,7 @@ export function QuickExpense({ cards, sections, contexts, current = null, initia
             currency: () => <>{card.currency}</>,
           })}</span></Link></li>)}</ul>
       </section>)}</div>
-      {settled && !eligible.length ? <Link className="quick-expense quick-expense--empty" href={hasGroupChests ? '/app/groups' : '/app/personal'}>{t('home.quick.createFirst')}</Link> : null}
+      {settled && !eligible.length ? <Link className="pixel-button quick-expense" data-emphasis="primary" data-focus-ring="visible" href={hasGroupChests ? '/app/groups' : '/app/personal'}>{t('home.quick.createFirst')}</Link> : null}
     </PixelDialog>
   </>;
 }

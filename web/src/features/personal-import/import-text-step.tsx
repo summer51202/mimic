@@ -45,7 +45,7 @@ export function ImportTextStep({ heading, text, onText, busy, remaining, seen, o
 }) {
   const t = useTranslations('personalImport');
   const ready = textReady({ text, seen, remaining, online, busy });
-  return <form className="import-panel" aria-labelledby="import-step-title" data-dirty={text.trim() ? 'true' : undefined}
+  return <form className="mimic-card import-panel" aria-labelledby="import-step-title" data-dirty={text.trim() ? 'true' : undefined}
     onSubmit={event => { event.preventDefault(); if (ready) onSubmit(); }}>
     <h2 id="import-step-title" ref={heading} tabIndex={-1}>{t('text.title')}</h2>
     <TextEntryFields text={text} onText={onText} busy={busy} remaining={remaining} seen={seen} onSeen={onSeen} online={online} error={error} />

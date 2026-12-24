@@ -60,11 +60,11 @@ export function GroupDetailView({
           {t("typeAndCurrency", { type: t(group.group_type.toLowerCase() === "couple" ? "duo" : "party"), currency: group.default_currency })}
         </p>
         <div className={styles.actions}>
-          <Link className="pixel-button" data-emphasis="primary" href={`/app/groups/${group.id}/invite`}>
+          <Link className="pixel-button" data-emphasis="secondary" href={`/app/groups/${group.id}/invite`}>
             {t("inviteMembers")}
           </Link>
           {isOwner ? (
-            <PixelButton emphasis="ghost" onClick={() => setRenaming(true)} type="button">
+            <PixelButton emphasis="secondary" onClick={() => setRenaming(true)} type="button">
               {t("rename")}
             </PixelButton>
           ) : null}
@@ -82,7 +82,7 @@ export function GroupDetailView({
         </div>
       </div>
 
-      <section aria-labelledby={dangerZoneHeadingId} className={styles.dangerZone}>
+      <section aria-labelledby={dangerZoneHeadingId} className={`mimic-card ${styles.dangerZone}`}>
         <h2 id={dangerZoneHeadingId}>{t("dangerZone")}</h2>
         <div className={styles.dangerRow}>
           <p>{t("leaveDescription")}</p>

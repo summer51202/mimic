@@ -62,7 +62,7 @@ export function PixelToast({ message, onDismiss }: { message: ToastMessage | nul
       onPointerLeave={() => pause({ pointer: false })}
     >
       <p aria-atomic="true" aria-live="polite" className={styles.text} role="status">{message?.text}</p>
-      {message && <PixelButton className={styles.close} emphasis="ghost" iconOnlyLabel={t("dismissNotice")} onClick={onDismiss} type="button">
+      {message && <PixelButton className={styles.close} emphasis="secondary" iconOnlyLabel={t("dismissNotice")} onClick={onDismiss} type="button">
         <span aria-hidden="true">X</span>{/* // i18n-exempt: Decorative close glyph. */}
       </PixelButton>}
     </div>

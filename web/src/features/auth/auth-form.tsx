@@ -144,13 +144,9 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         </div>
 
         <div className={styles.content}>
-          <p className={styles.kicker}>{t("brand.speaker")}</p>
           <h1 id={`${formId}-title`} className={styles.title}>
             {t(`auth.${mode}.title`)}
           </h1>
-          <p className={styles.description} id={`${formId}-description`}>
-            {t(`auth.${mode}.description`)}
-          </p>
 
           {formError ? (
             <div
@@ -165,9 +161,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
 
           <form
             className={styles.form}
-            aria-describedby={`${formId}-description${
-              formError ? ` ${formErrorId}` : ""
-            }`}
+            aria-describedby={formError ? formErrorId : undefined}
             noValidate
             onSubmit={handleSubmit}
           >
@@ -218,8 +212,8 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
 
           <p className={styles.switchPrompt}>
             {t(`auth.${mode}.switchPrompt`)}{" "}
-            <Link href={switchHref}>{t(`auth.${mode}.switchLabel`)}</Link>{" "}
-            <LanguageSwitch className={styles.languageSwitch} />
+            <Link className="mimic-text-button" href={switchHref}>{t(`auth.${mode}.switchLabel`)}</Link>{" "}
+            <LanguageSwitch className="mimic-text-button" />
           </p>
         </div>
       </PixelPanel>
@@ -268,7 +262,7 @@ function Field({
         aria-describedby={describedBy || undefined}
         aria-invalid={error ? "true" : "false"}
         autoComplete={autoComplete}
-        className={styles.input}
+        className={`pixel-field__input ${styles.input}`}
         id={id}
         name={name}
         type={type}

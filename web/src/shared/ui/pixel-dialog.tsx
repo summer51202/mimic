@@ -125,7 +125,7 @@ export function PixelDialog({
             {title}
           </h2>
           <PixelButton
-            emphasis="ghost"
+            emphasis="secondary"
             iconOnlyLabel={closeLabel ?? t("closeDialog")}
             disabled={closeDisabled}
             onClick={onClose}

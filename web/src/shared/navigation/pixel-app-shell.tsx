@@ -61,7 +61,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         <main className={styles.main} data-quick-action={showsQuickAction || undefined}>{children}</main>
       </div>
       {showsQuickAction &&
-        <Link className={styles.quickAction} href={quickHref} ref={quickRef} scroll={quickHref.split("?")[0] !== pathname}>
+        <Link className={`pixel-button ${styles.quickAction}`} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={quickRef} scroll={quickHref.split("?")[0] !== pathname}>
           <NavigationIcon name="action-record-expense" size={32} />
           {t("record")}
         </Link>}

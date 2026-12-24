@@ -24,8 +24,7 @@ export function GroupSwitcher({ groups, selectedGroupId }: GroupSwitcherProps) {
         return (
           <Link
             aria-current={selected ? "page" : undefined}
-            className={styles.groupChip}
-            data-current={selected ? "true" : undefined}
+            className={`pixel-choice ${styles.groupChip}`}
             href={`/app?group=${encodeURIComponent(group.id)}`}
             key={group.id}
           >

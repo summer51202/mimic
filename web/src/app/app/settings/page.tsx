@@ -22,12 +22,11 @@ export default async function SettingsPage() {
       <header className={styles.header}>
         <p>{t("kicker")}</p>
         <h1>{t("title")}</h1>
-        <p>{t("intro")}</p>
       </header>
       <PixelFrame>
         <SettingsForm profile={profile} />
       </PixelFrame>
-      <p className={styles.adventureLog}><Link href="/app/adventure-log">{log("link")}</Link></p>
+      <p className={styles.adventureLog}><Link className="mimic-text-button" href="/app/adventure-log">{log("link")}</Link></p>
     </section>
   );
 }

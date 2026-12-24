@@ -177,8 +177,8 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
   }
 
   function correctionButton(view: PooledCorrectionView, target: string) {
-    return <PixelButton type="button" emphasis="ghost" aria-label={t('correction.actionLabel', { target })} disabled={busy || !online}
-      onClick={() => openCorrection(view, target)}>{t('correction.action')}</PixelButton>;
+    return <button type="button" className="mimic-text-button" aria-label={t('correction.actionLabel', { target })} disabled={busy || !online}
+      onClick={() => openCorrection(view, target)}>{t('correction.action')}</button>;
   }
 
   async function submitCorrection(payload: Record<string, string>) {
@@ -205,7 +205,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
   return <main className="pooled-page">
     <header className="pooled-hero"><div><p className="pooled-eyebrow ledger-with-icon"><LedgerIcon name="mode-pooled" />{t('fundEyebrow')}</p><h1>{space.name}</h1>
       <p>{t.rich('chestDetails', {
-        party: () => <Link className="pixel-link chest-group-link" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
+        party: () => <Link className="mimic-text-button mimic-text-button--inline" href={`/app/groups/${group.id}`}>{group.name}</Link>, currency: () => <>{space.currency}</>,
         role: () => <>{manager ? t('chestKeeper') : t('participant')}</>,
       })}</p></div>
     </header>
@@ -236,7 +236,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
               cadence: () => <>{commitment.cadence === 'MONTHLY' ? t('monthly') : t('weekly')}</>,
               count: commitment.interval, interval: chunks => <>{chunks}</>,
             })}</span></div>
-            {active && manager && commitment.status === 'ACTIVE' && <PixelButton type="button" emphasis="ghost" onClick={() => { setEditingCommitment(commitment); setDialog('commitment'); }}>{t('editSchedule')}</PixelButton>}
+            {active && manager && commitment.status === 'ACTIVE' && <button type="button" className="mimic-text-button" onClick={() => { setEditingCommitment(commitment); setDialog('commitment'); }}>{t('editSchedule')}</button>}
           </div>
           <ul className="notebook-list">{commitment.occurrences.map((item) => {
             const contributionView = item.status === 'CONFIRMED' && item.contribution_id ? correctionView('CONTRIBUTION', item.contribution_id, item.amount_minor) : undefined;
@@ -250,7 +250,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
               {canCorrect && contributionView && correctionButton(contributionView, t('correction.targetContribution', { name: nameFor(item.participant_user_id), date: formatDay(item.due_on) }))}
               {active && item.status === 'EXPECTED' && <div>
                 {item.participant_user_id === currentUserId && <><PixelButton emphasis="primary" type="button" data-task-action="POOLED_CONTRIBUTION" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'confirm', item.version)}>{t('confirmContribution')}</PixelButton>
-                  <PixelButton type="button" emphasis="ghost" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</PixelButton></>}
+                  <button type="button" className="mimic-text-button" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'skip', item.version)}>{t('skipContribution')}</button></>}
                 {manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void occurrenceAction(item.id, 'cancel', item.version)}>{t('cancelContribution')}</PixelButton>}
               </div>}
             </div>
@@ -262,7 +262,6 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
 
     <PixelNotebook titleId="pooled-expenses-title">
       <div className="pooled-section-heading"><div><p>{t('expensesEyebrow')}</p><h2 id="pooled-expenses-title">{t('expensesHeading')}</h2></div>
-        {active && <PixelButton emphasis="primary" type="button" disabled={!online || busy} onClick={() => setDialog('expense')}>{t('addExpense')}</PixelButton>}
       </div>
       {!workspace.expenses.length ? <p>{t('emptyExpenses')}</p> : <ul className="notebook-list">{workspace.expenses.map((expense) => {
         const fundPaid = expense.payment_source === 'FUND_PAID';
@@ -314,7 +313,7 @@ export function PooledWorkspace({ initial, quick = false, task }: { initial: Poo
     {(manager || Boolean(workspace.return_plan?.returns.length)) && <PixelNotebook variant="wood" className="pooled-closing" titleId="pooled-closing-title"><div className="pooled-section-heading"><div><p>{t('closingEyebrow')}</p><h2 id="pooled-closing-title">{active ? t('readyToClose') : closing ? t('fundReturn') : t('archived')}</h2></div></div>
       {active && manager && <PixelButton type="button" emphasis="danger" disabled={busy || !online} onClick={() => void mutation(`/api/app/spaces/${space.id}/pooled-funds/closing`, { version: space.version },
         `closing:${space.version}`, pooledLifecycleMutationSchema.parse, t('closingStarted'))}>{t('startClosing')}</PixelButton>}
-      {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton emphasis="primary" type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
+      {closing && !workspace.return_plan && workspace.summary.book_balance_minor !== '0' && manager && <PixelButton emphasis="secondary" type="button" onClick={() => setDialog('returns')}>{t('specifyReturns')}</PixelButton>}
       {workspace.return_plan && <ul className="pooled-ledger">{workspace.return_plan.returns.map((item) => {
         const returnView = correctionView('RETURN', item.id, item.amount_minor);
         return <li key={item.id}><LedgerIcon name="event-return" /><div><strong>{nameFor(item.recipient_user_id)}</strong><span>{t.rich('returnAmountAndStatus', {

@@ -5,7 +5,6 @@ import { majorToMinorString } from '@/shared/finance/major-to-minor';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import type { TaxonomyTerm } from '@/shared/api/taxonomy-contracts';
-import { PixelButton } from '@/shared/ui/pixel-button';
 import { TagChipFieldset } from '../expense-form/tag-chips';
 import { minorToMajorText } from './csv-values';
 import { editCandidate, hasError, isError, type CandidateEdit, type ImportCandidate } from './import-candidates';
@@ -47,8 +46,8 @@ export function ImportItem({ candidate, open, onToggleOpen, onChange, categories
       </p>
     </div>
     <strong className="import-item__amount">{candidate.amount_minor ? money(shownAmount(candidate), currency) : t('review.noAmount')}</strong>
-    <PixelButton emphasis="ghost" type="button" className="import-item__edit-toggle" aria-expanded={open} aria-controls={editId}
-      aria-label={t('review.editLabel', { title })} disabled={disabled} onClick={onToggleOpen}>{open ? t('review.collapse') : t('review.edit')}</PixelButton>
+    <button type="button" className="mimic-text-button import-item__edit-toggle" aria-expanded={open} aria-controls={editId}
+      aria-label={t('review.editLabel', { title })} disabled={disabled} onClick={onToggleOpen}>{open ? t('review.collapse') : t('review.edit')}</button>
     {open && <ImportItemEditor id={editId} candidate={candidate} onChange={onChange} categories={categories} tags={tags} currency={currency} today={today} />}
   </li>;
 }

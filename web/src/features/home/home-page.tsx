@@ -9,7 +9,6 @@ import { parseMinorUnit } from '@/shared/finance/minor-unit';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { homeActivityKey, isNewerHomeActivity } from '@/shared/scene/home-activity';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
-import { GeneratedAt } from '@/shared/ui/generated-at';
 import { useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { useOnline } from '../personal-expenses/use-online';
 import { AvatarPicker } from '../avatar/avatar-picker';
@@ -108,10 +107,9 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
   const quickContexts = useMemo(() => quickExpenseContexts(groups), [groups]);
   const latest = latestActivity(data.cards);
   const title = data.context.kind === 'PERSONAL' ? t('nav.chests') : data.context.name;
-  const description = t(data.context.kind === 'PERSONAL' ? 'home.personalDescription' : 'home.groupDescription');
-  const contexts = <nav aria-label={t('home.contextLabel')} className="space-home-contexts"><Link aria-current={data.context.kind === 'PERSONAL' ? 'page' : undefined} href="/app"
+  const contexts = <nav aria-label={t('home.contextLabel')} className="space-home-contexts"><Link className="pixel-choice" aria-current={data.context.kind === 'PERSONAL' ? 'page' : undefined} href="/app"
     onClick={() => rememberHomeContext(personalHomeContext)}>{t('home.personalTab')}</Link>
-    {groups.map((group) => <Link aria-current={data.context.kind === 'GROUP' && data.context.id === group.id ? 'page' : undefined}
+    {groups.map((group) => <Link className="pixel-choice" aria-current={data.context.kind === 'GROUP' && data.context.id === group.id ? 'page' : undefined}
       href={`/app?group=${encodeURIComponent(group.id)}`} key={group.id} onClick={() => rememberHomeContext(group.id)}>{group.name}</Link>)}</nav>;
   return <div className="space-home">
     {local.prompt && <AvatarPicker
@@ -128,7 +126,7 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
       activityKey={latestRecordedKey(data.cards)}
       adventure={<PixelPanel className="home-adventure">
         <h1>{title}</h1>
-        {latest ? <Link href={participantHref(latest.card)}>
+        {latest ? <Link className="mimic-text-button" href={participantHref(latest.card)}>
           {t.rich('home.adventure', {
             nowrap: nowrapDate,
             title: () => <>{latest.activity.title}</>,
@@ -136,21 +134,19 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
             date: () => <time dateTime={latest.activity.occurred_on}>{formatDay(latest.activity.occurred_on)}</time>,
           })}
         </Link> : <p>{t('home.noAdventures')}</p>}
-        {data.task_count > 0 && <Link href="/app/tasks">{t.rich('home.openQuests', {
+        {data.task_count > 0 && <Link className="mimic-text-button" href="/app/tasks">{t.rich('home.openQuests', {
           count: data.task_count,
           countValue: (chunks) => <>{chunks}</>,
         })}</Link>}
-        <Link href="/app/adventure-log">{t('adventureLog.link')}</Link>
+        <Link className="mimic-text-button" href="/app/adventure-log">{t('adventureLog.link')}</Link>
       </PixelPanel>}
     />
     {!online && <p className="space-home-state" role="status">{t('home.offlineNotice')}</p>}
-    <div>
-      <p className="space-home-description">{description}</p>
-    </div>
+    {data.context.kind === 'GROUP' && <p className="space-home-description">{t('home.groupDescription')}</p>}
     {!data.cards.length ? <PixelPanel><h2>{t('home.noChests')}</h2><p>{t(data.context.kind === 'PERSONAL' ? 'home.noPersonalChest' : 'home.noPartyChest')}</p>
-      <Link href={data.context.kind === 'PERSONAL' ? '/app/personal' : `/app/groups/${data.context.id}`}>{t('home.createChest')}</Link></PixelPanel>
+      <Link className="mimic-text-button" href={data.context.kind === 'PERSONAL' ? '/app/personal' : `/app/groups/${data.context.id}`}>{t('home.createChest')}</Link></PixelPanel>
       : <section aria-label={t('home.chestList')} className="space-home-grid">{participants.map((card) =>
-        <Link className={`space-card space-card--${card.mode.toLowerCase()}${card.mode === 'POOLED_FUND' && card.next_occurrence?.timing === 'OVERDUE' ? ' space-card--overdue' : ''}`}
+        <Link className={`mimic-card space-card space-card--${card.mode.toLowerCase()}${card.mode === 'POOLED_FUND' && card.next_occurrence?.timing === 'OVERDUE' ? ' space-card--overdue' : ''}`}
           href={participantHref(card)} key={card.id}>
           <span>{t.rich('common.modeCurrency', {
             mode: () => <>{t(`common.mode.${card.mode}`)}</>,
@@ -162,9 +158,8 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
             date: () => <time dateTime={card.recent_activity[0].occurred_on}>{formatDay(card.recent_activity[0].occurred_on)}</time>,
           })}</small>}</Link>)}
         {/* U15: chests the reader only governs collapse into one row that opens the party page. */}
-        {governance.length > 0 && <Link className="space-home-governance" data-governance-count={governance.length}
+        {governance.length > 0 && <Link className="mimic-text-button space-home-governance" data-governance-count={governance.length}
           href={data.context.kind === 'GROUP' ? `/app/groups/${data.context.id}` : '/app/groups'}>
           {t('home.governanceCollapsed', { count: governance.length })}</Link>}</section>}
-    <small className="space-home-generated">{t.rich('common.asOf', { nowrap: nowrapDate, date: () => <GeneratedAt value={data.generated_at} /> })}</small>
   </div>;
 }

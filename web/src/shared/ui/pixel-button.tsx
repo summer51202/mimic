@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type PixelButtonEmphasis = "primary" | "secondary" | "danger" | "ghost";
+export type PixelButtonEmphasis = "primary" | "secondary" | "danger";
 
 type PixelButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** V12: every call site states its level (primary / secondary / danger / ghost); there is no default. */
+  /** V12: every call site states its level (primary / secondary / danger); there is no default. */
   emphasis: PixelButtonEmphasis;
   iconOnlyLabel?: string;
 };

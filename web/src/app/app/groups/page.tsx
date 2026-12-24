@@ -21,9 +21,8 @@ export default async function GroupsPage() {
       <header className={styles.header}>
         <p>{t("roster")}</p>
         <h1>{t("title")}</h1>
-        <p>{t("intro")}</p>
         <div className={styles.actions}>
-          <Link className="pixel-button" data-emphasis="primary" href="/app/groups/new">
+          <Link className="pixel-button" data-emphasis="secondary" href="/app/groups/new">
             {t("create")}
           </Link>
           <Link className="pixel-button" data-emphasis="secondary" href="/app/groups/join">

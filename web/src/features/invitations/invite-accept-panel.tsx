@@ -84,10 +84,10 @@ export function InviteAcceptPanel({
       {validCode ? <p className={styles.code}>{validCode}</p> : null}
       {!authenticated && validCode ? (
         <div className={styles.actions}>
-          <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
+          <Link className="mimic-text-button" href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
             {t("login")}
           </Link>
-          <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>
+          <Link className="mimic-text-button" href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>
             {t("register")}
           </Link>
         </div>

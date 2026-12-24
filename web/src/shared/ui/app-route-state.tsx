@@ -47,7 +47,7 @@ export function AppRouteState({
           {onRetry || returnHref ? (
             <div className={styles.actions}>
               {onRetry ? (
-                <PixelButton emphasis="primary" onClick={onRetry} type="button">
+                <PixelButton emphasis="secondary" onClick={onRetry} type="button">
                   {t("retry")}
                 </PixelButton>
               ) : null}

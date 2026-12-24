@@ -287,19 +287,19 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
       <p className="personal-eyebrow ledger-with-icon"><LedgerIcon name="mode-personal" />{t('chestLine', { chest: space.name, currency: space.currency })}</p>
       <h1>{t('title')}</h1>
       <p>{t('intro')}</p>
-      <p className="personal-import__links"><Link className="pixel-link" href={backHref}>{t('back')}</Link>
-        {step === 'source' && writable && <a className="pixel-link" href="#import-history">{t('history.title')}</a>}</p>
+      <p className="personal-import__links"><Link className="mimic-text-button" href={backHref}>{t('back')}</Link>
+        {step === 'source' && writable && <a className="mimic-text-button" href="#import-history">{t('history.title')}</a>}</p>
     </header>
     <ol className="import-steps" aria-label={t('steps.label')}>
       {steps.map((item, index) => <li key={item} data-state={item === step ? 'current' : steps.indexOf(step) > index ? 'done' : 'next'}
         aria-current={item === step ? 'step' : undefined}>{t('steps.item', { number: index + 1, name: t(`steps.${item}`) })}</li>)}
     </ol>
-    {!writable && <p role="alert" className="import-panel">{t('archived')}</p>}
+    {!writable && <p role="alert" className="mimic-card import-panel">{t('archived')}</p>}
 
-    {step === 'source' && writable && <section className="import-panel" aria-labelledby="import-step-title">
+    {step === 'source' && writable && <section className="mimic-card import-panel" aria-labelledby="import-step-title">
       <h2 id="import-step-title" ref={heading} tabIndex={-1}>{t('steps.source')}</h2>
       <div className="import-choices">
-        <div className="import-card">
+        <div className="mimic-card__sub import-card">
           <h3>{t('source.csvTitle')}</h3>
           <p className="import-muted">{t('source.csvIntro')}</p>
           <div className="import-drop" onDragOver={event => { event.preventDefault(); event.currentTarget.dataset.over = 'true'; }}
@@ -320,11 +320,11 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
             <PixelButton emphasis="secondary" type="button" onClick={() => openBytes(needsEncoding.name, needsEncoding.bytes, encodingChoice)}>{t('source.retryEncoding')}</PixelButton>
           </div>}
         </div>
-        {data.ai.available ? <div className="import-card">
+        {data.ai.available ? <div className="mimic-card__sub import-card">
           <h3>{t('source.textTitle')}</h3>
           <p className="import-muted">{t('text.intro')}</p>
           <PixelButton emphasis="secondary" type="button" className="import-card__action" onClick={() => setStep('text')}>{t('text.start')}</PixelButton>
-        </div> : <div className="import-card" data-disabled="true">
+        </div> : <div className="mimic-card__sub import-card" data-disabled="true">
           <h3>{t('source.textTitle')} <span className="import-badge" data-tone="muted">{t('source.soon')}</span></h3>
           <p className="import-muted">{t('source.textIntro')}</p>
         </div>}
@@ -335,7 +335,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
       online={online} error={textError} onText={value => { setText(value); saveText(space.id, value); setTextError(null); }}
       onBack={() => setStep('source')} onSubmit={() => void parseText()} />}
 
-    {step === 'mapping' && file && table && mapping && <section className="import-panel" aria-labelledby="import-step-title">
+    {step === 'mapping' && file && table && mapping && <section className="mimic-card import-panel" aria-labelledby="import-step-title">
       <p className="personal-eyebrow">{t('steps.mapping')}</p>
       <h2 id="import-step-title" ref={heading} tabIndex={-1} className="import-file-name">{file.name}</h2>
       <ul className="import-detect" aria-label={t('mapping.detected')}>
@@ -385,7 +385,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
       </div>
     </section>}
 
-    {step === 'review' && draft && <form className="import-panel import-review" aria-labelledby="import-step-title" data-dirty="true"
+    {step === 'review' && draft && <form className="mimic-card import-panel import-review" aria-labelledby="import-step-title" data-dirty="true"
       onSubmit={event => event.preventDefault()}>
       <p className="personal-eyebrow">{t('steps.review')}</p>
       <h2 id="import-step-title" ref={heading} tabIndex={-1}>{t('review.title')}</h2>
@@ -397,7 +397,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
         <PixelButton emphasis="secondary" type="button" disabled={busy !== null} onClick={() => void classify(draft.candidates)}>{t('review.retryPreview')}</PixelButton></div>}
       <div className="import-toolbar">
         <div className="import-filters" role="group" aria-label={t('review.filterLabel')}>
-          {(['all', 'attention', 'uncategorized'] as const).map(key => <button key={key} type="button" className="import-filter" aria-pressed={filter === key}
+          {(['all', 'attention', 'uncategorized'] as const).map(key => <button key={key} type="button" className="pixel-choice" aria-pressed={filter === key}
             onClick={() => setDraft({ ...draft, filter: key })}>{t(`review.filters.${key}`, { count: counts[key] })}</button>)}
         </div>
         <div className="import-bulk">
@@ -413,7 +413,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
         </div>
       </div>
       {data.ai.available && (ai.rows > 0 || aiMessage) && <div className="import-ai">
-        {ai.rows > 0 && <PixelButton id="import-ai-button" emphasis="ghost" type="button" disabled={busy !== null || !online || aiRemaining <= 0}
+        {ai.rows > 0 && <PixelButton id="import-ai-button" emphasis="secondary" type="button" disabled={busy !== null || !online || aiRemaining <= 0}
           aria-describedby="import-ai-notice" onClick={() => void suggestCategories(ai.titles)}>
           {busy === 'ai' ? t('ai.suggesting') : t('ai.suggest', { count: ai.rows })}</PixelButton>}
         {ai.rows > 0 && <AiNotice id="import-ai-notice" seen={noticeSeen || !aiPrompted} onSeen={() => { seeNotice(); document.getElementById('import-ai-button')?.focus(); }} />}
@@ -446,7 +446,7 @@ export function PersonalImportPage({ data }: { data: ImportPageData }) {
       </div>
     </form>}
 
-    {step === 'done' && done && <section className="import-panel" aria-labelledby="import-step-title">
+    {step === 'done' && done && <section className="mimic-card import-panel" aria-labelledby="import-step-title">
       <p className="personal-eyebrow">{t('steps.done')}</p>
       <h2 id="import-step-title" ref={heading} tabIndex={-1}>{t('done.title', { count: done.batch.row_count })}</h2>
       <p className="import-muted">{t('done.meta', { total: money(done.batch.total_minor, space.currency), source: done.batch.source.name, skipped: done.skipped })}</p>
