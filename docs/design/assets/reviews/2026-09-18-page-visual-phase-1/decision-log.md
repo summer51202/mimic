@@ -761,3 +761,11 @@ The 63 Japanese strings collected since Phase Guild (`docs/design/assets/reviews
 - Pixel standard: E = top bar + bottom menu (desktop side menu) on every page; elsewhere 0 difference.
 - Later: Home "this month" card; budgets; tags; calendar; export; English "My Chests" truncates at 320 px (existing); `polish-phase-2e` (4), `i18n-phase-2i2` (3), `home-phase-2c` (4) e2e fail on the baseline too.
 
+### Look unify (buttons, rounded cards, fewer words) — 2026-12-24
+
+- Spec `docs/superpowers/specs/2026-12-24-phase-look-unify-design.md`. Containers (cards, dialogs, inputs, selects, the Home scene) are rounded with a 3px ink outline; cards have a beige shadow straight down. The thin rounded panel, the leather notebook frame and the bottom-right shadow cards are gone. Things you press or choose keep the Phase G pixel edge.
+- `--mimic-color-ink` is now `#211a18` (no navy text); blue only for focus outlines. Buttons: primary, secondary, danger (no ghost); text buttons are ink with a brass underline; `.pixel-choice` for period, filter, party and entry-mode choices (chosen = ink, not gold).
+- The floating record button is a pixel primary button. On My chests, Shared and Pooled pages it opens that page's record dialog directly (works offline, no URL round trip); elsewhere it stays a link to `?quick=1`. Settings, invite, create party and join party have no floating button and keep a gold submit. In-page record buttons that opened the same dialog are removed.
+- Words: 13 keys removed (eyebrows, intro sentences, "as of" time); `tasks.title` 任務中心 → 任務 and `auth.login.submitLabel` 登入 mimic → 登入 (third exception to "existing Chinese unchanged", only these). Rule, privacy and deletion sentences stay. No new strings.
+- Verification was a before/after screenshot sheet (27 screens, 390 zh-TW, 320 en/ja, 1280), not the 0-difference pixel standard.
+- Later: entering through `?quick=1` and then going offline, closing the dialog lands on the offline page; the floating button can cover content while scrolling on small phones; English "My Chests" truncates at 320 px (existing).
