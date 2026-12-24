@@ -10,6 +10,10 @@ export class AnalysisQueryDto extends SpaceRequestDto {
   @ValidateIf((_o, value) => value !== undefined) @Matches(/^[A-Z]{3}$/) currency?: string;
   @ValidateIf((_o, value) => value !== undefined) @IsIn(['zh-TW', 'en', 'ja']) locale?: string;
 }
+/** `detail=2` adds fields. Without it the answer keeps its old shape: a web that is still open checks that shape strictly. */
+export class AnalysisOverviewQueryDto extends AnalysisQueryDto {
+  @ValidateIf((_o, value) => value !== undefined) @IsIn(['2']) detail?: '2';
+}
 export class AnalysisEntriesQueryDto extends AnalysisQueryDto {
   @IsUUID() category_id: string;
 }

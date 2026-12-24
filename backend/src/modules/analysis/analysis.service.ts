@@ -5,9 +5,9 @@ import { FinancialSpacesService } from '../financial-spaces/financial-spaces.ser
 import { parseExpenseDate } from '../expense-records/expense-values';
 import { resolveCanonical } from '../taxonomy/taxonomy-policy';
 import { localizedTermName, resolveUserLocale } from '../taxonomy/term-locale';
-import { AnalysisEntriesQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
+import { AnalysisEntriesQueryDto, AnalysisOverviewQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
 import { AnalysisPeriod, analysisRange, AnalysisRange, AnalysisScope } from './analysis-period';
-import { AggregateRow, currencyCounts, defaultCurrency, EntryKind, summarize, TitleRow, topPlaces } from './analysis-summary';
+import { AggregateRow, currencyCounts, DayRow, defaultCurrency, EntryKind, everyDay, summarize, TitleRow, topPlaces, trendCategories } from './analysis-summary';
 
 type Tx = Prisma.TransactionClient;
 type Books = Awaited<ReturnType<AnalysisService['books']>>;
@@ -19,7 +19,7 @@ const EARLIEST = '1900-01-01';
 export class AnalysisService {
   constructor(private readonly prisma: PrismaService, private readonly spaces: FinancialSpacesService) {}
 
-  overview(actorId: string, query: AnalysisQueryDto) {
+  overview(actorId: string, query: AnalysisOverviewQueryDto) {
     return this.read(async tx => {
       const scope = query.scope ?? 'all';
       const books = await this.books(tx, actorId);
@@ -48,7 +48,7 @@ export class AnalysisService {
           personalReferences: { some: { ownerUserId: actorId, status: 'ACTIVE' } },
         } }),
       ]);
-      return {
+      const base = {
         period: query.period as AnalysisPeriod, scope, currency, currencies: books.currencies,
         range: { start: range.start, end: range.end, days_elapsed: range.daysElapsed, current: range.current, today: books.today },
         previous_range: { start: range.previousStart, end: range.previousEnd },
@@ -59,7 +59,26 @@ export class AnalysisService {
         }),
         places: topPlaces(places), pools, deduped_count: deduped,
       };
+      if (query.detail !== '2') return base;
+      const systemKey = (id: string) => terms.get(id)!.systemKey;
+      const split = trendCategories(rows, range, scope, currency, id => {
+        const canonical = resolveCanonical(id, terms);
+        return { id: canonical, systemKey: systemKey(canonical) };
+      });
+      return { ...base,
+        categories: base.categories.map(line => ({ ...line, system_key: systemKey(line.category_id) })),
+        trend: base.trend.map((item, index) => ({ ...item, categories: split[index] })),
+        days: query.period === 'year' ? [] : everyDay(await this.days(tx, actorId, books, range, scope, currency), range),
+      };
     });
+  }
+
+  private days(tx: Tx, actorId: string, books: Books, range: AnalysisRange, scope: AnalysisScope, currency: string) {
+    return tx.$queryRaw<DayRow[]>(Prisma.sql`
+      WITH entries AS (${this.entriesSql(actorId, books, range.start, range.endExclusive)})
+      SELECT to_char(e.occurred_on, 'YYYY-MM-DD') AS day, SUM(e.amount)::text AS amount, COUNT(*) FILTER (WHERE e.correction_id IS NULL)::int AS count
+      FROM entries e JOIN financial_spaces s ON s.id = e.space_id
+      WHERE s.currency = ${currency} ${this.scopeSql(scope)} GROUP BY 1`);
   }
 
   async entries(actorId: string, query: AnalysisEntriesQueryDto) {

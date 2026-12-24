@@ -1,5 +1,5 @@
 import { analysisRange } from './analysis-period';
-import { AggregateRow, currencyCounts, defaultCurrency, summarize, topPlaces } from './analysis-summary';
+import { AggregateRow, currencyCounts, defaultCurrency, everyDay, summarize, topPlaces, trendCategories } from './analysis-summary';
 
 const range = analysisRange('month', '2026-12-01', '2026-12-23');
 const row = (over: Partial<AggregateRow>): AggregateRow => ({ currency: 'TWD', kind: 'PERSONAL', bucket: '2026-12-01', category_id: 'food', amount: '100', compared: over.amount ?? '100', count: 1, ...over });
@@ -42,6 +42,27 @@ describe('analysis summary', () => {
     expect(currencyCounts(rows, range.start, ['JPY', 'TWD', 'USD'])).toEqual([{ currency: 'JPY', count: 1 }, { currency: 'TWD', count: 1 }, { currency: 'USD', count: 0 }]);
     expect(defaultCurrency([], range.start, ['JPY', 'TWD'])).toBe('JPY');
     expect(defaultCurrency([], range.start, [])).toBe('TWD');
+  });
+});
+
+describe('detail', () => {
+  const keyed = (id: string) => ({ id: category(id).id, systemKey: id === 'mine' ? null : `category.${category(id).id}` });
+  it('splits each trend amount by category, merged ones together', () => {
+    const rows = [row({ amount: '300' }), row({ category_id: 'old-food', kind: 'SHARED', amount: '-50', count: 0 }), row({ category_id: 'mine', amount: '900' }),
+      row({ bucket: '2026-10-01', amount: '40' }), row({ bucket: '2026-10-01', category_id: 'mine', amount: '5' }), row({ bucket: '2026-10-01', category_id: 'mine', amount: '-5' }),
+      row({ currency: 'JPY', amount: '7' })];
+    const split = trendCategories(rows, range, 'all', 'TWD', keyed);
+    expect(split[5]).toEqual([{ category_id: 'mine', system_key: null, amount_minor: '900' }, { category_id: 'food', system_key: 'category.food', amount_minor: '250' }]);
+    expect(split[3]).toEqual([{ category_id: 'food', system_key: 'category.food', amount_minor: '40' }]);
+    expect(split.map(parts => parts.reduce((sum, part) => sum + BigInt(part.amount_minor), 0n).toString()))
+      .toEqual(summarize(rows, range, 'all', 'TWD', category).trend.map(item => item.amount_minor));
+    expect(trendCategories(rows, range, 'shared', 'TWD', keyed)[5]).toEqual([{ category_id: 'food', system_key: 'category.food', amount_minor: '-50' }]);
+  });
+  it('lists every day of the period, the days to come too', () => {
+    const days = everyDay([{ day: '2026-12-23', amount: '-5', count: 0 }], range);
+    expect(days).toHaveLength(31);
+    expect([days[0], days[22], days[30]]).toEqual([{ date: '2026-12-01', amount_minor: '0', count: 0 },
+      { date: '2026-12-23', amount_minor: '-5', count: 0 }, { date: '2026-12-31', amount_minor: '0', count: 0 }]);
   });
 });
 
