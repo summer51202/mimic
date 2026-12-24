@@ -110,6 +110,7 @@
 
 .dialogue :global(.pixel-button:disabled) {
   --disabled-surface: var(--mimic-color-hud-raised);
+  --disabled-stripe: var(--mimic-color-board-disabled-stripe);
   --disabled-text: var(--mimic-color-dialogue-speaker);
   --disabled-edge: var(--mimic-color-dialogue-edge);
 }

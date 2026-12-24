@@ -34,7 +34,8 @@ for (const [width, height] of [
     const requested = new Set<string>();
     page.on("request", (request) => {
       const pathname = new URL(request.url()).pathname;
-      if (pathname.startsWith(`${landingAssetRoot}/`)) requested.add(pathname);
+      // The browser asks for the tab icon by itself; it is not part of the scene.
+      if (pathname.startsWith(`${landingAssetRoot}/`) && !pathname.startsWith(`${landingAssetRoot}/icons/install-warm/`)) requested.add(pathname);
     });
     await page.goto("/");
 

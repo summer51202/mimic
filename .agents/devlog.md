@@ -3160,3 +3160,15 @@
 - `showsFloatingRecord(pathname)` holds the list of pages without the button; the room under the content follows it.  
 **Decisions:** `?quick=1` keeps working as before for the shortcut and for links from other pages. The retry button of the error page stays `secondary`, because most routes that can show it have the floating button.  
 **Known gaps / follow-ups:** after arriving through `?quick=1` and losing the connection, closing the dialog leads to the offline page, because clearing the address asks the server for the page; the draft stays on the device. Report: `.tmp/look/report-fix.md`.
+
+## 2026-12-25 — Analysis page in colour, fix round 5, six old e2e failures
+
+**Task:** run `.tmp/ana2/prompt.md` (spec `docs/superpowers/specs/2026-12-24-phase-analysis-color-design.md`): colours, a stacked trend, a spending calendar and a one-sentence summary on the analysis page; nine small fixes.  
+**Scope:** backend `modules/analysis`, the sentence parsing of `personal-imports` and its eval set; web `features/analysis`, `shared/navigation`, `shared/finance/minor-to-input.ts` (new), the expense forms, taxonomy picker, import review, home queries, `app/globals.css`, three message files; e2e specs (new `fix-round-5.real-backend.spec.ts`). No schema change.  
+**What changed:**
+- API: `GET /me/analysis?detail=2` adds category keys, trend parts and days. Without the parameter the answer is unchanged. A sentence amount beside another currency gets the new row flag `CURRENCY_MISMATCH`.
+- Analysis page: summary sentence, stacked bars with fixed colours for the system categories, categories that expand in place, stacked trend, calendar for week and month.
+- Closing the record dialog only changes the address (no page request, so it also works offline). The floating button steps aside while scrolling down. Menu labels may take two lines at 360px and below. Home names categories in the interface language. The category picker shows one "uncategorized". Refunds from a sentence show their minus sign. Whole amounts in forms have no `.00`.
+- Found by the old specs and fixed: on Home the offline record button had light stripes on dark, which hid its words; a fund return row broke its button into three lines at 360px and below.  
+**Decisions:** a calendar cell only shows its amount and leads nowhere, because the entries API has no day filter. Places have no colour, because they have no category. Records stored with the system "uncategorized" term keep it until another category is picked. The review-index snapshot allows 0.4% difference, because Edge and Chrome draw scaled art and text differently from Playwright's own Chromium.  
+**Known gaps / follow-ups:** a web tab from before this release rejects the new row flag while the backend is already new. "yen", "¥" and "NTD" are not recognised as another currency. With a single chest the floating button on other pages leads to Home, where the record button has to be pressed once more (unchanged). Japanese strings go to the next review batch. Report: `.tmp/ana2/report.md`.

@@ -58,7 +58,7 @@ test('one expense from a sentence fills the form and is recorded the usual way',
   await press(page, '整理');
   const dialog = page.getByRole('dialog', { name: '記一筆支出' });
   await expect(dialog.getByLabel('支出名稱')).toHaveValue('午餐拉麵');
-  await expect(dialog.getByLabel('金額（TWD）')).toHaveValue('280.00');
+  await expect(dialog.getByLabel('金額（TWD）')).toHaveValue('280');
   await expect(dialog.getByRole('button', { name: '填表格' })).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({ path: testInfo.outputPath('filled.png') });
 
