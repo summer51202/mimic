@@ -1,72 +1,197 @@
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { announceRecordSaved, setBuddyShown } from "./buddy-settings";
 import { MimikuBuddy } from "./mimiku-buddy";
 
 const drawImage = vi.fn();
+const fillRect = vi.fn();
 let sheets: { onload: (() => void) | null; src: string }[];
 let desktop: boolean;
-let changeMedia: () => void;
+let reduced: boolean;
+const mediaListeners = new Set<() => void>();
+
+const rect = (left: number, top: number, right: number, bottom: number) =>
+  ({ left, top, right, bottom, x: left, y: top, width: right - left, height: bottom - top, toJSON: () => null }) as DOMRect;
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.spyOn(Math, "random").mockReturnValue(0);
+  vi.spyOn(Math, "random").mockReturnValue(1);
+  localStorage.clear();
   drawImage.mockClear();
+  fillRect.mockClear();
+  mediaListeners.clear();
   sheets = [];
   desktop = false;
+  reduced = false;
+  vi.stubGlobal("innerWidth", 390);
+  vi.stubGlobal("innerHeight", 844);
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(390);
   vi.stubGlobal("Image", class { onload = null; src = ""; constructor() { sheets.push(this); } });
-  vi.stubGlobal("matchMedia", () => ({
-    get matches() { return desktop; },
-    addEventListener: (_: string, listener: () => void) => { changeMedia = listener; },
-    removeEventListener: () => {},
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    get matches() { return query.includes("reduce") ? reduced : desktop; },
+    addEventListener: (_: string, listener: () => void) => { mediaListeners.add(listener); },
+    removeEventListener: (_: string, listener: () => void) => { mediaListeners.delete(listener); },
   }));
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ clearRect: vi.fn(), drawImage } as never);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    if (this.className.includes("rail")) return this.dataset.quick ? rect(8, 72, 382, 700) : rect(8, 72, 382, 760);
+    return rect(0, 0, 0, 0);
+  });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return { canvas: this, clearRect: vi.fn(), drawImage, fillRect } as never;
+  });
 });
 afterEach(() => {
   cleanup();
+  setBuddyShown(true);
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
-const buddy = (container: HTMLElement) => container.querySelector("canvas")!;
+const refs = { quickRef: createRef<HTMLElement>(), sideMenuRef: createRef<HTMLElement>() };
+function show({ loaded = true, children = null as React.ReactNode } = {}) {
+  const result = render(<div data-testid="shell">{children}<MimikuBuddy quick {...refs} /></div>);
+  const buddy = () => result.container.querySelector<HTMLElement>("[data-mimiku-buddy]")!;
+  if (loaded) act(() => sheets.forEach((sheet) => sheet.onload!()));
+  return { ...result, buddy, shell: result.getByTestId("shell") };
+}
+const at = (element: HTMLElement) => element.style.transform;
+const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(0); });
+const point = (clientX: number, clientY: number) => ({ clientX, clientY, pointerId: 1, button: 0 });
 const hidePage = (hidden: boolean) => {
   vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
   document.dispatchEvent(new Event("visibilitychange"));
 };
 
-it("shows nothing until the art has loaded, and is decorative", () => {
-  const { container } = render(<MimikuBuddy />);
-  expect(buddy(container).hidden).toBe(true);
-  expect(buddy(container)).toHaveAttribute("aria-hidden", "true");
-  expect(buddy(container).tabIndex).toBe(-1);
+it("shows nothing until all the art has loaded, and is decorative", () => {
+  const { buddy } = show({ loaded: false });
+  expect(sheets.map(({ src }) => src).sort()).toEqual(
+    ["concerned", "happy", "held", "idle", "lookbase", "sleep"].map((name) => `/pixel-ui/v1/mimiku/buddy/${name}-small.png`));
+  act(() => sheets.slice(1).forEach((sheet) => sheet.onload!()));
+  expect(buddy().hidden).toBe(true);
   act(() => sheets[0].onload!());
-  expect(buddy(container).hidden).toBe(false);
+  expect(buddy().hidden).toBe(false);
+  expect(buddy()).toHaveAttribute("aria-hidden", "true");
+  expect(buddy().querySelector("[tabindex], button, a")).toBeNull();
+  expect(buddy().tabIndex).toBe(-1);
 });
 
-it("blinks for 130ms after 2.6 to 5.8 seconds, again and again", () => {
-  const { container } = render(<MimikuBuddy />);
-  act(() => sheets[0].onload!());
-  for (const [random, wait] of [[0, 2600], [1, 5800]]) {
-    vi.mocked(Math.random).mockReturnValue(random);
-    hidePage(false);
-    for (let round = 0; round < 2; round += 1) {
-      vi.advanceTimersByTime(wait - 1);
-      expect(buddy(container).dataset.frame).toBe("0");
-      vi.advanceTimersByTime(1);
-      expect(buddy(container).dataset.frame).toBe("2");
-      vi.advanceTimersByTime(130);
-      expect(buddy(container).dataset.frame).toBe("0");
-    }
+it("draws native pixels, the pupils on the looking face included", () => {
+  const { buddy } = show();
+  expect(at(buddy())).toBe("translate(8px, 693px)");
+  expect(drawImage.mock.lastCall!.slice(1)).toEqual([0, 0, 64, 67, 0, 0, 64, 67]);
+  expect(fillRect.mock.calls).toEqual([[24, 16, 1, 1], [25, 16, 1, 1], [24, 17, 1, 1], [25, 17, 1, 1], [46, 12, 1, 1], [47, 12, 1, 1], [46, 13, 1, 1], [47, 13, 1, 1]]);
+  fillRect.mockClear();
+  fireEvent.pointerDown(document.body, point(5, 80));
+  expect(buddy().dataset.look).toBe("up");
+  expect(fillRect.mock.calls[0]).toEqual([24, 14, 1, 1]);
+  fireEvent.pointerDown(document.body, point(380, 80));
+  expect(buddy().dataset.look).toBe("up-right");
+});
+
+it("switches the art at 768px; the taller desktop happy frames keep their feet", () => {
+  desktop = true;
+  const { buddy } = show();
+  expect(buddy().dataset.mimikuBuddy).toBe("desktop");
+  const canvas = buddy().querySelector("canvas")!;
+  expect([canvas.width, canvas.height, canvas.style.left, canvas.style.top]).toEqual([120, 126, "-1px", "-3px"]);
+  fireEvent.pointerDown(buddy(), point(60, 700));
+  fireEvent.pointerUp(buddy(), point(60, 700));
+  expect(drawImage.mock.lastCall!.slice(1)).toEqual([0, 0, 120, 126, 0, 0, 120, 126]);
+  desktop = false;
+  act(() => mediaListeners.forEach((listener) => listener()));
+  expect(buddy().dataset.mimikuBuddy).toBe("small");
+});
+
+it("keeps its place on this device after a drag", () => {
+  const { buddy, unmount } = show();
+  fireEvent.pointerDown(buddy(), point(40, 720));
+  fireEvent.pointerMove(buddy(), point(300, 400));
+  expect(buddy().dataset.pose).toBe("held");
+  fireEvent.pointerUp(buddy(), point(300, 400));
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(buddy().dataset).toMatchObject({ side: "right", pose: "idle" });
+  const place = at(buddy()).match(/\d+/g)!;
+  expect(place[0]).toBe("318");
+  unmount();
+  sheets = [];
+  const again = show();
+  expect(at(again.buddy()).match(/\d+/g)![0]).toBe("318");
+  expect(Math.abs(Number(at(again.buddy()).match(/\d+/g)![1]) - Number(place[1]))).toBeLessThanOrEqual(1);
+});
+
+it.each(['{"side":"up","ratio":1}', '{"side":"left","ratio":7}', "null", "{"])("ignores a stored place it cannot use: %s", (stored) => {
+  localStorage.setItem("mimic.buddy.place", stored);
+  expect(at(show().buddy())).toBe("translate(8px, 693px)");
+});
+
+it("takes its own taps, and only watches the others", () => {
+  const pressed = vi.fn();
+  const { buddy, getByRole } = show({ children: <button onClick={pressed} onPointerDown={pressed}>x</button> });
+  document.addEventListener("pointerdown", pressed);
+  fireEvent.pointerDown(buddy(), point(40, 720));
+  fireEvent.click(buddy());
+  expect(pressed).not.toHaveBeenCalled();
+  const down = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+  getByRole("button").dispatchEvent(down);
+  fireEvent.click(getByRole("button"));
+  expect(down.defaultPrevented).toBe(false);
+  expect(pressed).toHaveBeenCalledTimes(3);
+  document.removeEventListener("pointerdown", pressed);
+});
+
+it("goes away for a dialog, the record animation and a text field, and comes back at the same place", async () => {
+  const { buddy, container } = show({ children: <><dialog /><div data-record-ledger-companion hidden /><input aria-label="t" /><textarea /><input type="checkbox" /></> });
+  const before = at(buddy());
+  const dialog = container.querySelector("dialog")!;
+  const companion = container.querySelector<HTMLElement>("[data-record-ledger-companion]")!;
+  for (const [cover, uncover] of [
+    [() => dialog.setAttribute("open", ""), () => dialog.removeAttribute("open")],
+    [() => { companion.hidden = false; }, () => { companion.hidden = true; }],
+    [() => container.querySelector("input")!.focus(), () => container.querySelector("input")!.blur()],
+    [() => container.querySelector("textarea")!.focus(), () => container.querySelector("textarea")!.blur()],
+  ]) {
+    act(cover);
+    await settle();
+    expect(buddy().hidden).toBe(true);
+    act(uncover);
+    await settle();
+    expect(buddy().hidden).toBe(false);
+    expect(at(buddy())).toBe(before);
   }
+  act(() => container.querySelector<HTMLElement>("[type=checkbox]")!.focus());
+  expect(buddy().hidden).toBe(false);
 });
 
-it("runs no timer on a hidden page or after it is gone", () => {
-  const { container, unmount } = render(<MimikuBuddy />);
-  act(() => sheets[0].onload!());
-  vi.advanceTimersByTime(2600);
+it("goes away while the on-screen keyboard takes 150px or more, but not for a zoomed page", () => {
+  const viewport = Object.assign(new EventTarget(), { height: 844, scale: 1 });
+  vi.stubGlobal("visualViewport", viewport);
+  const { buddy } = show();
+  const resize = (height: number, scale = 1) => { Object.assign(viewport, { height, scale }); viewport.dispatchEvent(new Event("resize")); return buddy().hidden; };
+  expect(resize(844 - 149)).toBe(false);
+  expect(resize(844 - 150)).toBe(true);
+  expect(resize(422, 2)).toBe(false);
+});
+
+it("cheers a saved record after the record animation", async () => {
+  const { buddy, container } = show({ children: <div data-record-ledger-companion hidden /> });
+  const companion = container.querySelector<HTMLElement>("[data-record-ledger-companion]")!;
+  companion.hidden = false;
+  announceRecordSaved();
+  await settle();
+  await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+  expect(buddy().hidden).toBe(true);
+  companion.hidden = true;
+  await settle();
+  expect(buddy().dataset.pose).toBe("recorded");
+});
+
+it("runs no timer on a hidden page, and none after it is gone", () => {
+  const { unmount } = show();
+  expect(vi.getTimerCount()).toBe(1);
   hidePage(true);
-  expect(buddy(container).dataset.frame).toBe("0");
   expect(vi.getTimerCount()).toBe(0);
   hidePage(false);
   expect(vi.getTimerCount()).toBe(1);
@@ -74,15 +199,33 @@ it("runs no timer on a hidden page or after it is gone", () => {
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("draws the native frame of the variant for the window width at 1×", () => {
-  const { container } = render(<MimikuBuddy />);
-  expect(sheets[0].src).toBe("/pixel-ui/v1/mimiku/buddy/idle-small.png");
-  expect([buddy(container).width, buddy(container).height]).toEqual([64, 67]);
-  desktop = true;
-  act(() => changeMedia());
-  expect(sheets.at(-1)!.src).toBe("/pixel-ui/v1/motion/mimiku-idle-desktop.png");
-  expect([buddy(container).width, buddy(container).height]).toEqual([118, 123]);
-  act(() => sheets.at(-1)!.onload!());
-  vi.advanceTimersByTime(2600);
-  expect(drawImage.mock.lastCall!.slice(1)).toEqual([236, 0, 118, 123, 0, 0, 118, 123]);
+it.each([["the system setting", () => { reduced = true; }], ["paused scenes", () => localStorage.setItem("mimic.landing.animation-paused", "true")]])(
+  "does not move with %s", (_, set) => {
+    set();
+    const { buddy } = show();
+    const seen = new Set([at(buddy())]);
+    for (let step = 0; step < 80; step += 1) { act(() => { vi.advanceTimersByTime(200); }); seen.add(at(buddy())); }
+    expect(seen.size).toBe(1);
+    expect(buddy().dataset).toMatchObject({ pose: "sleep", dots: "" });
+  });
+
+it("asks the page for room at its end only while it stands there", () => {
+  const { buddy, shell, unmount } = show();
+  const room = () => shell.style.getPropertyValue("--mimic-buddy-clearance");
+  expect(room()).toBe(`${844 - 693 + 16}px`);
+  fireEvent.pointerDown(buddy(), point(40, 720));
+  fireEvent.pointerMove(buddy(), point(40, 300));
+  fireEvent.pointerUp(buddy(), point(40, 300));
+  expect(room()).toBe("0px");
+  unmount();
+  expect(room()).toBe("");
+});
+
+it("can be switched off and on for this device at once", () => {
+  const { buddy } = show();
+  act(() => setBuddyShown(false));
+  expect(buddy()).toBeNull();
+  expect(localStorage.getItem("mimic.buddy.hidden")).toBe("true");
+  act(() => setBuddyShown(true));
+  expect(buddy()).not.toBeNull();
 });
