@@ -14,6 +14,7 @@ import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useQuickRequest } from '@/shared/navigation/use-quick-request';
+import { announceRecordSaved } from '@/shared/buddy/buddy-settings';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -140,6 +141,7 @@ export function PersonalPage({ data, quick: requested = false, entry: requestedE
     const { record } = result;
     if (creating && record.status !== 'DELETED') {
       celebrate({ context: 'personal', record });
+      announceRecordSaved();
     }
     try { await refresh(); } catch { setError(t('refreshAfterSaveFailed')); }
   }

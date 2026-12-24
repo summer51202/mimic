@@ -4,6 +4,7 @@ import { useTranslations, type Messages } from "next-intl";
 import { type FormEvent, useRef, useState } from "react";
 
 import { AppClientError, appFetch } from "@/shared/api/app-fetch";
+import { setBuddyShown, useBuddyShown } from "@/shared/buddy/buddy-settings";
 import { LanguageSettings } from "@/shared/i18n/language-switch";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelField } from "@/shared/ui/pixel-field";
@@ -33,6 +34,7 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
   const [loggingOut, setLoggingOut] = useState(false);
   const displayNameRef = useRef<HTMLInputElement>(null);
   const mimicIdRef = useRef<HTMLElement>(null);
+  const buddyShown = useBuddyShown();
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -191,6 +193,11 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
           {t(loggingOut ? "signingOut" : "signout")}
         </PixelButton>
       </section>
+
+      <label className={styles.buddy}>
+        <input checked={buddyShown} onChange={(event) => setBuddyShown(event.target.checked)} type="checkbox" />
+        {t("buddy")}
+      </label>
     </div>
   );
 }

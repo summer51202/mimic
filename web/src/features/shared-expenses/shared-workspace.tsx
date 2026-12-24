@@ -12,6 +12,7 @@ import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useQuickRequest } from '@/shared/navigation/use-quick-request';
+import { announceRecordSaved } from '@/shared/buddy/buddy-settings';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -79,6 +80,7 @@ export function SharedWorkspace({ initial, quick: requested = false, task }: { i
       closeExpense();
       setNotice(t('shared.saved', { title: record.title, amount: money(record.amount_minor) }));
       if (!editing) celebrate({ context: group.id, record });
+      if (!editing) announceRecordSaved();
       try { await refresh(); } catch { setError(t('shared.updateFailed')); }
     },
     onReload: async () => (await refresh()).expenses.items.find(item => item.id === editing?.id) };

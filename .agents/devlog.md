@@ -3207,3 +3207,15 @@
 - The two `it.todo` are real tests, and one e2e covers "50 美金".  
 **Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
 **Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Mimiku buddy, part two: a smaller phone art, dragging, looking, sleeping
+
+**Task:** run `.tmp/buddy/prompt-2.md` (spec `docs/superpowers/specs/2026-12-25-phase-mimiku-buddy-design.md`): the decided sizes and places, and the interactions of §5 and §6.  
+**Scope:** web `shared/buddy/*`, `shared/navigation/pixel-app-shell.*`, `features/settings/settings-form.tsx`, one line each in `personal-page.tsx` and `shared-workspace.tsx`, `settings.buddy` in three languages, `public/pixel-ui/v1/mimiku/buddy/*` and its promotion, `e2e/mimiku-buddy.real-backend.spec.ts`.  
+**What changed:**
+- Phones use art drawn at 64×67, level with the record button; desktops keep 118×123, at the foot of the side menu. Both can be dragged to either side; the place is kept per device.
+- `buddy-state.ts` is a pure state machine (blink, look, happy, shake, drag, slide, hide, sleep, saved record). `mimiku-buddy.tsx` measures, listens, keeps one timer set to the next visible change, and draws. No animation frame loop.
+- It steps aside for open dialogs, the record animation and the on-screen keyboard, and is not printed. `settings.buddy` switches it off for this device.
+- Pages get more room at their end (`--mimic-buddy-clearance`) while Mimiku stands there, so that the last button stays free.  
+**Decisions:** the body sways up, never down, to stay level with the record button. Hiding behind the edge is not kept after a reload. With large text, or a desktop window so low that Mimiku would lie on the menu's links, it moves above the button or is not shown. The room at the end stays while a dialog covers the page, so nothing jumps.  
+**Known gaps / follow-ups:** the entry above calls the stray pixels of the blink frame visible; their alpha is 1 of 255, so they are not, and the sheet stays as it is. Not tried on a real phone. Report: `.tmp/buddy/report.md`.

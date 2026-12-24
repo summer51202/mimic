@@ -31,6 +31,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
   const quickHref = quickExpenseHref(pathname, useSearchParams().toString());
   const shellRef = useRef<HTMLDivElement>(null);
   const quickRef = useRef<HTMLElement | null>(null);
+  const sideMenuRef = useRef<HTMLDivElement>(null);
   // Set by a chest page that can open its own record dialog; everywhere else the button is a link.
   const [quickOpen, setQuickOpen] = useState<(() => void) | null>(null);
   const registerQuickAction = useCallback<RegisterQuickAction>((open) => {
@@ -66,7 +67,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         </Link>
       </header>
       <div className={styles.body}>
-        <div className={styles.desktopOnly}>
+        <div className={styles.desktopOnly} ref={sideMenuRef}>
           <AppNavigation currentSection={currentSection} variant="desktop" />
         </div>
         <main className={styles.main} data-quick-action={showsQuickAction || undefined}>
@@ -82,7 +83,7 @@ export function PixelAppShell({ children }: PixelAppShellProps) {
         : <Link className={`pixel-button ${styles.quickAction}`} data-away={quickAway} data-emphasis="primary" data-focus-ring="visible" href={quickHref} ref={(node) => { quickRef.current = node; }} scroll={quickHref.split("?")[0] !== pathname}>
             {quickLabel}
           </Link>)}
-      {showsBuddy(pathname) && <MimikuBuddy />}
+      {showsBuddy(pathname) && <MimikuBuddy quick={showsQuickAction} quickRef={quickRef} sideMenuRef={sideMenuRef} />}
       <div className={styles.mobileOnly}>
         <AppNavigation currentSection={currentSection} variant="mobile" />
       </div>
