@@ -3137,3 +3137,15 @@
 - The floating record button is not shown on `/app/analysis`.  
 **Decisions:** a currency picked in the menu is `currency` in the address; the remembered one travels as `prefer` and only applies where the period has records in it, or has none in any currency. The page also reads `/me` for the user id in the storage key, and works without it.  
 **Known gaps / follow-ups:** the first visit without a currency in the address loads the default and then switches to the remembered one. The design spec still describes the full previous period. Japanese strings go to the next review batch. Report: `.tmp/analysis/report-fix.md`.
+
+## 2026-12-24 — Look unify: one card, three buttons, fewer words
+
+**Task:** run the look-unify phase (`.tmp/look/prompt.md`; spec `docs/superpowers/specs/2026-12-24-phase-look-unify-design.md`): one container style, one set of buttons and links, and less explaining text.  
+**Scope:** web only: `styles/tokens.css`, `app/globals.css`, the style files of every feature except the milestone celebration, the pages and components that used `ghost`, plain links or an in-page record button, three message files, tests and eight e2e specs. `shared/ui/generated-at.tsx` removed (no longer used). No API, route or image change.  
+**What changed:**
+- Cards: 3px ink border, 16px corners, one flat shadow. Parts inside a card use a thin line with 12px corners or a dashed separator. Dialogs share the frame without the shadow. Settlement and participant boards keep the dark wood with a brass border.
+- Buttons: `primary`, `secondary` and `danger` only; `ghost` is gone. Small actions are `.mimic-text-button` (ink text, brass underline, 44px high). Choices are `.pixel-choice` and are ink when chosen. The floating record button is a pixel button.
+- Pages with the floating button have no other bright gold, except row confirmations and dialogs.
+- Text: 13 message keys removed in three languages; the task page title and the login button are shorter in zh-TW. The task page shows its count in a card.  
+**Decisions:** settings save, create group, invite and similar page buttons became `secondary` because of rule V12 (one bright gold per screen). A dialog may still have its own gold button. The e2e specs wait until `quick=1` has left the address before they open the record dialog again.  
+**Known gaps / follow-ups:** right after a record dialog closes, the address still has `quick=1` for a moment; pressing the floating button again in that moment does nothing, and a reload opens the dialog again. This was so before, but the in-page button that avoided it is gone. Offline, the floating button leads to the offline page, so the record dialog can no longer be opened there. "My Chests" in the bottom menu is cut at 320px in English (unchanged, menu out of scope). `e2e/polish-phase-2e`, `i18n-phase-2i2`, `home-phase-2c` two tests in `home-ledger-trigger-phase-2h`, `landing-phase-2a` and one test in `asset-style-gate` also fail on `main`. Report: `.tmp/look/report.md`.

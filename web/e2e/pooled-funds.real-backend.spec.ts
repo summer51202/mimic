@@ -85,7 +85,8 @@ async function createCommitment(page: Page, name: string, amount: string) {
 }
 
 async function createExpense(page: Page, title: string, amount: string, advancedBy?: string) {
-  await page.getByRole('button', { name: '新增基金支出' }).click();
+  await expect(page).not.toHaveURL(/[?&]quick=1/);
+  await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
   await assertDialog(page, '新增基金支出');
   await page.getByLabel('支出名稱').fill(title);
   await page.getByLabel('金額').fill(amount);
@@ -151,7 +152,7 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await settleHydration(partnerPage);
     await expect(partnerPage.getByText(`${group.name} · TWD · 參與者`)).toBeVisible();
     expect(await partnerPage.evaluate(() => typeof crypto.randomUUID)).toBe('function');
-    const participantHydrationProbe = partnerPage.getByRole('button', { name: '新增基金支出' });
+    const participantHydrationProbe = partnerPage.getByRole('link', { name: '記一筆支出', exact: true });
     await participantHydrationProbe.click();
     await assertDialog(partnerPage, '新增基金支出');
     await partnerPage.keyboard.press('Escape');
@@ -197,7 +198,7 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
 
     await page.reload();
     await settleHydration(page);
-    await page.getByRole('button', { name: '新增基金支出' }).click();
+    await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
     await page.getByLabel('支出名稱').fill('離線基金草稿');
     await page.getByLabel('金額').fill('0.01');
     await context.setOffline(true);
@@ -206,7 +207,7 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     await context.setOffline(false);
     await page.reload();
     await settleHydration(page);
-    await page.getByRole('button', { name: '新增基金支出' }).click();
+    // Reloading keeps ?quick=1, so the dialog opens again by itself.
     await expect(page.getByText(/還沒送出的草稿/)).toBeVisible();
     await expect(page.getByLabel('支出名稱')).toBeDisabled();
     await page.getByRole('button', { name: '檢查草稿' }).click();

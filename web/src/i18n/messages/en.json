@@ -26,7 +26,6 @@
       "POOLED_FUND": "Pooled fund"
     },
     "modeCurrency": "<mode></mode> · <currency></currency>",
-    "asOf": "As of <nowrap><date></date></nowrap>",
     "notebookOffline": "You're offline. Confirmed records are unchanged.",
     "category": "Category",
     "tag": "Tag",
@@ -146,7 +145,6 @@
   },
   "auth": {
     "login": {
-      "description": "Log in to pick up where you left off with your shared records.",
       "submitLabel": "Log in",
       "submittingLabel": "Logging in…",
       "switchLabel": "Sign up",
@@ -154,7 +152,6 @@
       "title": "Log in to mimic"
     },
     "register": {
-      "description": "Sign up and Mimiku will help you get started with shared records.",
       "submitLabel": "Sign up",
       "submittingLabel": "Signing up…",
       "switchLabel": "Log in",
@@ -192,7 +189,6 @@
   },
   "settings": {
     "title": "Settings",
-    "intro": "Manage your account and public identity.",
     "kicker": "Account",
     "invalidDisplayName": "Enter a display name between 1 and 100 characters.",
     "saved": "Profile saved.",
@@ -321,7 +317,6 @@
     "fundDetails": "Ledger balance <balance></balance> · Fronted, unpaid <unpaid></unpaid>",
     "shortfall": "Shortfall <amount></amount>",
     "nextContribution": "Next contribution <nowrap><date></date></nowrap> · <amount></amount>",
-    "personalDescription": "See your daily expenses separately from shared money.",
     "groupDescription": "See only the finances you take part in. Party admin and chest access are separate.",
     "adventure": "<title></title> · <chest></chest> · <nowrap><date></date></nowrap>",
     "noAdventures": "No adventures recorded yet",
@@ -383,12 +378,9 @@
     "attention": "Needs attention",
     "todo": "To do",
     "todoDated": "To do · <nowrap>{date}</nowrap>",
-    "eyebrow": "QUEST BOARD",
     "title": "Your quests",
-    "description": "See what you need to confirm, pay, receive, or sort out.",
     "offline": "You're offline. These are your last loaded quests. Reconnect to confirm.",
     "empty": "No quests right now",
-    "emptyDescription": "Your chests are all sorted. Anything that needs you will show up here.",
     "list": "Open quests",
     "cardDetail": "<name></name> · <detail></detail>",
     "openChest": "Open chest →",
@@ -556,7 +548,6 @@
     "choose": "Choose a party",
     "roster": "Party roster",
     "title": "Your parties",
-    "intro": "Choose a party, create one, or join with an invite.",
     "newKicker": "New adventure party",
     "newIntro": "Start a party for two people or a small group.",
     "joinKicker": "Join an adventure party",
@@ -653,8 +644,6 @@
     "removeUnconfirmed": "Removal hasn't been confirmed. Reload if the entry changed, then try again.",
     "firstPageReloaded": "Expenses changed. The first page was reloaded.",
     "moreFailed": "Couldn't load more expenses. Reload the list.",
-    "eyebrow": "PERSONAL EXPENSES",
-    "intro": "Track daily expenses and get to know your spending.",
     "addChest": "Add chest",
     "firstChest": "Your first personal chest",
     "firstChestIntro": "Start tracking daily expenses in a chest of your own.",
@@ -663,8 +652,6 @@
     "archivedSuffix": " (Archived)",
     "month": "View month",
     "monthlySpending": "<nowrap><month></month></nowrap> spending · <currency></currency>",
-    "onlyChest": "Includes expenses from “<chest></chest>” only",
-    "breakdown": "Where it went",
     "noExpenses": "No expenses this month.",
     "dailyExpenses": "Daily expenses",
     "record": "Record expense",

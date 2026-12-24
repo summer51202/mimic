@@ -225,7 +225,7 @@ it('names categories from the interface-language vocabulary, keeping the API nam
   data.monthData!.categories = [{ category_id: id, category_name: '飲食', spending_minor: '125' },
     { category_id: groupOnly, category_name: '團購', spending_minor: '125' }];
   render(<PersonalPage data={data} />);
-  const breakdown = screen.getByRole('heading', { name: '花在哪裡' }).parentElement!;
+  const breakdown = document.querySelector<HTMLElement>('.personal-breakdown')!;
   expect(within(breakdown).getByText('Food')).toBeVisible();
   expect(within(breakdown).getByText('團購')).toBeVisible();
   expect(screen.queryByText('飲食')).not.toBeInTheDocument();

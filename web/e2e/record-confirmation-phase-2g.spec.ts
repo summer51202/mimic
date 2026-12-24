@@ -164,7 +164,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1440, 900]]
       await test.step(mode.name, async () => {
         await page.goto(urlFor(mode.name, fixture[mode.name]));
         await expect(companion(page)).toBeHidden();
-        const trigger = page.getByRole("button", { name: mode.trigger, exact: true });
+        const trigger = floating(page);
         await clickHydrated(trigger);
         const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
         await fillExpense(dialog, `確認記帳 ${mode.name} ${width}`);
@@ -245,7 +245,7 @@ test("reduced motion holds frame four and explicit pause leaves the Home key alo
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(url);
   const mode = modes[0];
-  const trigger = page.getByRole("button", { name: mode.trigger, exact: true });
+  const trigger = floating(page);
   const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
   await trigger.click();
   await fillExpense(dialog, "減少動態記帳");
@@ -285,7 +285,7 @@ test("edit, delete, offline submission and server errors leave the companion hid
   await expect(companion(page)).toBeHidden();
 
   const mode = modes[0];
-  await page.getByRole("button", { name: mode.trigger, exact: true }).click();
+  await floating(page).click();
   const dialog = page.getByRole("dialog", { name: mode.trigger, exact: true });
   await fillExpense(dialog, "無法新增的支出");
   const submit = dialog.getByRole("button", { name: mode.submit, exact: true });

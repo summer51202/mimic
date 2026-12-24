@@ -150,20 +150,21 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
             return node.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) >= 768;
           });
           const size = wide ? 48 : 32;
-          await icon(page.locator(`img[src$="${asset(`mode-${mode}`)}"]`), `mode-${mode}`, size, dpr);
+          // The personal page starts at its title; it has no mode line any more.
+          if (mode !== "personal") await icon(page.locator(`img[src$="${asset(`mode-${mode}`)}"]`), `mode-${mode}`, size, dpr);
           for (const title of titles) {
             const notebook = page.getByRole("region", { name: title, exact: true });
-            await expect(notebook).toHaveCSS("border-image-source", /frame-notebook\.png/);
-            await expect(notebook).toHaveCSS("padding-top", wide ? "54px" : "46px");
+            await expect(notebook).toHaveCSS("border-top-left-radius", "16px");
+            await expect(notebook).toHaveCSS("padding-top", wide ? "24px" : "18px");
             if (width === 360 && dpr === 1 && mode === "personal") {
               const contentWidth = await notebook.evaluate(node => {
                 const css = getComputedStyle(node);
                 return node.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
               });
-              expect(contentWidth).toBe(204);
+              expect(contentWidth).toBe(254);
               console.log("Personal 360px notebook content width", contentWidth);
             }
-            await expect(notebook).toHaveCSS("background-color", "rgb(234, 215, 172)");
+            await expect(notebook).toHaveCSS("background-color", "rgb(255, 250, 240)");
             await expect(notebook).toHaveCSS("color", "rgb(33, 26, 24)");
             await expect(notebook.locator("time").first()).toHaveCSS("color", "rgb(90, 70, 54)");
             await expect(notebook.locator(".notebook-amount").first()).toHaveCSS("font-variant-numeric", "tabular-nums");
@@ -228,11 +229,10 @@ test("notebooks across viewport sizes, assets, offline states and keyboard focus
           }).toBeLessThanOrEqual(0);
         }
         if (dpr === 1 && width === 360) {
-          await page.route("**/pixel-ui/v1/frames/frame-notebook.png", route => route.abort());
           await page.route("**/pixel-ui/v1/icons/ui/event-expense.png", route => route.abort());
           await page.goto(urls.personal);
           const notebook = page.getByRole("region", { name: "日常支出" });
-          await expect(notebook).toHaveCSS("box-shadow", /inset/);
+          await expect(notebook).toHaveCSS("box-shadow", /0px 6px 0px/);
           await expect(notebook.locator("img").first()).toHaveCSS("visibility", "hidden");
           await expect(notebook.getByText("早餐咖啡")).toBeVisible();
         }
@@ -315,7 +315,7 @@ async function captureReview(browser: Browser, context: BrowserContext, urls: Aw
       for (const [width, height] of [[390, 844], [1440, 900]]) {
         await page.setViewportSize({ width, height });
         await open(page, urls.emptyPersonal);
-        await expect(page.getByRole("button", { name: "記一筆支出", exact: true })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "匯入帳目", exact: true })).toBeDisabled();
         await capture(page, "personal-archived", side);
       }
     }

@@ -26,7 +26,6 @@
       "POOLED_FUND": "共同資金"
     },
     "modeCurrency": "<mode></mode> · <currency></currency>",
-    "asOf": "データの確認時点：<nowrap><date></date></nowrap>",
     "notebookOffline": "オフラインです。確定済みのデータは変わりません。",
     "category": "カテゴリ",
     "tag": "タグ",
@@ -146,7 +145,6 @@
   },
   "auth": {
     "login": {
-      "description": "ログインして、mimic でお金の記録を続けましょう。",
       "submitLabel": "ログイン",
       "submittingLabel": "ログイン中…",
       "switchLabel": "新規登録",
@@ -154,7 +152,6 @@
       "title": "mimic にログイン"
     },
     "register": {
-      "description": "アカウントをつくって、お金の記録を始めましょう。ミミクがお手伝いします。",
       "submitLabel": "新規登録",
       "submittingLabel": "登録中…",
       "switchLabel": "ログインへ",
@@ -192,7 +189,6 @@
   },
   "settings": {
     "title": "設定",
-    "intro": "アカウントと公開プロフィールを管理します。",
     "kicker": "アカウント",
     "invalidDisplayName": "表示名は1〜100文字で入力してください。",
     "saved": "プロフィールを保存しました。",
@@ -321,7 +317,6 @@
     "fundDetails": "帳簿残高 <balance></balance> · 未精算の立替金 <unpaid></unpaid>",
     "shortfall": "資金不足 <amount></amount>",
     "nextContribution": "次回の入金 <nowrap><date></date></nowrap> · <amount></amount>",
-    "personalDescription": "自分の日々の支出だけを、共同のお金と分けて確認できます。",
     "groupDescription": "自分が参加しているお金の情報だけを表示します。パーティーの管理と宝箱の権限はそれぞれ別です。",
     "adventure": "<title></title> · <chest></chest> · <nowrap><date></date></nowrap>",
     "noAdventures": "冒険の記録はまだありません",
@@ -383,12 +378,9 @@
     "attention": "要確認",
     "todo": "未対応",
     "todoDated": "未対応 · <nowrap>{date}</nowrap>",
-    "eyebrow": "クエストボード",
     "title": "クエスト",
-    "description": "あなたが今、確認・支払い・受け取り・対応する必要があることだけを表示します。",
     "offline": "オフラインです。最後に読み込んだクエストを表示しています。確認するには再接続してください。",
     "empty": "いまはクエストがありません",
-    "emptyDescription": "すべての宝箱で、今は対応が必要なことはありません。対応が必要になったら、ここに表示されます。",
     "list": "未完了のクエスト",
     "cardDetail": "<name></name> · <detail></detail>",
     "openChest": "宝箱を開く →",
@@ -556,7 +548,6 @@
     "choose": "パーティーを選ぶ",
     "roster": "パーティー名簿",
     "title": "あなたのパーティー",
-    "intro": "パーティーを選ぶか、新しくつくるか、招待で参加してください。",
     "newKicker": "新しい冒険パーティー",
     "newIntro": "ふたり、または少人数のパーティーをつくります。",
     "joinKicker": "冒険パーティーに参加",
@@ -653,8 +644,6 @@
     "removeUnconfirmed": "削除が確認できていません。記録が変わっていれば再読み込みしてから、もう一度お試しください。",
     "firstPageReloaded": "支出が変更されたため、最初のページを読み込み直しました。",
     "moreFailed": "続きの支出を読み込めませんでした。一覧を再読み込みしてください。",
-    "eyebrow": "個人の家計簿",
-    "intro": "日々の出費を記録して、自分のお金の使い方を少しずつ知っていきましょう。",
     "addChest": "宝箱を追加",
     "firstChest": "はじめての個人用宝箱",
     "firstChestIntro": "パーティーは不要です。宝箱をつくれば、毎日の支出を記録できます。",
@@ -663,8 +652,6 @@
     "archivedSuffix": "（アーカイブ済み）",
     "month": "表示する月",
     "monthlySpending": "<nowrap><month></month></nowrap> の支出 · <currency></currency>",
-    "onlyChest": "「<chest></chest>」の支出のみ",
-    "breakdown": "使いみち",
     "noExpenses": "今月の支出はまだありません。",
     "dailyExpenses": "日々の支出",
     "record": "支出を記録",

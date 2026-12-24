@@ -32,7 +32,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "not-an-email");
     await user.type(screen.getByLabelText("密碼"), "secret");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     expect(await screen.findByText("請輸入有效的電子郵件地址。")).toBeVisible();
     expect(fetch).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "correct-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     const submit = await screen.findByRole("button", { name: "登入中..." });
     expect(submit).toBeDisabled();
@@ -96,7 +96,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "wrong-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     expect(
       await screen.findByText(
@@ -146,7 +146,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "correct-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     expect(
       await screen.findByText(
@@ -172,7 +172,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "correct-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     expect(
       await screen.findByText(
@@ -220,7 +220,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "correct-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/app"));
   });
@@ -233,7 +233,7 @@ describe("AuthForm", () => {
 
     await user.type(screen.getByLabelText("電子郵件"), "mibo@example.com");
     await user.type(screen.getByLabelText("密碼"), "correct-password");
-    await user.click(screen.getByRole("button", { name: "登入 mimic" }));
+    await user.click(screen.getByRole("button", { name: "登入" }));
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/app"));
   });

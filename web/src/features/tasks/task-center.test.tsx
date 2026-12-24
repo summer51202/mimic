@@ -42,7 +42,10 @@ describe('TaskCenter', () => {
 
   it('uses a calm empty state without fabricating tasks', () => {
     render(<TaskCenter data={{ items: [], count: 0, generated_at: '2026-09-12T07:00:00.000Z' }} />);
-    expect(screen.getByRole('heading', { name: '目前沒有待辦' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: '任務' })).toBeVisible();
+    const card = document.querySelector<HTMLElement>('.task-center__summary')!;
+    expect(card).toHaveTextContent(/^待處理0目前沒有待辦$/);
+    expect(card.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByRole('link', { name: /確認|處理/ })).not.toBeInTheDocument();
   });
 });

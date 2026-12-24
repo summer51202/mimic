@@ -35,7 +35,14 @@ const answer = (...rows: object[]) => calls.request.mockResolvedValue({ data: { 
 const parses = () => calls.request.mock.calls.filter(([path]) => String(path).endsWith('/parse-text'));
 const textButton = () => screen.getByRole('button', { name: /^用一段話/ });
 const formButton = () => screen.getByRole('button', { name: '填表格' });
-const openDialog = () => userEvent.click(screen.getByRole('button', { name: '記一筆支出' }));
+// Look unify: the page has no record button of its own; the floating button opens the dialog with ?quick=1.
+let shown: { props: Parameters<typeof PersonalPage>[0]; rerender: ReturnType<typeof render>['rerender'] };
+function show(props: Parameters<typeof PersonalPage>[0]) {
+  const view = render(<PersonalPage {...props} />);
+  shown = { props, rerender: view.rerender };
+  return view;
+}
+const openDialog = async () => { shown.rerender(<PersonalPage {...shown.props} quick />); };
 
 async function writeSentence(sentence = '今天拉麵 280') {
   await openDialog(); await userEvent.click(textButton());
@@ -49,11 +56,11 @@ describe('recording by sentence', () => {
   afterEach(() => { cleanup(); online(true); });
 
   it('offers the choice only for a new expense and only when AI is available', async () => {
-    const { unmount } = render(<PersonalPage data={pageData({ available: false, used: 0, limit: 20 })} />);
+    const { unmount } = show({ data: pageData({ available: false, used: 0, limit: 20 }) });
     await openDialog();
     expect(screen.queryByRole('button', { name: '填表格' })).not.toBeInTheDocument();
     unmount();
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await userEvent.click(screen.getByRole('button', { name: '編輯 舊午餐' }));
     expect(screen.queryByRole('button', { name: '填表格' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '關閉' }));
@@ -63,7 +70,7 @@ describe('recording by sentence', () => {
   });
 
   it('shows "new" until the sentence was opened once, and remembers the last way on this device', async () => {
-    const { unmount } = render(<PersonalPage data={pageData()} />);
+    const { unmount } = show({ data: pageData() });
     await openDialog();
     expect(textButton()).toHaveTextContent('新');
     await userEvent.click(textButton());
@@ -72,14 +79,14 @@ describe('recording by sentence', () => {
     expect(textButton()).not.toHaveTextContent('新');
     await userEvent.click(textButton());
     unmount();
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await openDialog();
     expect(textButton()).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('is off while offline, and starts on the form even when the sentence was used last', async () => {
     window.localStorage.setItem('mimic.expenseEntryMode', 'text'); online(false);
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await openDialog();
     expect(textButton()).toBeDisabled();
     expect(textButton()).toHaveAccessibleDescription('目前離線，連上網路後才能使用 AI。');
@@ -87,7 +94,7 @@ describe('recording by sentence', () => {
   });
 
   it('keeps the sentence on screen when the connection drops while writing', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence();
     act(() => { online(false); window.dispatchEvent(new Event('offline')); });
     expect(screen.getByRole('textbox', { name: /花了什麼/ })).toHaveValue('今天拉麵 280');
@@ -95,7 +102,7 @@ describe('recording by sentence', () => {
   });
 
   it('fills the form with one expense, saves a draft and records it the usual way', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence(); answer(row()); await organize();
     expect(await screen.findByLabelText('支出名稱')).toHaveValue('拉麵');
     expect(screen.getByLabelText('金額（TWD）')).toHaveValue('280.00');
@@ -118,7 +125,7 @@ describe('recording by sentence', () => {
     [{ flags: ['AMOUNT_MISSING'], amount_minor: null }, /^沒有找到金額/, '', today],
     [{ duplicate_of: { expense_id: id, occurred_on: today, title: '拉麵', amount_minor: '28000' } }, '這個寶箱今天已經有一筆很像的帳目。', '280.00', today],
   ])('explains what to check above the form (%#)', async (over, message, amount, date) => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence(); answer(row(over)); await organize();
     expect(await screen.findByText(message)).toBeVisible();
     expect(screen.getByLabelText('金額（TWD）')).toHaveValue(amount);
@@ -127,7 +134,7 @@ describe('recording by sentence', () => {
   });
 
   it('leaves a refund in the sentence and the form untouched', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence('咖啡退款 50'); answer(row({ flags: ['REFUND_OR_INCOME'] })); await organize();
     expect(await screen.findByText('記一筆只記支出，退款請到匯入帳目處理。')).toBeVisible();
     expect(screen.getByRole('textbox', { name: /花了什麼/ })).toHaveValue('咖啡退款 50');
@@ -136,7 +143,7 @@ describe('recording by sentence', () => {
   });
 
   it('hands several expenses to the review list without asking the AI again', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence('拉麵 280，牛奶 95'); answer(row(), row({ row: 2, title: '牛奶', amount_minor: '9500' })); await organize();
     expect(await screen.findByText('整理出 2 筆，到確認清單檢查後一次匯入。')).toBeVisible();
     expect(screen.queryByRole('button', { name: '整理' })).not.toBeInTheDocument();
@@ -148,7 +155,7 @@ describe('recording by sentence', () => {
   });
 
   it('warns before a new list replaces one that was not imported yet', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence('拉麵 280，牛奶 95'); answer(row(), row({ row: 2, title: '牛奶' })); await organize();
     await userEvent.click(await screen.findByRole('button', { name: '到確認清單' }));
     saveDraft(id, { ...loadDraft(id)!, fileName: '舊清單', fresh: undefined });
@@ -159,7 +166,7 @@ describe('recording by sentence', () => {
   });
 
   it('keeps the sentence and reuses its request id after a failure; the daily limit turns the button off', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence(); calls.request.mockRejectedValue(new AppClientError(503, 'LLM_UNAVAILABLE')); await organize();
     expect(await screen.findByRole('alert')).toHaveTextContent('AI 服務暫時不能用');
     calls.request.mockRejectedValue(new AppClientError(429, 'AI_DAILY_LIMIT')); await organize();
@@ -170,7 +177,7 @@ describe('recording by sentence', () => {
   });
 
   it('keeps typed form values while the sentence is shown', async () => {
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await openDialog(); await userEvent.type(screen.getByLabelText('支出名稱'), '寫到一半');
     await userEvent.click(textButton()); await userEvent.click(formButton());
     expect(screen.getByLabelText('支出名稱')).toHaveValue('寫到一半');
@@ -180,7 +187,7 @@ describe('recording by sentence', () => {
   it('asks about an unsent draft before a sentence can replace it', async () => {
     saveExpenseDraft({ actorUserId: id, groupId: null, spaceId: id, mode: 'PERSONAL_EXPENSES', operation: 'CREATE', resourceId: null, spaceVersion: 2, recordVersion: null, writable: true },
       { title: '沒送出的晚餐', amount: '90', occurred_on: '2026-01-15', note: '', category_id: '', tag_ids: [] });
-    render(<PersonalPage data={pageData()} />);
+    show({ data: pageData() });
     await writeSentence();
     expect(screen.getByRole('button', { name: '整理' })).toBeDisabled();
     const [review] = screen.getAllByRole('button').filter(button => button.closest('.draft-recovery') && button.closest('form:not([hidden])'));

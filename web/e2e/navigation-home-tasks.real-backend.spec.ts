@@ -81,7 +81,7 @@ test('navigates treasure modes, quick entry, and actor tasks against the real ba
   await assertNoHorizontalOverflow(page);
 
   await page.goto('/app/tasks');
-  await expect(page.getByRole('heading', { name: '任務中心' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '任務', exact: true })).toBeVisible();
   // Task links land on their row (`?task=KIND:entityId`, UX track 5A).
   await expect(page.getByRole('link', { name: /確認本次投入/ })).toHaveAttribute('href', new RegExp(`^/app/spaces/${pooled.id}\\?task=POOLED_CONTRIBUTION(:|%3A)[0-9a-f-]+$`));
   await expect(page.getByRole('link', { name: /處理資金缺口/ })).toHaveAttribute('href', new RegExp(`^/app/spaces/${pooled.id}\\?task=POOLED_SHORTFALL(:|%3A)[0-9a-f-]+$`));

@@ -49,7 +49,7 @@ describe("pixel UI primitives", () => {
 
   it("supports icon-only PixelButton accessible names and focus metadata", () => {
     render(
-      <PixelButton emphasis="ghost" iconOnlyLabel="Close vault">
+      <PixelButton emphasis="secondary" iconOnlyLabel="Close vault">
         <span aria-hidden="true">X</span>
       </PixelButton>,
     );
@@ -71,18 +71,17 @@ describe("pixel UI primitives", () => {
       "utf8",
     );
 
-    expect(globals).toContain(
-      '.pixel-button[data-focus-ring="visible"]:focus-visible',
-    );
+    expect(globals).toContain(".pixel-button:focus-visible");
     expect(globals).toContain("outline: 3px solid var(--mimic-color-focus)");
-    expect(frameCss).not.toContain("border-image");
-    expect(frameCss).toContain("border: 4px solid var(--mimic-color-frame-line)");
-    expect(frameCss).toContain(
-      "0 0 0 2px var(--mimic-color-coin-action)",
-    );
-    expect(frameCss).toContain(
-      "0 0 0 4px var(--mimic-color-frame-highlight)",
-    );
+    expect(globals).not.toContain("border-image");
+    for (const rule of [
+      "border: 3px solid var(--mimic-color-hud-dark)",
+      "border-radius: var(--mimic-radius-card)",
+      "box-shadow: 0 6px 0 var(--mimic-color-card-shadow)",
+    ]) {
+      expect(globals).toContain(rule);
+      expect(frameCss).toContain(rule);
+    }
   });
 
   it("wires PixelField labels, descriptions, and errors to its input", () => {

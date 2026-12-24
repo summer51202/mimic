@@ -83,7 +83,7 @@ for (const [width, height] of viewports) {
       try {
         const page = await client.newPage();
         await page.goto("/app/tasks");
-        await expect(page.getByRole("heading", { name: "任務中心" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "任務", exact: true })).toBeVisible();
         const header = page.locator("header").first();
         const nav = page.locator("nav[data-app-navigation]:visible");
         await expect(header).toHaveCSS("height", "64px");
@@ -128,7 +128,8 @@ for (const [width, height] of viewports) {
 
         const quick = page.getByRole("link", { name: "記一筆支出", exact: true });
         await verifyIcon(quick, "action-record-expense", 32, dpr >= 2 ? "pixelated" : "auto");
-        await expect(quick).toHaveCSS("background-color", "rgb(244, 184, 63)");
+        // The gold face is drawn on ::after, like every pixel button.
+        await expect.poll(() => quick.evaluate((element) => getComputedStyle(element, "::after").backgroundColor)).toBe("rgb(244, 184, 63)");
         if (desktop) {
           await expect(nav).toHaveCSS("width", "240px");
           await page.locator("main").first().evaluate((main) => { main.style.minHeight = "200vh"; });

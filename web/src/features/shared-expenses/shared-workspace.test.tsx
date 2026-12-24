@@ -43,13 +43,12 @@ it('opens payer and allocation fields from quick entry', () => {
   expect(screen.getByText('如何分攤')).toBeVisible();
 });
 
-it('explains exact positions and opens shared expense creation', async () => {
+it('explains exact positions and leaves recording to the floating button', () => {
   render(<SharedWorkspace initial={data()} />);
   expect(screen.getByTestId('shared-spending')).toHaveTextContent('$10');
   expect(screen.getByText(/阿明.*應收/)).toHaveTextContent('$6');
   expect(screen.getByText(/阿美.*應付/)).toHaveTextContent('$6');
-  await userEvent.click(screen.getByRole('button', { name: '新增共同支出' }));
-  expect(screen.getByRole('dialog', { name: '新增共同支出' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: '新增共同支出' })).not.toBeInTheDocument();
 });
 
 it('lets a manager edit any expense but hides another creator edit from a participant', () => {

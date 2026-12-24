@@ -212,12 +212,13 @@ describe('UX track 2 on Home', () => {
     expect([...document.querySelectorAll('.space-card h2')].map((heading) => heading.textContent)).toEqual(['基金1', '基金2']);
   });
 
-  it('shows the as-of time in the browser timezone, without UTC (V8)', () => {
-    render(<HomePage data={response} groups={[]} openQuick={false} />);
-    const asOf = document.querySelector('.space-home-generated time')!;
-    expect(asOf).toHaveAttribute('dateTime', response.generated_at);
-    expect(asOf.textContent).not.toMatch(/UTC/);
-    expect(asOf.textContent).toMatch(/^9月1[12]日 \d{2}:\d{2}$/);
+  it('shows no as-of time, and a description only in a group (look unify §5.2)', () => {
+    const { unmount } = render(<HomePage data={response} groups={[]} openQuick={false} />);
+    expect(document.body.textContent).not.toMatch(/狀態時間/);
+    expect(document.querySelector('.space-home-description')).toBeNull();
+    unmount();
+    render(<HomePage data={groupHome([pooled(1, 'DUE')])} groups={[group]} openQuick={false} />);
+    expect(document.querySelector('.space-home-description')).not.toBeNull();
   });
 
   it('holds celebrations while the class picker is shown (V7)', () => {

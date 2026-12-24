@@ -204,7 +204,7 @@ describe("group detail actions", () => {
   it("keeps invite and rename at the top and leaving in the danger zone for every member", () => {
     const { rerender } = render(<GroupDetailView group={group} members={members} />);
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-    expect(within(header).getByRole("link", { name: "邀請成員" })).toHaveAttribute("data-emphasis", "primary");
+    expect(within(header).getByRole("link", { name: "邀請成員" })).toHaveAttribute("data-emphasis", "secondary");
     expect(within(header).getByRole("button", { name: "重新命名" })).toBeVisible();
     expect(within(header).queryByRole("button", { name: "離開群組" })).not.toBeInTheDocument();
     const danger = screen.getByRole("region", { name: "危險區" });

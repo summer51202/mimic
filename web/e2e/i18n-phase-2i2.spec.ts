@@ -319,7 +319,7 @@ for (const viewport of viewports) {
 
     await page.goto(`/app/personal?space=${personal.id}`);
     await capture(page, page.getByRole("heading", { name: "Daily expenses", exact: true }), "personal-ready");
-    await dialog(page, page.getByRole("button", { name: "Record expense", exact: true }), "Record expense", "personal-add");
+    await dialog(page, page.getByRole("link", { name: "Record expense", exact: true }), "Record expense", "personal-add");
     await dialog(page, page.getByRole("button", { name: "Edit Lunch", exact: true }), "Edit expense", "personal-edit");
     await dialog(page, page.getByRole("button", { name: "Delete Lunch", exact: true }), "Delete this expense?", "personal-delete");
     await dialog(page, page.getByRole("button", { name: "Manage categories and tags", exact: true }), "Manage categories and tags", "personal-taxonomy");
@@ -361,7 +361,7 @@ for (const viewport of viewports) {
     await capture(page, page.getByText("SETTLEMENT TRAIL", { exact: true }), "shared-settlement");
     await dialog(page, page.getByRole("button", { name: "Start settlement round", exact: true }), "Start settlement round", "shared-start-settlement");
     await capture(page, page.getByRole("heading", { name: "Participants and archiving" }), "shared-lifecycle");
-    await dialog(page, page.getByRole("button", { name: "Add shared expense", exact: true }), "Add shared expense", "shared-add");
+    await dialog(page, page.getByRole("link", { name: "Record expense", exact: true }), "Add shared expense", "shared-add");
     await dialog(page, page.getByRole("button", { name: "Edit Train", exact: true }), "Edit shared expense", "shared-edit");
     await dialog(page, page.getByRole("button", { name: "Delete Train", exact: true }), "Delete this shared expense?", "shared-delete");
     await dialog(page, page.getByRole("button", { name: "Add Train to my ledger", exact: true }), "Add to my ledger", "shared-reference");

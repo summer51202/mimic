@@ -83,7 +83,8 @@ describe('PooledWorkspace', () => {
     expect(screen.getByTestId('pooled-sent-awaiting')).toHaveTextContent('$3');
     expect(screen.getByTestId('pooled-available')).toHaveTextContent('-$1');
     expect(screen.getByRole('alert')).toHaveTextContent('資金缺口');
-    expect(screen.getByRole('button', { name: '新增基金支出' })).toBeVisible();
+    // Look unify: only the floating button records, so the page has no gold button for the same dialog.
+    expect(screen.queryByRole('button', { name: '新增基金支出' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '建立投入排程' })).toBeVisible();
     expect(screen.getByRole('button', { name: '開始結清' })).toBeVisible();
     expect(screen.getByRole('button', { name: '確認已投入' })).toBeVisible();
@@ -170,16 +171,14 @@ describe('PooledWorkspace', () => {
   });
 
   it('keeps payment source and advancing participant explicit', async () => {
-    render(<PooledWorkspace initial={initial} />);
-    await userEvent.click(screen.getByRole('button', { name: '新增基金支出' }));
+    render(<PooledWorkspace initial={initial} quick />);
     await userEvent.click(screen.getByRole('radio', { name: '參與者先代墊' }));
     expect(screen.getByLabelText('代墊參與者')).toBeVisible();
   });
 
   it('reuses the same request UUID after an unconfirmed retry and preserves form values', async () => {
     appFetchMock.mockRejectedValue(new Error('network'));
-    render(<PooledWorkspace initial={initial} />);
-    await userEvent.click(screen.getByRole('button', { name: '新增基金支出' }));
+    render(<PooledWorkspace initial={initial} quick />);
     await userEvent.type(screen.getByLabelText('支出名稱'), '超市');
     await userEvent.type(screen.getByLabelText('金額'), '12.34');
     const submit = screen.getByRole('button', { name: '記錄基金支出' });
@@ -198,8 +197,7 @@ describe('PooledWorkspace', () => {
       .mockResolvedValueOnce({ data: { ...initial.space, version: 5 } })
       .mockResolvedValueOnce({ data: initial.workspace })
       .mockResolvedValueOnce({ data: initial.participants });
-    render(<PooledWorkspace initial={initial} />);
-    await userEvent.click(screen.getByRole('button', { name: '新增基金支出' }));
+    render(<PooledWorkspace initial={initial} quick />);
     await userEvent.type(screen.getByLabelText('支出名稱'), '保留這筆');
     await userEvent.type(screen.getByLabelText('金額'), '9');
     await userEvent.click(screen.getByRole('button', { name: '記錄基金支出' }));
@@ -212,7 +210,7 @@ describe('PooledWorkspace', () => {
   it('restores focus after Escape and disables financial writes while offline', async () => {
     const triggerOnline = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     render(<PooledWorkspace initial={initial} />);
-    const trigger = screen.getByRole('button', { name: '新增基金支出' });
+    const trigger = screen.getByRole('button', { name: '建立投入排程' });
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
@@ -221,7 +219,7 @@ describe('PooledWorkspace', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(<PooledWorkspace initial={initial} />);
     window.dispatchEvent(new Event('offline'));
-    expect(screen.getByRole('button', { name: '新增基金支出' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '建立投入排程' })).toBeDisabled();
     expect(screen.getByText('目前離線；已確認資料維持不變。已開啟的支出表單會保存未提交草稿，重新連線後仍需手動檢視與送出。')).toBeVisible();
   });
 
