@@ -40,9 +40,11 @@ describe('shared server queries', () => {
       if (path.endsWith('/shared-expenses')) return { space_id: spaceId, space_version: 1, items: [], next_cursor: null };
       if (path.endsWith('/summary')) return { space_id: spaceId, mode: 'SHARED_EXPENSES', currency: 'TWD', space_version: 1, spending_minor: '0', positions: [{ user_id: userId, amount_minor: '0' }] };
       if (path.endsWith('/shared-settlements') || path.endsWith('/shared-corrections')) return { items: [], next_cursor: null };
+      if (path.endsWith('/shared-expenses/ai-status')) return { available: true, used: 1, limit: 20 };
       throw new Error(`unexpected ${path}`);
     });
     const result = await loadSharedWorkspace(spaceId);
+    expect(result.ai).toEqual({ available: true, used: 1, limit: 20 });
     expect(result.space.id).toBe(spaceId);
     expect(result.terms).toEqual([term, term]);
     expect(result.personalSpaces).toEqual([personalSpace]);
