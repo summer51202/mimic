@@ -150,19 +150,28 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   const analysis = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-analysis");
   expect(analysis.map(({ path }) => path)).toEqual([analysisIcon]);
   expect(analysis[0].sources).toEqual([{ path: "docs/design/assets/reviews/2026-12-23-analysis-icon/nav-analysis.png", sha256: analysis[0].sha256 }]);
-  // The floating Mimiku buddy: byte copies of the review files, served under mimiku/.
-  const buddyFiles = [
-    ...["held", "sleep", "lookbase"].flatMap((state) => ["desktop", "phone"].map((variant) => `${state}-${variant}.png`)),
-    "eyes.json",
+  // The floating Mimiku buddy: byte copies of the review files, served under mimiku/buddy/.
+  const buddyReviews = { desktop: "2026-12-24-mimiku-buddy", small: "2026-12-25-mimiku-buddy-small" };
+  const buddyImages = [
+    ...["held", "sleep", "lookbase"].map((state) => `${state}-desktop.png`),
+    ...["idle", "happy", "concerned", "held", "sleep", "lookbase"].map((state) => `${state}-small.png`),
   ];
+  const reviewFile = (variant: keyof typeof buddyReviews, name: string) => `docs/design/assets/reviews/${buddyReviews[variant]}/${name}`;
+  const fromRoot = (file: string) => readFile(path.join(process.cwd(), "..", file));
   const buddy = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-mimiku-buddy");
-  expect(buddy.map(({ path }) => path).sort()).toEqual(buddyFiles.map((name) => `mimiku-native/buddy-${name}`).sort());
-  for (const asset of buddy) {
-    const name = asset.path.slice("mimiku-native/buddy-".length);
-    const review = `docs/design/assets/reviews/2026-12-24-mimiku-buddy/${name === "eyes.json" ? name : `mimiku-${name}`}`;
-    expect(asset.runtime_target).toBe(`${runtime}/mimiku/buddy-${name}`);
+  expect(buddy.map(({ path }) => path).sort()).toEqual([...buddyImages, "eyes.json"].map((name) => `mimiku-native/buddy/${name}`).sort());
+  for (const name of buddyImages) {
+    const asset = buddy.find((item) => item.path === `mimiku-native/buddy/${name}`)!;
+    const review = reviewFile(name.endsWith("-small.png") ? "small" : "desktop", `mimiku-${name}`);
+    expect(asset.runtime_target).toBe(`${runtime}/mimiku/buddy/${name}`);
     expect(asset.sources).toEqual([{ path: review, sha256: asset.sha256 }]);
-    expect((await readFile(path.join(directory, `mimiku/buddy-${name}`))).equals(await readFile(path.join(process.cwd(), "..", review)))).toBe(true);
+    expect((await readFile(path.join(directory, `mimiku/buddy/${name}`))).equals(await fromRoot(review))).toBe(true);
+  }
+  // One data file for both sizes: each half is what its review recorded.
+  const eyes = JSON.parse(await readFile(path.join(directory, "mimiku/buddy/eyes.json"), "utf8"));
+  expect(Object.keys(eyes)).toEqual(["desktop", "small"]);
+  for (const variant of ["desktop", "small"] as const) {
+    expect(eyes[variant]).toEqual(JSON.parse(await fromRoot(reviewFile(variant, "eyes.json")).then(String))[variant]);
   }
   const master = manifest.assets.find(({ path }) => path === "mimiku/action-record-ledger-inkline.png")!;
   expect(master.export_method).toBe("local-paper-sample-composite-2r");
@@ -183,7 +192,7 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
     ...expected, ...phase2b, ...phase2c, ...phase2d, ...phase2e1, ...phase2e, ...phase2f, ...phaseGuild, ...phaseAvatar, placeholderAvatar,
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
     ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips, analysisIcon,
-    ...buddyFiles.map((name) => `mimiku/buddy-${name}`),
+    ...[...buddyImages, "eyes.json"].map((name) => `mimiku/buddy/${name}`),
   ].sort());
 
   for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars, ...analysis]) {

@@ -136,7 +136,7 @@ it("keeps all Gate B sources in the approved directory and records production pr
   )) as { assets: ProductionAsset[]; gate: string; schema_version: number };
   expect(gate).toBe("B2-2");
   expect(schema_version).toBe(1);
-  expect(assets).toHaveLength(170);
+  expect(assets).toHaveLength(173);
   const decisions = await readFile(path.join(path.dirname(reviewManifestPath), "decision-log.md"), "utf8");
   const b2Decisions = decisions.slice(decisions.indexOf("### Gate B2-1 partial approval"));
   const approvals = new Map([...b2Decisions.matchAll(

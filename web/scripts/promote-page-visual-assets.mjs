@@ -91,11 +91,12 @@ const phaseMilestones = [
 ];
 // Spending analysis: the navigation icon (review 2026-12-23-analysis-icon).
 const phaseAnalysis = ["icons/ui/nav-analysis.png"];
-// The floating Mimiku buddy (review 2026-12-24-mimiku-buddy): approved under `mimiku-native/`, served under `mimiku/`.
+// The floating Mimiku buddy (reviews 2026-12-24-mimiku-buddy and 2026-12-25-mimiku-buddy-small): approved under
+// `mimiku-native/buddy/`, served under `mimiku/buddy/`. The other desktop states are art that is already served.
 const phaseMimikuBuddy = [
-  ...["held", "sleep", "lookbase"].flatMap((state) =>
-    ["desktop", "phone"].map((variant) => `mimiku-native/buddy-${state}-${variant}.png`)),
-  "mimiku-native/buddy-eyes.json",
+  ...["held", "sleep", "lookbase"].map((state) => `mimiku-native/buddy/${state}-desktop.png`),
+  ...["idle", "happy", "concerned", "held", "sleep", "lookbase"].map((state) => `mimiku-native/buddy/${state}-small.png`),
+  "mimiku-native/buddy/eyes.json",
 ];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")

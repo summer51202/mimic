@@ -12,17 +12,18 @@
 - 使用者可以關掉（每台裝置分開）。
 
 ## 2. 素材推進
-- 用 `assets:promote` 加一個 `--phase-mimiku-buddy`，把下列檔案推進 `web/public/pixel-ui/v1/mimiku/`：
-  - `buddy-held-{desktop,phone}.png`
-  - `buddy-sleep-{desktop,phone}.png`
-  - `buddy-lookbase-{desktop,phone}.png`
-  - `buddy-eyes.json`（來自 `eyes.json`）
-- 先複製到 `docs/design/assets/approved/page-visual-v1/mimiku-native/`；`production-asset-manifest.json` 加條目。
-- 沿用的既有圖：
-  - idle sheet：`motion/mimiku-idle-*`，第 3 格是眨眼；
-  - 開心：`motion/mimiku-adventure-complete-*`；
-  - 擔心：`mimiku/state-concerned-*`。
-- **先查**：審閱圖裡眨眼格箱蓋上緣有深色雜點。確認是 idle sheet 本身的問題，還是審閱圖拼圖沒對齊；本身就有的話列在報告，不在這輪修圖。
+- 圖的尺寸（Ed 2026-12-25 決定）：
+  - 寬度 ≥ 768 用 desktop 118×123；
+  - 寬度 < 768 用**小號 64×67**。96×100 在手機太大，不用在小幫手。
+- 來源：
+  - desktop：`docs/design/assets/reviews/2026-12-24-mimiku-buddy/`（`2b40aae`）；
+  - 64：`docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/`（`2b16ca9`）。
+- 用 `assets:promote` 加 `--phase-mimiku-buddy`，推進到 `web/public/pixel-ui/v1/mimiku/buddy/`：
+  - desktop：`held-desktop`、`sleep-desktop`、`lookbase-desktop`；沿用 `motion/mimiku-idle-desktop`、`motion/mimiku-adventure-complete-desktop`、`mimiku/state-concerned-desktop`。
+  - 64（全部用小號自己的圖）：`idle-small`（3 格 sheet，第 3 格眨眼）、`happy-small`（2 格）、`concerned-small`、`held-small`、`sleep-small`、`lookbase-small`。
+  - `eyes.json`：`desktop` 加 `small` 兩份。
+- 也要複製到 `docs/design/assets/approved/page-visual-v1/mimiku-native/`；`production-asset-manifest.json` 加條目。
+- 眨眼格雜點：查過了，是 idle sheet 第 2、3 格裡 alpha＝1 的像素，瀏覽器上看不見，只有不看透明度的審閱圖才看得到。不修首頁的圖；Codex 的紀錄在 `idle-fix/`，不推進。
 
 ## 3. 在哪裡出現
 - 出現：登入後的 app 頁面（`PixelAppShell` 底下）。
@@ -38,24 +39,26 @@
 - 關掉：設定頁加一個勾選框「在這台裝置顯示 Mimiku 小幫手」，預設勾選，立即生效，存在 `localStorage`。設定頁本身不顯示 Mimiku，所以要在別頁才看得到效果。
 
 ## 4. 大小和位置
-- 圖的版本：寬度 < 768 用 phone（96×100）、≥ 768 用 desktop（118×123），**1× 顯示**，不可以非整數縮放。
-- **停止點 1**：先做出靜態版（固定在左下、會眨眼）。在 390×844、360×800、320×568、1280×800 各截一張含內容的頁面給 Ed 看大小，問 Ed：
-  - 這樣可以，
-  - 還是要請 Codex 另畫小一號的原生圖（例如 64×67）。
-
-  Ed 回覆前不做 §5 之後的互動。
-- 預設位置：左下角。
-  - 距左邊 8px；
-  - 下緣在底部選單（手機）或視窗底（桌機）上方 12px；
-  - 不和浮動「記一筆支出」重疊（那顆在右下）。
-- 可以拖到任何高度。
-  - 上限是頂部列下方 8px；
-  - 下限同預設；
-  - 左右放開後一定貼到最近的一邊（距邊 8px）。
+- 1× 顯示，不可以非整數縮放。
+- 停止點 1 已過：靜態版截圖看過，Ed 決定手機改 64×67、桌機維持 118×123。
+- **手機（< 768）**：
+  - 預設在左下，距左邊 8px；
+  - **下緣和浮動「記一筆支出」的下緣對齊**，在同一條高度；
+  - 不和「記一筆」重疊（那顆在右下）。
+- **桌機（≥ 768，有左側選單）**：
+  - 預設停在**左側選單底部**，在選單寬度內水平置中，下緣距視窗底 16px；
+  - 這樣不會蓋到內容；
+  - 可以拖進內容區。
+- 拖曳範圍：
+  - 可以拖到任何高度，上限是頂部列下方 8px；
+  - 放開後一定貼到最近的一邊，距邊 8px（桌機貼左時回到選單裡，水平置中）；
+  - 貼右邊時，下限是「記一筆」上緣再往上 12px，不能壓在它上面。
 - 位置（左／右、高度比例）存在 `localStorage`，每台裝置分開；旋轉螢幕或視窗改變大小時照比例重算並夾在範圍內。
-- 桌機：
-  - 貼在主內容區的左下，不蓋到左側選單；
-  - 寬度 ≥ 1280 時也只在內容區內。
+- **頁底留白**：
+  - 現在的 `--mimic-quick-action-clearance` 讓頁底不被「記一筆」蓋住；
+  - 改成取「記一筆」和 Mimiku 兩者比較高的那個，但只在 Mimiku 顯示、停在內容區、而且在頁底那一條高度時；
+  - 桌機停在選單裡、或被拖到頁面中段時不加；
+  - 驗收：捲到最底時，「管理類別與標籤」「封存共同分帳寶箱」等最後一個按鈕整顆按得到（e2e 點它的四個角）。
 
 ## 5. 互動（照原型）
 
