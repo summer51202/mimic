@@ -35,8 +35,8 @@ const month = (over = {}) => ({
   month: "2026-12", next_cursor: null, items: [{ title: "拉麵", occurred_on: "2026-12-24" }, { title: "捷運", occurred_on: "2026-12-02" }],
   categories: [{ category_id: "a", category_name: "交通", spending_minor: "900" }, { category_id: "b", category_name: "Food", spending_minor: "28000" }], ...over,
 }) as never;
-const personal = (data: never, t = say) => personalLines(t, {
-  month: data, currentMonth: "2026-12", categoryName: (id, fallback) => (id === "b" ? "飲食" : fallback), day: (date) => date.slice(5),
+const personal = (data: never, t = say, now: string | undefined = "2026-12-28") => personalLines(t, {
+  today: now, month: data, currentMonth: "2026-12", categoryName: (id, fallback) => (id === "b" ? "飲食" : fallback), day: (date) => date.slice(5),
 });
 
 it("tells in a personal chest: count, largest category, last record", () => {
@@ -44,6 +44,14 @@ it("tells in a personal chest: count, largest category, last record", () => {
   expect(personal(month({ next_cursor: "more" }))).toEqual(["這個月飲食最多", "上一筆是 12-24 的「拉麵」"]);
   expect(personal(month({ categories: [] }))).toEqual(["這個月記了 2 筆", "上一筆是 12-24 的「拉麵」"]);
   expect(personal(month(), japanese)).toEqual(["今月は 2 件記録しました", "今月いちばん多いのは飲食です", "最後の記録は 12-24 の「拉麵」"]);
+});
+
+it("has sentences of their own for today and yesterday, without spaces", () => {
+  const last = (t: typeof say, now?: string) => personalLines(t, { today: now, month: month(), currentMonth: "2026-12", categoryName: () => "x", day: (date) => date.slice(5) }).at(-1);
+  expect([say, english, japanese].map((t) => last(t, "2026-12-24"))).toEqual(["上一筆是今天的「拉麵」", "Last one: “拉麵” today", "最後の記録は今日の「拉麵」"]);
+  expect([say, english, japanese].map((t) => last(t, "2026-12-25"))).toEqual(["上一筆是昨天的「拉麵」", "Last one: “拉麵” yesterday", "最後の記録は昨日の「拉麵」"]);
+  // Two days ago, tomorrow (a chest in another timezone), and before the browser clock is known.
+  for (const now of ["2026-12-26", "2026-12-23", undefined]) expect(last(say, now)).toBe("上一筆是 12-24 的「拉麵」");
 });
 
 it("has nothing to tell about an empty month, another month or no chest", () => {

@@ -3335,3 +3335,11 @@
 - The happy face lasts 1.2 seconds instead of 0.9, as in the prototype.  
 **Decisions:** home has no floating Mimiku, so the one in the scene speaks. Sentences that the loaded data cannot answer for certain are skipped (today's count when a chest sends three records of today, a month with unloaded pages). Long names are cut to keep two lines.  
 **Known gaps / follow-ups:** pages have a second `status` region now: tests must look for the text, not for the only one. New namespaces must be listed in `app/layout.tsx`, or client components show the key. The Japanese strings wait for review. Report: `.tmp/talk/report.md`.
+
+## 2026-12-25 — Mimiku speaks: today and yesterday
+
+**Task:** the last record of a personal chest gets its own sentences for today and yesterday, without the spaces around a date.  
+**Scope:** web `shared/buddy/page-lines.ts`, `shared/i18n/format-date.ts`, `personal-page.tsx`, `buddy.say.personal.lastToday` and `lastYesterday` in three languages; unit and e2e tests.  
+**What changed:** `personal.last` is only for dates in numbers now; `formatDate` is `formatDay` without the relative words.  
+**Decisions:** a record dated tomorrow (a chest in a timezone ahead of the reader) gets the date in numbers, not 明天.  
+**Known gaps / follow-ups:** the two Japanese strings are on the review list in `.tmp/talk/report.md`.

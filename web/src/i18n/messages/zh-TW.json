@@ -1369,7 +1369,9 @@
       "personal": {
         "count": "這個月記了 {count} 筆",
         "top": "這個月{category}最多",
-        "last": "上一筆是 {date} 的「{title}」"
+        "last": "上一筆是 {date} 的「{title}」",
+        "lastToday": "上一筆是今天的「{title}」",
+        "lastYesterday": "上一筆是昨天的「{title}」"
       },
       "shared": {
         "count": "這個月一起記了 {count} 筆",

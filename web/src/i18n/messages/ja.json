@@ -1369,7 +1369,9 @@
       "personal": {
         "count": "今月は {count} 件記録しました",
         "top": "今月いちばん多いのは{category}です",
-        "last": "最後の記録は {date} の「{title}」"
+        "last": "最後の記録は {date} の「{title}」",
+        "lastToday": "最後の記録は今日の「{title}」",
+        "lastYesterday": "最後の記録は昨日の「{title}」"
       },
       "shared": {
         "count": "今月は一緒に {count} 件記録しました",

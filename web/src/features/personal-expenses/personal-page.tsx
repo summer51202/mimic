@@ -8,6 +8,7 @@ import { appFetch } from '@/shared/api/app-fetch';
 import { expenseMutationSchema, personalMonthSchema, personalReferenceMutationSchema, type ExpenseMutation, type PersonalMonthEntry, type PersonalReferenceEntry, type PersonalReferenceMutation } from '@/shared/api/personal-expense-contracts';
 import { taxonomyTermSchema } from '@/shared/api/taxonomy-contracts';
 import { useFormatMoney } from '@/shared/i18n/format';
+import { formatDate } from '@/shared/i18n/format-date';
 import { useBrowserClock, useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { intlLocale, resolveLocale } from '@/i18n/config';
 import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
@@ -126,7 +127,8 @@ export function PersonalPage({ data, quick: requested = false, entry: requestedE
   function categoryName(id: string, fallback: string) {
     return terms.find(item => item.id === id)?.name ?? fallback;
   }
-  useBuddyLines('personal', personalLines(say, { month: monthData, currentMonth, categoryName, day: formatDay }));
+  useBuddyLines('personal', personalLines(say, { month: monthData, currentMonth, today: clock?.today, categoryName,
+    day: value => formatDate(value, locale, clock?.today) }));
   async function refresh() {
     if (!space || !monthData) return null;
     const [month, categories, tags] = await Promise.all([

@@ -1369,7 +1369,9 @@
       "personal": {
         "count": "{count} logged this month",
         "top": "{category} is the biggest this month",
-        "last": "Last one: “{title}”, {date}"
+        "last": "Last one: “{title}”, {date}",
+        "lastToday": "Last one: “{title}” today",
+        "lastYesterday": "Last one: “{title}” yesterday"
       },
       "shared": {
         "count": "{count} shared this month",

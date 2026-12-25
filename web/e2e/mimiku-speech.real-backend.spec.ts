@@ -6,8 +6,9 @@ test.describe.configure({ timeout: 120_000 });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 // What Mimiku says. Needs a local backend; made-up entries.
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
-async function start(context: BrowserContext, testInfo: TestInfo, { title = '拉麵', amount = '28000', category = '' } = {}) {
+const daysAgo = (days: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(Date.now() - days * 86_400_000);
+const today = () => daysAgo(0);
+async function start(context: BrowserContext, testInfo: TestInfo, { title = '拉麵', amount = '28000', category = '', date = today() } = {}) {
   const base = process.env.MIMIC_API_BASE_URL;
   if (!base || !['localhost', '127.0.0.1'].includes(new URL(base).hostname)) throw new Error('A local backend is required for this acceptance');
   await requireBackend();
@@ -24,7 +25,7 @@ async function start(context: BrowserContext, testInfo: TestInfo, { title = '拉
   const own = await call<{ id: string }>('/me/spaces', { name: '日常寶箱', mode: 'PERSONAL_EXPENSES', currency: 'TWD', timezone: 'Asia/Taipei' });
   const shared = await call<{ id: string }>(`/groups/${group.id}/spaces`, { name: '說話分帳', mode: 'SHARED_EXPENSES', currency: 'TWD', timezone: 'Asia/Taipei' });
   const term = category ? (await call<{ id: string }>('/me/taxonomy', { kind: 'CATEGORY', name: category })).id : undefined;
-  await call(`/spaces/${own.id}/personal-expenses`, { request_id: randomUUID(), title, amount_minor: amount, occurred_on: today(), ...(term && { category_id: term }) });
+  await call(`/spaces/${own.id}/personal-expenses`, { request_id: randomUUID(), title, amount_minor: amount, occurred_on: date, ...(term && { category_id: term }) });
   await call(`/spaces/${shared.id}/shared-expenses`, { request_id: randomUUID(), title, amount_minor: amount, occurred_on: today(),
     payers: [{ user_id: me, amount_minor: amount }], allocations: [{ user_id: me, amount_minor: amount }] });
   return { own: `/app/personal?space=${own.id}`, shared: `/app/spaces/${shared.id}` };
@@ -80,7 +81,7 @@ test('says one sentence of the page at a tap, for 2.5 seconds', async ({ page, c
   expect(shown).toBeGreaterThan(2450);
   expect(shown).toBeLessThan(2900);
   await buddyOf(page).click();
-  await expect(speech).toHaveText(/^這個月.+最多$|^上一筆是 .+ 的「拉麵」$/);
+  await expect(speech).toHaveText(/^這個月.+最多$|^上一筆是今天的「拉麵」$/);
 });
 
 test('points at Mimiku from the other side on the right, and stops for a drag', async ({ page, context }, testInfo) => {
@@ -227,4 +228,26 @@ for (const locale of ['en', 'ja'] as const) test(`keeps the longest sentences wi
   }
   console.log(locale, page.viewportSize()!.width, [...seen]);
   expect(seen.size).toBeGreaterThanOrEqual(7);
+});
+
+for (const [locale, dated, yesterday] of [
+  ['zh-TW', /^上一筆是 \d+月\d+日 的「和朋友一起吃晚餐…」$/, '上一筆是昨天的「和朋友一起吃晚餐…」'],
+  ['en', /^Last one: “和朋友一起吃晚餐…”, [A-Z][a-z]+ \d+$/, 'Last one: “和朋友一起吃晚餐…” yesterday'],
+  ['ja', /^最後の記録は \d+月\d+日 の「和朋友一起吃晚餐…」$/, '最後の記録は昨日の「和朋友一起吃晚餐…」'],
+] as const) test(`tells when the last record was (${locale})`, async ({ page, context, baseURL }, testInfo) => {
+  test.skip(daysAgo(3).slice(0, 7) !== today().slice(0, 7), 'Mimiku only tells about the running month');
+  await context.addCookies([{ name: 'mimic-locale', value: locale, url: baseURL! }]);
+  for (const [days, expected] of [[3, dated], [1, yesterday]] as const) {
+    const { own } = await start(context, testInfo, { title: '和朋友一起吃晚餐續攤又唱歌', date: daysAgo(days) });
+    await page.goto(own);
+    await expect(buddyOf(page)).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    // Count, category, last record.
+    for (let tap = 0; tap < 3; tap += 1) { await buddyOf(page).click(); await page.waitForTimeout(700); }
+    await expect(speechOf(page)).toHaveText(expected);
+    await expectInside(page);
+    const [lines, cut] = await speechOf(page).locator('span').evaluate(node => [node.clientHeight / parseFloat(getComputedStyle(node).lineHeight), node.scrollHeight - node.clientHeight]);
+    expect(Math.round(lines)).toBeLessThanOrEqual(2);
+    expect(cut).toBeLessThanOrEqual(1);
+  }
 });

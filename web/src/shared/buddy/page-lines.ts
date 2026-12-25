@@ -4,6 +4,7 @@ import type { Analysis } from "@/shared/api/analysis-contracts";
 import type { HomeCard, HomeResponse } from "@/shared/api/home-contracts";
 import type { PersonalMonth } from "@/shared/api/personal-expense-contracts";
 import type { SharedBatch, SharedExpense } from "@/shared/api/shared-finance-contracts";
+import { daysFrom } from "@/shared/i18n/format-date";
 
 type Say = ReturnType<typeof useTranslations<"buddy.say">>;
 type Activity = Extract<HomeCard, { access: "PARTICIPANT" }>["recent_activity"][number];
@@ -53,18 +54,23 @@ export function homeLines(say: Say, { data, latest, today, money }: {
 }
 
 /** Only for the running month: the sentences are about "this month". */
-export function personalLines(say: Say, { month, currentMonth, categoryName, day }: {
-  month: Pick<PersonalMonth, "month" | "items" | "categories" | "next_cursor"> | null; currentMonth: string;
-  categoryName: (id: string, fallback: string) => string; day: (date: string) => string;
+export function personalLines(say: Say, { month, currentMonth, today, categoryName, day }: {
+  month: Pick<PersonalMonth, "month" | "items" | "categories" | "next_cursor"> | null; currentMonth: string; today: string | undefined;
+  categoryName: (id: string, fallback: string) => string;
+  /** Month and day, never "today" or the like: those have sentences of their own, without the spaces around a date. */
+  day: (date: string) => string;
 }) {
   if (!month || month.month !== currentMonth || !month.items.length) return [];
   const [last] = month.items;
+  const title = shorten(last.title);
+  const ago = today ? daysFrom(today, last.occurred_on) : null;
   const top = month.categories.reduce<PersonalMonth["categories"][number] | null>((best, category) =>
     BigInt(category.spending_minor) > BigInt(best?.spending_minor ?? 0) ? category : best, null);
   return lines(
     !month.next_cursor && say("personal.count", { count: month.items.length }),
     top && say("personal.top", { category: shorten(categoryName(top.category_id, top.category_name)) }),
-    say("personal.last", { date: day(last.occurred_on), title: shorten(last.title) }),
+    ago === 0 ? say("personal.lastToday", { title }) : ago === -1 ? say("personal.lastYesterday", { title })
+      : say("personal.last", { date: day(last.occurred_on), title }),
   );
 }
 
