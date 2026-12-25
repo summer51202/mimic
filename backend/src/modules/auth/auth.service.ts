@@ -6,6 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { getRequiredJwtSecret } from './jwt-secrets';
+import { tokenLifetime } from './token-lifetimes';
 import { UsersService } from '../users/users.service';
 
 interface TokenUser {
@@ -127,7 +128,7 @@ export class AuthService {
       },
       {
         secret: getRequiredJwtSecret('JWT_ACCESS_SECRET'),
-        expiresIn: '15m',
+        expiresIn: tokenLifetime('MIMIC_TEST_ACCESS_TOKEN_SECONDS', '15m'),
       },
     );
   }
@@ -140,7 +141,7 @@ export class AuthService {
       },
       {
         secret: getRequiredJwtSecret('JWT_REFRESH_SECRET'),
-        expiresIn: '30d',
+        expiresIn: tokenLifetime('MIMIC_TEST_REFRESH_TOKEN_SECONDS', '30d'),
       },
     );
   }
