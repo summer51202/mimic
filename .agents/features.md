@@ -88,6 +88,7 @@ The statuses in this section describe backend availability. The **Web / PWA** se
 | done | pwa-group-create | Create a group from the PWA | `web/src/app/app/groups/new/page.tsx` | `POST /groups` |
 | done | pwa-group-detail | View group governance plus shared-expense and pooled-fund treasure-box entries without a legacy Fund panel | `web/src/app/app/groups/[groupId]/page.tsx` | `GET /groups/:id`, `GET /groups/:id/members`, `GET /groups/:id/spaces` |
 | done | pwa-treasure-home | Switch personal/group context and open privacy-safe mode-specific status cards without a universal balance | `web/src/app/app/page.tsx`, `web/src/features/home/` | `GET /home` |
+| done | home-walk | Walk the chosen avatar around Home by tap or arrow keys; Mimiku looks at it and speaks when it stops beside her | `web/src/features/home/use-home-walk.ts`, `home-walk.ts` | — |
 | done | pwa-quick-expense | Always-visible, current-context expense entry that skips or offers eligible box selection and opens the mode-specific form | `web/src/features/quick-expense/`, `pixel-app-shell.tsx` | Existing personal/shared/pooled expense routes |
 | done | pwa-task-center | Show only current-user actionable contribution, reimbursement, settlement-transfer and shortfall tasks | `web/src/app/app/tasks/page.tsx`, `web/src/features/tasks/` | `GET /tasks` |
 | done | pwa-group-rename | Rename a group from the PWA | `web/src/features/groups/group-detail.tsx` | `PATCH /groups/:id` |

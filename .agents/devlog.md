@@ -3343,3 +3343,16 @@
 **What changed:** `personal.last` is only for dates in numbers now; `formatDate` is `formatDay` without the relative words.  
 **Decisions:** a record dated tomorrow (a chest in a timezone ahead of the reader) gets the date in numbers, not 明天.  
 **Known gaps / follow-ups:** the two Japanese strings are on the review list in `.tmp/talk/report.md`.
+
+## 2026-12-26 — Walk around Home
+
+**Task:** run `.tmp/walk/prompt.md`: the avatar walks to a tapped place on Home, and Mimiku looks at it and speaks when it stops beside her.  
+**Scope:** web `features/home/` (`home-walk.ts`, `home-walk-art.ts`, `use-home-walk.ts` new; `home-scene`, `home-mimiku`), `shared/buddy/` (`buddy-art.ts`, `buddy-state.ts`), `scripts/promote-page-visual-assets.mjs`; approved and served art under `avatar-walk`, `motion/walk` and `mimiku/home`, `scenes/home/layout.json`, buddy `eyes.json`; tests, `e2e/home-walk.real-backend.spec.ts` (new); spec `docs/superpowers/specs/2026-12-26-phase-home-walk-design.md`.  
+**What changed:**
+- A tap on the floor, or the arrow keys on the wide scene, moves the avatar. Its feet decide whether it stands in front of or behind Mimiku. The place is kept on this device, for each scene.
+- Mimiku's pupils follow the walking avatar; 1.6 seconds after it stops she goes back to her idle loop. She speaks when it stops beside her, at most every 10 seconds.
+- With paused or reduced motion the avatar appears at the place at once.
+- The walk sheets load at the first walk, not with the page. The frame loop runs only while walking.
+- The wide floating Mimiku uses the new pupil offsets (three values), as the spec asks.  
+**Decisions:** the floor in `layout.json` is smaller than in the spec (wide x 70–870, phone x 48–342), because feet stood on rocks and long props were cut off at the edge. A tap on Mimiku herself only makes her speak; a tap on the floor she stands on walks up beside her.  
+**Known gaps / follow-ups:** the status card is higher than its safe zone when it has a task line and then covers the avatar's upper half in the far left. On phones the pause button covers the feet in the near left corner. Not tried on a real phone. Report: `.tmp/walk/report.md`.
