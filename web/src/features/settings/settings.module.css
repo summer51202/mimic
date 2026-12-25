@@ -121,6 +121,17 @@
   margin-inline-end: var(--mimic-space-4);
 }
 
+/* Mimiku on this device: saved at once, so it is not part of the profile form. */
+.buddy {
+  display: flex;
+  align-items: center;
+  gap: var(--mimic-space-2);
+  min-width: 0;
+  min-height: 44px;
+  border-top: 2px dashed var(--mimic-color-line);
+  padding-top: var(--mimic-space-4);
+}
+
 /* Phase milestones §5.2: the adventure log link below the settings form. */
 .adventureLog {
   margin: 0;

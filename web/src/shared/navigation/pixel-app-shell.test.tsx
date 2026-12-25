@@ -87,7 +87,7 @@ it("loads the navigation icons eagerly but keeps the quick action icon lazy", ()
 it("reserves the floating button's measured height, shadow and gap under the content", async () => {
   const { readFileSync } = await import("node:fs");
   const css = readFileSync("src/shared/navigation/pixel-app-shell.module.css", "utf8");
-  expect(css).toMatch(/--mimic-quick-action-clearance: calc\(\s*max\(var\(--mimic-quick-action-height\), var\(--mimic-quick-action-measured, 0px\)\) \+ var\(--mimic-quick-action-shadow\)\s*\+ var\(--mimic-quick-action-bottom\) \+ var\(--mimic-quick-action-gap\)\s*\)/);
+  expect(css).toMatch(/--mimic-quick-action-clearance: max\(\s*calc\(\s*max\(var\(--mimic-quick-action-height\), var\(--mimic-quick-action-measured, 0px\)\) \+ var\(--mimic-quick-action-shadow\)\s*\+ var\(--mimic-quick-action-bottom\) \+ var\(--mimic-quick-action-gap\)\s*\),\s*var\(--mimic-buddy-clearance, 0px\)\s*\)/);
   expect(css).toMatch(/\.main\[data-quick-action\] \{[^}]*padding-bottom: var\(--mimic-quick-action-clearance\)/);
 
   const observed: Element[] = [];

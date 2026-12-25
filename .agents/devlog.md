@@ -3173,6 +3173,17 @@
 **Decisions:** a calendar cell only shows its amount and leads nowhere, because the entries API has no day filter. Places have no colour, because they have no category. Records stored with the system "uncategorized" term keep it until another category is picked. The review-index snapshot allows 0.4% difference, because Edge and Chrome draw scaled art and text differently from Playwright's own Chromium.  
 **Known gaps / follow-ups:** a web tab from before this release rejects the new row flag while the backend is already new. "yen", "¥" and "NTD" are not recognised as another currency. With a single chest the floating button on other pages leads to Home, where the record button has to be pressed once more (unchanged). Japanese strings go to the next review batch. Report: `.tmp/ana2/report.md`.
 
+## 2026-12-25 — Mimiku buddy, stop point 1: art promoted, static version
+
+**Task:** run `.tmp/buddy/prompt.md` up to stop point 1 (spec `docs/superpowers/specs/2026-12-25-phase-mimiku-buddy-design.md`, §2 and §4): promote the buddy art and show a static, blinking Mimiku in the bottom left corner, so that its size can be judged.  
+**Scope:** web only: `shared/buddy/` (new), `shared/navigation/pixel-app-shell.tsx` and `app-section.ts`, `scripts/promote-page-visual-assets.mjs`, seven files under `public/pixel-ui/v1/mimiku/`, the asset manifest, tests. No new text.  
+**What changed:**
+- `assets:promote -- --phase-mimiku-buddy` serves `buddy-{held,sleep,lookbase}-{desktop,phone}.png` and `buddy-eyes.json`, byte for byte as reviewed.
+- `MimikuBuddy` draws the idle sheet on a canvas at 1× (96×100, from 768px 118×123) and blinks every 2.6–5.8 seconds. It is decorative, lets every tap through, and is not printed.
+- `showsBuddy(pathname)`: every page with the floating record button, plus import and analysis.  
+**Decisions:** the shell measures the mobile menu, because its labels take two lines on small phones in English. Whole pixels keep the art sharp.  
+**Known gaps / follow-ups:** waiting for the decision on size before the interactions of §5. Hiding for dialogs and the keyboard, and the settings checkbox (§3), are not done either. At the end of a chest page Mimiku lies over the last button on the left; that has to be settled before Mimiku takes taps. Frames 2 and 3 of the idle sheet have stray dark pixels above the lid. Report: `.tmp/buddy/report.md`.
+
 ## 2026-12-25 — Shared split: record an expense from one sentence
 
 **Task:** run `.tmp/shtext/prompt.md` (spec `docs/superpowers/specs/2026-12-25-phase-shared-text-entry-design.md`): the new-expense dialog of a shared-split chest gets the "one sentence" entry, with the payer read from the sentence.  
@@ -3196,6 +3207,18 @@
 - The two `it.todo` are real tests, and one e2e covers "50 美金".  
 **Decisions:** the backend still returns the amount together with `CURRENCY_MISMATCH`; the Web leaves it out, the same split as the personal chest.  
 **Known gaps / follow-ups:** none new. Report: `.tmp/shtext/report.md`.
+
+## 2026-12-25 — Mimiku buddy, part two: a smaller phone art, dragging, looking, sleeping
+
+**Task:** run `.tmp/buddy/prompt-2.md` (spec `docs/superpowers/specs/2026-12-25-phase-mimiku-buddy-design.md`): the decided sizes and places, and the interactions of §5 and §6.  
+**Scope:** web `shared/buddy/*`, `shared/navigation/pixel-app-shell.*`, `features/settings/settings-form.tsx`, one line each in `personal-page.tsx` and `shared-workspace.tsx`, `settings.buddy` in three languages, `public/pixel-ui/v1/mimiku/buddy/*` and its promotion, `e2e/mimiku-buddy.real-backend.spec.ts`.  
+**What changed:**
+- Phones use art drawn at 64×67, level with the record button; desktops keep 118×123, at the foot of the side menu. Both can be dragged to either side; the place is kept per device.
+- `buddy-state.ts` is a pure state machine (blink, look, happy, shake, drag, slide, hide, sleep, saved record). `mimiku-buddy.tsx` measures, listens, keeps one timer set to the next visible change, and draws. No animation frame loop.
+- It steps aside for open dialogs, the record animation and the on-screen keyboard, and is not printed. `settings.buddy` switches it off for this device.
+- Pages get more room at their end (`--mimic-buddy-clearance`) while Mimiku stands there, so that the last button stays free.  
+**Decisions:** the body sways up, never down, to stay level with the record button. Hiding behind the edge is not kept after a reload. With large text, or a desktop window so low that Mimiku would lie on the menu's links, it moves above the button or is not shown. The room at the end stays while a dialog covers the page, so nothing jumps.  
+**Known gaps / follow-ups:** the entry above calls the stray pixels of the blink frame visible; their alpha is 1 of 255, so they are not, and the sheet stays as it is. Not tried on a real phone. Report: `.tmp/buddy/report.md`.
 
 ## 2026-12-25 — Analysis page: totals converted to one main currency
 

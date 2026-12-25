@@ -288,4 +288,23 @@ describe("SettingsForm class section (Phase Avatar)", () => {
     expect(appFetchMock).toHaveBeenCalledWith("/api/app/me", { method: "PATCH", body: JSON.stringify({ avatar_class: "rogue" }) });
     expect(screen.getByText("盜賊")).toBeVisible();
   });
+
+  it("keeps the choice about Mimiku on this device, at once and without a request", async () => {
+    const user = userEvent.setup();
+    appFetchMock.mockClear();
+    const { unmount } = render(<SettingsForm profile={profile} />);
+    const box = screen.getByRole("checkbox", { name: "在這台裝置顯示 Mimiku 小幫手" });
+    expect(box).toBeChecked();
+    expect(box.closest("form")).toBeNull();
+    await user.click(box);
+    expect(box).not.toBeChecked();
+    unmount();
+    render(<SettingsForm profile={profile} />);
+    const again = screen.getByRole("checkbox", { name: "在這台裝置顯示 Mimiku 小幫手" });
+    expect(again).not.toBeChecked();
+    await user.click(again);
+    expect(again).toBeChecked();
+    expect(localStorage.getItem("mimic.buddy.hidden")).toBeNull();
+    expect(appFetchMock).not.toHaveBeenCalled();
+  });
 });

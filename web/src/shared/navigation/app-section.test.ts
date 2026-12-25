@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currentAppSection, quickExpenseHref } from "./app-section";
+import { currentAppSection, quickExpenseHref, showsBuddy } from "./app-section";
 
 describe("currentAppSection", () => {
   it("selects groups for shared and pooled space pages", () => {
@@ -18,6 +18,25 @@ describe("currentAppSection", () => {
   ])("maps %s to %s", (pathname, expectedSection) => {
     expect(currentAppSection(pathname)).toBe(expectedSection);
   });
+});
+
+describe("showsBuddy", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  it.each([
+    ["/app", false],
+    ["/app/settings", false],
+    ["/app/groups/new", false],
+    ["/app/groups/join", false],
+    [`/app/groups/${id}/invite`, false],
+    ["/app/personal", true],
+    ["/app/personal/import", true],
+    ["/app/analysis", true],
+    ["/app/groups", true],
+    [`/app/groups/${id}`, true],
+    [`/app/spaces/${id}`, true],
+    ["/app/tasks", true],
+    ["/app/adventure-log", true],
+  ])("%s: %s", (pathname, visible) => expect(showsBuddy(pathname)).toBe(visible));
 });
 
 describe('quickExpenseHref', () => {

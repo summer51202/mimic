@@ -50,3 +50,8 @@ const withoutFloatingRecord = ["/app", "/app/personal/import", "/app/analysis", 
 export function showsFloatingRecord(pathname: string): boolean {
   return !withoutFloatingRecord.includes(pathname) && !/^\/app\/groups\/[^/]+\/invite$/.test(pathname);
 }
+
+/** Mimiku keeps company everywhere but on home, whose scene already has a Mimiku, and on the form pages. */
+export function showsBuddy(pathname: string): boolean {
+  return showsFloatingRecord(pathname) || pathname === "/app/personal/import" || pathname === "/app/analysis";
+}

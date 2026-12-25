@@ -91,15 +91,25 @@ const phaseMilestones = [
 ];
 // Spending analysis: the navigation icon (review 2026-12-23-analysis-icon).
 const phaseAnalysis = ["icons/ui/nav-analysis.png"];
+// The floating Mimiku buddy (reviews 2026-12-24-mimiku-buddy and 2026-12-25-mimiku-buddy-small): approved under
+// `mimiku-native/buddy/`, served under `mimiku/buddy/`. The other desktop states are art that is already served.
+const phaseMimikuBuddy = [
+  ...["held", "sleep", "lookbase"].map((state) => `mimiku-native/buddy/${state}-desktop.png`),
+  ...["idle", "happy", "concerned", "held", "sleep", "lookbase"].map((state) => `mimiku-native/buddy/${state}-small.png`),
+  "mimiku-native/buddy/eyes.json",
+];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")
   : phaseMimikuStates.includes(path)
     ? path.replace(/^mimiku-native\/mimiku-(.*)\.png$/, "mimiku/state-$1.png")
     : milestoneIcons.includes(path)
       ? path.replace(/^milestone-icons\//, "icons/ui/")
-      : path;
+      : phaseMimikuBuddy.includes(path)
+        ? path.replace(/^mimiku-native\//, "mimiku/")
+        : path;
 
 const dispositions = new Map([
+  ...phaseMimikuBuddy.map((path) => [path, "promoted-phase-mimiku-buddy"]),
   ...phaseAnalysis.map((path) => [path, "promoted-phase-analysis"]),
   ...phaseMilestones.map((path) => [path, "promoted-phase-milestones"]),
   ...phaseMimikuStates.map((path) => [path, "promoted-phase-mimiku-states"]),
@@ -116,6 +126,7 @@ const dispositions = new Map([
   ...phase2e.map((path) => [path, "promoted-phase-2e"]),
 ]);
 const selections = new Map([
+  ["--phase-mimiku-buddy", { paths: phaseMimikuBuddy, label: "Phase Mimiku buddy" }],
   ["--phase-analysis", { paths: phaseAnalysis, label: "Phase analysis" }],
   ["--phase-milestones", { paths: phaseMilestones, label: "Phase milestones" }],
   ["--phase-mimiku-states", { paths: phaseMimikuStates, label: "Phase Mimiku states" }],
@@ -131,10 +142,10 @@ const selections = new Map([
 const args = process.argv.slice(2);
 const selection = args.length ? selections.get(args[0]) : {
   paths: [...dispositions.keys()],
-  label: "Phase 2A–analysis",
+  label: "Phase 2A–Mimiku buddy",
 };
 if (args.length > 1 || !selection) {
-  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones|--phase-analysis]");
+  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones|--phase-analysis|--phase-mimiku-buddy]");
 }
 
 const manifestText = await readFile(manifestPath, "utf8");
