@@ -7,10 +7,11 @@ import { resolveCanonical } from '../taxonomy/taxonomy-policy';
 import { localizedTermName, resolveUserLocale } from '../taxonomy/term-locale';
 import { isMoneyCurrency } from '../exchange-rates/currencies';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { FIRST_RATE_DAY } from '../exchange-rates/rate-source';
 import { AnalysisEntriesQueryDto, AnalysisQueryDto } from './dto/analysis.dto';
 import { aggregateRows, convert, convertAll, CONVERTED, dayRows, describeConversion, EntryRow, PoolRow, titleRows } from './analysis-conversion';
 import { AnalysisPeriod, analysisRange, AnalysisRange, AnalysisScope, periodStart } from './analysis-period';
-import { AggregateRow, currencyCounts, DayRow, defaultCurrency, EntryKind, everyDay, inScope, summarize, TitleRow, topPlaces, trendCategories } from './analysis-summary';
+import { AggregateRow, currencyCounts, honoursCurrency, DayRow, defaultCurrency, EntryKind, everyDay, inScope, summarize, TitleRow, topPlaces, trendCategories } from './analysis-summary';
 
 type Tx = Prisma.TransactionClient;
 type Books = Awaited<ReturnType<AnalysisService['books']>>;
@@ -23,8 +24,14 @@ export class AnalysisService {
   constructor(private readonly prisma: PrismaService, private readonly spaces: FinancialSpacesService,
     private readonly rates: ExchangeRatesService) {}
 
-  overview(actorId: string, query: AnalysisQueryDto) {
+  async overview(actorId: string, query: AnalysisQueryDto) {
     if (query.currency === CONVERTED) return this.converted(actorId, query);
+    const plain = await this.plain(actorId, query);
+    return plain ?? this.converted(actorId, query);
+  }
+
+  /** In one currency; null when the reader did not pick one and this period is better shown converted. */
+  private plain(actorId: string, query: AnalysisQueryDto) {
     return this.read(async tx => {
       const scope = query.scope ?? 'all';
       const books = await this.books(tx, actorId);
@@ -35,7 +42,10 @@ export class AnalysisService {
           SUM(e.amount)::text AS amount, COUNT(*) FILTER (WHERE e.correction_id IS NULL)::int AS count,
           COALESCE(SUM(e.amount) FILTER (WHERE e.occurred_on <= ${range.previousEnd}::date), 0)::text AS compared
         FROM entries e JOIN financial_spaces s ON s.id = e.space_id GROUP BY 1, 2, 3, 4`);
-      const currency = this.currency(query.currency, books) ?? defaultCurrency(rows, range.start, books.currencies);
+      const counts = currencyCounts(rows, range.start, books.currencies);
+      const choice = await this.choice(tx, actorId, query, books, counts, range.end);
+      if (choice === CONVERTED) return null;
+      const currency = this.currency(query.currency, books) ?? choice ?? defaultCurrency(rows, range.start, books.currencies);
       const [places, pools] = await Promise.all([
         tx.$queryRaw<TitleRow[]>(Prisma.sql`
           WITH entries AS (${this.entriesSql(actorId, books, range.start, range.endExclusive)})
@@ -46,9 +56,19 @@ export class AnalysisService {
         this.pools(tx, actorId, books, range, currency),
       ]);
       return this.present(tx, actorId, query, books, range, { currency, rows, places, pools,
-        counts: currencyCounts(rows, range.start, books.currencies), shared: books.shared.filter(space => space.currency === currency),
+        counts, shared: books.shared.filter(space => space.currency === currency),
         days: () => this.days(tx, actorId, books, range, scope, currency) });
     });
+  }
+
+  /** What `prefer` comes to in this period. */
+  private async choice(tx: Tx, actorId: string, { currency, prefer, detail }: AnalysisQueryDto, books: Books, counts: ReturnType<typeof currencyCounts>, end: string) {
+    if (currency || !prefer || detail !== '2') return null;
+    if (prefer !== CONVERTED && honoursCurrency(counts, prefer)) return prefer;
+    const mixed = prefer === CONVERTED ? books.currencies.length > 1 : counts.filter(item => item.count > 0).length > 1;
+    if (!mixed || (prefer !== CONVERTED && end < FIRST_RATE_DAY)) return null;
+    const { mainCurrency } = await tx.user.findUniqueOrThrow({ where: { id: actorId }, select: { mainCurrency: true } });
+    return isMoneyCurrency(mainCurrency) ? CONVERTED : null;
   }
 
   /**
@@ -58,7 +78,7 @@ export class AnalysisService {
   private async converted(actorId: string, query: AnalysisQueryDto) {
     if (query.detail !== '2') throw new BadRequestException('ANALYSIS_CURRENCY_INVALID');
     const scope = query.scope ?? 'all';
-    // Outside the reading transaction: asking the bank may take seconds.
+    // Outside the reading transaction: asking for rates may take seconds.
     const wanted = await this.read(async tx => {
       const books = await this.books(tx, actorId); const main = await this.mainCurrency(tx, actorId, books);
       const range = this.range(query, books.today);
@@ -72,7 +92,7 @@ export class AnalysisService {
       return { main, groups: [...range.trend].reverse().map(start => [...entries.filter(row => periodStart(query.period, row.day) === start),
         ...start === range.start ? pools : []]) };
     });
-    await this.rates.ensure(wanted.groups, wanted.main);
+    const pending = await this.rates.ensure(wanted.groups, wanted.main, query.period === 'year' ? 400 : 31);
     return this.read(async tx => {
       const books = await this.books(tx, actorId); const main = await this.mainCurrency(tx, actorId, books);
       const range = this.range(query, books.today);
@@ -93,7 +113,9 @@ export class AnalysisService {
         places: titleRows(shown), counts: currencyCounts(originals, range.start, books.currencies), shared: books.shared, days: async () => dayRows(shown),
         pools: books.pooled.filter(space => space.status !== 'ARCHIVED' || contributions.some(row => row.space_id === space.id))
           .map(space => ({ space_id: space.id, name: space.name, amount_minor: (paid.get(space.id) ?? 0n).toString() })) });
-      return { ...answer, conversion: describeConversion([...shown, ...pooled], main) };
+      const left = new Map<string, number>();
+      for (const row of all) if (row.minor === null && inScope(scope, row.kind)) { const start = periodStart(query.period, row.day); left.set(start, (left.get(start) ?? 0) + 1); }
+      return { ...answer, trend: answer.trend.map(item => ({ ...item, unconverted_count: left.get(item.start) ?? 0 })), conversion: describeConversion([...shown, ...pooled], main, pending) };
     });
   }
 
@@ -135,7 +157,7 @@ export class AnalysisService {
     };
   }
 
-  /** Converting is offered with two currencies or more, and only to a currency the bank lists. */
+  /** Converting is offered with two currencies or more, and only to a currency a chest can have. */
   private async mainCurrency(tx: Tx, actorId: string, books: Books) {
     const { mainCurrency } = await tx.user.findUniqueOrThrow({ where: { id: actorId }, select: { mainCurrency: true } });
     if (books.currencies.length < 2 || !isMoneyCurrency(mainCurrency)) throw new BadRequestException('ANALYSIS_CURRENCY_INVALID');
@@ -179,7 +201,8 @@ export class AnalysisService {
       // Stored rates only: the list explains numbers that are on the page already.
       const book = await this.rates.book(tx, range.start, range.end);
       const items = rows.map(row => { const amount = { currency: row.currency, day: row.occurred_on, amount: row.amount_minor }; return { row, ...amount, ...convert(amount, main, book) }; });
-      return { category, currency: main, truncated, conversion: describeConversion(items, main),
+      const pending = await this.rates.pending([items], main);
+      return { category, currency: main, truncated, conversion: describeConversion(items, main, pending),
         entries: items.map(({ row, minor, rate }) => ({ ...row, converted_minor: rate && minor !== null ? minor.toString() : null })) };
     });
   }

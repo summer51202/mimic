@@ -1,5 +1,5 @@
 -- Analysis totals in one currency (docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md §2, §4).
--- Bank of Taiwan board rates by day, the days already asked for, and each user's main currency. Only adds;
+-- Exchange rates by day (fawazahmed0/exchange-api), the days already asked for, and each user's main currency. Only adds;
 -- existing users get TWD through the column default and nothing is rewritten.
 
 -- AlterTable
@@ -18,7 +18,7 @@ CREATE TABLE "exchange_rate_days" (
 CREATE TABLE "exchange_rates" (
     "rate_date" DATE NOT NULL,
     "currency" CHAR(3) NOT NULL,
-    "twd_per_unit" DECIMAL(18,8) NOT NULL,
+    "twd_per_unit" DECIMAL(24,12) NOT NULL,
     "source" TEXT NOT NULL,
     "fetched_at" TIMESTAMPTZ(6) NOT NULL,
 

@@ -1,6 +1,6 @@
-import { RATE_SCALE } from './bot-board';
+import { RATE_SCALE } from './day-rates';
 
-/** A day without a board uses the last board before it, at most this many days back. */
+/** A day without rates uses the last day before it that has some, at most this many days back. */
 export const LOOKBACK_DAYS = 7;
 const DAY_MS = 86_400_000;
 const TWD_UNITS = 10n ** BigInt(RATE_SCALE);
@@ -18,7 +18,9 @@ export class RateBook {
     this.days.set(day, new Map([...rates].map(rate => [rate.currency, rate.units])));
   }
 
-  /** Both currencies on one board; TWD is worth 1 on every board. */
+  has(day: string) { return !!this.days.get(day)?.size; }
+
+  /** Both currencies on one day; TWD is always worth 1. */
   on(day: string, from: string, to: string): RatePair | null {
     const rates = this.days.get(day);
     if (!rates) return null;
@@ -27,11 +29,11 @@ export class RateBook {
     return a && b ? { from: a, to: b, day } : null;
   }
 
-  /** The last board on or before `day` that has both currencies, at most seven days back. */
+  /** From the last day on or before `day` that has rates, at most seven days back. A currency missing there has no rate that day. */
   find(day: string, from: string, to: string): RatePair | null {
     for (let back = 0; back <= LOOKBACK_DAYS; back += 1) {
-      const pair = this.on(shiftDay(day, -back), from, to);
-      if (pair) return pair;
+      const at = shiftDay(day, -back);
+      if (this.has(at)) return this.on(at, from, to);
     }
     return null;
   }

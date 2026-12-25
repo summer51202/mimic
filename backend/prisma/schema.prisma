@@ -1047,8 +1047,8 @@ model AiUsageDay {
   @@map("ai_usage_days")
 }
 
-/// Analysis totals in one currency (docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md §2): the days the Bank
-/// of Taiwan was asked for. `open` is false when it had no board that day, so a holiday is not asked for again.
+/// Analysis totals in one currency (docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md §2): the days the rate
+/// source was asked for. `open` is false when it had nothing for that day, so an empty day is not asked for again and again.
 model ExchangeRateDay {
   rateDate  DateTime @id @map("rate_date") @db.Date
   open      Boolean
@@ -1057,12 +1057,12 @@ model ExchangeRateDay {
   @@map("exchange_rate_days")
 }
 
-/// One currency on one board: how many TWD one unit is worth (the middle of buying and selling).
+/// One currency on one day: how many TWD one unit is worth.
 model ExchangeRate {
   rateDate   DateTime @map("rate_date") @db.Date
   currency   String   @db.Char(3)
-  twdPerUnit Decimal  @map("twd_per_unit") @db.Decimal(18, 8)
-  /// BOT_SPOT_MID or BOT_CASH_MID.
+  twdPerUnit Decimal  @map("twd_per_unit") @db.Decimal(24, 12)
+  /// FAWAZ: fawazahmed0/exchange-api.
   source     String
   fetchedAt  DateTime @map("fetched_at") @db.Timestamptz(6)
 

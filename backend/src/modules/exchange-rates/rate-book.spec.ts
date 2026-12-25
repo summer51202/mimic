@@ -1,17 +1,16 @@
-import { isSettled } from './exchange-rates.service';
 import { convertMinor, RateBook } from './rate-book';
 
-const units = (rate: number) => BigInt(Math.round(rate * 1e8));
+const units = (rate: number) => BigInt(Math.round(rate * 1e6)) * 1_000_000n;
 const book = () => {
   const rates = new RateBook();
-  // Thursday, then a long weekend, then Tuesday without yen.
+  // Thursday, then nothing for some days, then Tuesday without yen.
   rates.set('2026-02-26', [{ currency: 'USD', units: units(31.225) }, { currency: 'JPY', units: units(0.2001) }]);
   rates.set('2026-02-28', []);
   rates.set('2026-03-03', [{ currency: 'USD', units: units(32) }]);
   return rates;
 };
 
-it('uses the last board on or before the day, at most seven days back', () => {
+it('uses the last day with rates, at most seven days back', () => {
   const rates = book(); const day = (on: string, from = 'USD', to = 'TWD') => rates.find(on, from, to)?.day ?? null;
   expect(day('2026-02-25')).toBeNull();
   expect(day('2026-02-26')).toBe('2026-02-26');
@@ -19,10 +18,10 @@ it('uses the last board on or before the day, at most seven days back', () => {
   expect(day('2026-03-03')).toBe('2026-03-03');
   expect(day('2026-03-10')).toBe('2026-03-03');
   expect(day('2026-03-11')).toBeNull();
-  // The board of the 3rd has no yen, so yen looks further back, and dollars to yen need one board with both.
-  expect(day('2026-03-05', 'JPY')).toBe('2026-02-26');
-  expect(day('2026-03-05', 'USD', 'JPY')).toBe('2026-02-26');
-  expect(day('2026-03-06', 'JPY')).toBeNull();
+  // A currency missing on the day that counts has no rate then; it does not look further back.
+  expect(day('2026-03-02', 'USD', 'JPY')).toBe('2026-02-26');
+  expect(day('2026-03-05', 'JPY')).toBeNull();
+  expect(day('2026-03-05', 'USD', 'JPY')).toBeNull();
   expect(day('2026-02-26', 'KWD')).toBeNull();
 });
 
@@ -41,14 +40,4 @@ it.each([
   ['less than half goes down', 1n, 'JPY', 'TWD', 0.0049, 1, 0n],
 ] as const)('converts %s', (_name, amount, from, to, a, b, expected) => {
   expect(convertMinor(amount, from, to, { from: units(a), to: units(b) })).toBe(expected);
-});
-
-it('asks again for the board of today after an hour, and never for one read after its day', () => {
-  const now = new Date('2026-02-26T08:00:00Z'); const read = (at: string) => ({ fetchedAt: new Date(at) });
-  expect(isSettled('2026-02-26', undefined, now)).toBe(false);
-  expect(isSettled('2026-02-26', read('2026-02-26T07:01:00Z'), now)).toBe(true);
-  expect(isSettled('2026-02-26', read('2026-02-26T06:59:00Z'), now)).toBe(false);
-  expect(isSettled('2026-02-25', read('2026-02-25T06:59:00Z'), now)).toBe(false);
-  // Midnight in Taipei is 16:00 UTC.
-  expect(isSettled('2026-02-25', read('2026-02-25T16:01:00Z'), now)).toBe(true);
 });

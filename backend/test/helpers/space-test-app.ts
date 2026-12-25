@@ -14,7 +14,7 @@ export async function createSpaceTestApp() {
   process.env.JWT_REFRESH_SECRET = 'phase2-local-refresh-only';
   // Never the real vendor in tests, even when a local .env holds a key.
   process.env.MIMIC_LLM_PROVIDER = 'fake';
-  // Nor the bank: only stored rates, unless a test puts its own source in place.
+  // Nor the rate source: only stored rates, unless a test puts its own source in place.
   process.env.MIMIC_FX_PROVIDER = 'off';
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = module.createNestApplication();

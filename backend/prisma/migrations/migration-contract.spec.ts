@@ -164,7 +164,7 @@ describe('Prisma migration contracts', () => {
     const migration = readFileSync(join(__dirname, '20261225000100_exchange_rates', 'migration.sql'), 'utf8').replace(/\r\n/g, '\n');
     const statements = migration.split('\n').filter(line => line && !line.trimStart().startsWith('--')).join('\n');
     expect(statements).toContain(`ALTER TABLE "User" ADD COLUMN "main_currency" CHAR(3) NOT NULL DEFAULT 'TWD';`);
-    expect(statements).toContain('"twd_per_unit" DECIMAL(18,8) NOT NULL');
+    expect(statements).toContain('"twd_per_unit" DECIMAL(24,12) NOT NULL');
     expect(statements).toContain('CONSTRAINT "exchange_rates_pkey" PRIMARY KEY ("rate_date","currency")');
     expect(statements).toContain('CONSTRAINT "exchange_rate_days_pkey" PRIMARY KEY ("rate_date")');
     expect(statements).not.toMatch(/^\s*(UPDATE|DELETE FROM|DROP|INSERT INTO)\b|\bDROP (COLUMN|TABLE|INDEX|CONSTRAINT)\b|RENAME/m);

@@ -1,4 +1,5 @@
 import { convertMinor, RateBook, RatePair } from '../exchange-rates/rate-book';
+import { RATE_ORIGIN } from '../exchange-rates/exchange-rates.service';
 import { AnalysisPeriod, AnalysisRange, periodStart } from './analysis-period';
 import type { AggregateRow, DayRow, EntryKind, TitleRow } from './analysis-summary';
 
@@ -23,7 +24,7 @@ export const convertAll = <T extends Amount>(rows: readonly T[], main: string, b
   rows.map(row => ({ ...row, ...convert(row, main, book) }));
 
 /** What the numbers on the page rest on, for the amounts of the period shown. */
-export function describeConversion(rows: ReadonlyArray<Converted<Amount>>, main: string) {
+export function describeConversion(rows: ReadonlyArray<Converted<Amount>>, main: string, pendingDates: number) {
   const left = new Map<string, bigint>(); const days = new Set<string>(); let converted = 0; let count = 0;
   for (const row of rows) {
     if (row.minor === null) { count += 1; left.set(row.currency, (left.get(row.currency) ?? 0n) + BigInt(row.amount)); }
@@ -31,7 +32,7 @@ export function describeConversion(rows: ReadonlyArray<Converted<Amount>>, main:
   }
   const sorted = [...days].sort();
   return {
-    approximate: true, main_currency: main, source: 'BOT', converted_count: converted,
+    approximate: true, main_currency: main, source: RATE_ORIGIN, converted_count: converted, pending_dates: pendingDates,
     unconverted: { count, by_currency: [...left].sort(([a], [b]) => a.localeCompare(b)).map(([currency, amount]) => ({ currency, amount: amount.toString() })) },
     oldest_rate_date: sorted[0] ?? null, newest_rate_date: sorted[sorted.length - 1] ?? null,
   };
