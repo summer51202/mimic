@@ -87,7 +87,7 @@ it('keeps the usual currency as a preference in every other address, and shows w
 it.each([
   [undefined, '比上個月同期（1–23 日）多 $1,300（6.5%）', '比上週同期多', '比去年同期（1/1–12/23）多', '比前一個月多 $1,300（6.5%）', '12月至今'],
   ['en', 'NT$1,300 (6.5%) more than the same days last month (1–23)', 'more than the same days last week', 'more than the same days last year (Jan 1–Dec 23)', 'NT$1,300 (6.5%) more than the month before', 'Dec so far'],
-  ['ja', '先月の同じ期間（1–23 日）より NT$1,300（6.5%）多い', '先週の同じ期間より', '昨年の同じ期間（1/1–12/23）より', '前の月より NT$1,300（6.5%）多い', '12月 途中'],
+  ['ja', '先月の同じ期間（1–23 日）より NT$1,300（6.5%）多い', '先週の同じ期間より', '昨年の同じ期間（1/1–12/23）より', '前の月より NT$1,300（6.5%）多い', '12月途中'],
 ] as const)('says which days are compared (%s)', (locale, month, week, year, past, last) => {
   const text = (change: Partial<Analysis> = {}) => { cleanup(); show(overview(change), null, undefined, locale); return screen.getByTestId('analysis-compare').textContent; };
   expect(text()).toBe(month);

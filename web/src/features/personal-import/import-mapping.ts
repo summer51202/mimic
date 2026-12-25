@@ -24,7 +24,7 @@ export function guessMapping(header: string[], rows: string[][], today: string, 
     const dateRate = values.filter(value => parseImportDate(value, today)).length / total;
     const numberRate = filled.length ? filled.filter(value => parseImportAmount(value, currency).kind === 'amount').length / filled.length : 0;
     const avgLength = filled.reduce((sum, value) => sum + value.length, 0) / Math.max(filled.length, 1);
-    score.date.push(dateRate + (has(/交易|消費|日期|日付|date/i, h) ? 0.5 : 0) - (has(/入帳|記帳|入金日|posting|posted/i, h) ? 0.3 : 0)); // i18n-exempt: bank CSV header words, not UI copy
+    score.date.push(dateRate + (has(/交易|消費|日期|日付|利用日|取引日|date/i, h) ? 0.5 : 0) - (has(/入帳|記帳|入金日|計上日|posting|posted/i, h) ? 0.3 : 0)); // i18n-exempt: bank CSV header words, not UI copy
     score.amount.push(numberRate - (dateRate > 0.5 ? 2 : 0) - (filled.length === 0 ? 1 : 0)
       + (has(/金額|支出|提款|amount|出金|debit|withdrawal/i, h) ? 0.5 : 0) - (has(/存入|收入|餘額|balance|残高|入金|credit/i, h) ? 1 : 0)); // i18n-exempt: bank CSV header words, not UI copy
     score.title.push((numberRate < 0.5 && dateRate < 0.5 ? avgLength / 10 : 0)

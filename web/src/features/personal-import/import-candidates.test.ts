@@ -33,6 +33,14 @@ describe('guessMapping', () => {
     const table = tableFrom(parseCsv('Date,Description,Withdrawal,Deposit,Balance\n2026/11/28,Cafe,145,,10000\n2026/11/29,Salary,,50000,60000\n2026/11/30,Bus fare,30,,59970'), 0);
     expect(guessMapping(table.header, table.rows, today, 'TWD')).toEqual({ date: 0, amount: 2, title: 1, income: 3, currency: -1 });
   });
+  it.each([
+    ['利用日,計上日,金額,内容\n2026/11/28,2026/11/30,1200,カフェ\n2026/11/29,2026/12/01,480,書店', { date: 0, amount: 2, title: 3 }],
+    ['計上日,利用日,金額,内容\n2026/11/30,2026/11/28,1200,カフェ\n2026/12/01,2026/11/29,480,書店', { date: 1, amount: 2, title: 3 }],
+    ['計上日,取引日,金額,内容\n2026/11/30,2026/11/28,1200,カフェ\n2026/12/01,2026/11/29,480,書店', { date: 1, amount: 2, title: 3 }],
+  ])('picks the Japanese transaction date over the posting date in either order', (text, columns) => {
+    const table = tableFrom(parseCsv(text), 0);
+    expect(guessMapping(table.header, table.rows, today, 'JPY')).toEqual({ ...columns, income: -1, currency: -1 });
+  });
   it('keys templates by header text and column count', () => {
     expect(templateKey(['a', 'b'])).toBe(templateKey([' a', 'b ']));
     expect(templateKey(['a', 'b'])).not.toBe(templateKey(['a', 'b', '']));

@@ -204,15 +204,15 @@
     "saving": "保存中…",
     "save": "変更を保存",
     "session": "ログイン状態",
-    "buddy": "この端末で Mimiku を表示する",
+    "buddy": "この端末でミミクを表示する",
     "signoutInfo": "この端末で mimic からログアウトします。",
     "signingOut": "ログアウト中…",
     "signout": "ログアウト",
     "expired": "ログインの有効期限が切れました。もう一度ログインしてからお試しください。",
     "service": "サービスが一時的に利用できません。変更内容はミミクが残しておきました。",
     "profileTitle": "プロフィール",
-    "mainCurrency": "メインの通貨",
-    "mainCurrencyHint": "分析ページで合計を換算するときに使います"
+    "mainCurrency": "メイン通貨",
+    "mainCurrencyHint": "分析ページで支出の合計を換算するときに使います。"
   },
   "routeState": {
     "forbidden": {
@@ -403,11 +403,11 @@
   },
   "shared": {
     "entry": {
-      "payerMatched": "支払った人：{name}（メモから）",
-      "payerNotFound": "「{text}」というメンバーがいないため、支払った人をあなたにしました",
-      "payerAmbiguous": "「{text}」に当てはまるメンバーが複数いるため、支払った人をあなたにしました",
-      "tooMany": "一度に記録できるのは 1 件です（このメモは {count} 件）",
-      "refund": "共同の割り勘は支出だけを記録します"
+      "payerMatched": "支払った人：{name}（入力した文章から）",
+      "payerNotFound": "「{text}」に一致するメンバーが見つからなかったため、支払った人を仮にあなたに設定しました。",
+      "payerAmbiguous": "「{text}」に一致するメンバーが複数いるため、支払った人を仮にあなたに設定しました。",
+      "tooMany": "一度に記録できる支出は1件です。この文章には {count} 件あるため、分けて入力してください。",
+      "refund": "割り勘では支出だけを記録できます"
     },
     "reference": {
       "conflict": "この支出はすでに連携済みか、変更されています。割り勘を再読み込みしてから確認してください。",
@@ -698,18 +698,18 @@
       "new": "新機能",
       "textLabel": "文章で記録する",
       "submit": "まとめる",
-      "working": "まとめています。1 分ほどかかることがあります。",
+      "working": "まとめています。数十秒かかることがあります。",
       "filled": "文章をもとに入力しました。確認してから保存してください。",
       "amountUnverified": "金額を確認してください。書かれた金額を合計したものです。元の文章と見比べてください。",
       "dateAssumed": "日付を確認してください。文章に日付がないため、今日の日付にしました。",
       "dateInvalid": "日付を確認してください。文章の日付を読み取れなかったため、今日の日付にしました。",
       "dateFuture": "日付が今日より後です。変更してください。",
       "amountMissing": "金額が見つかりませんでした。入力してください。",
-      "titleMissing": "名前が見つかりませんでした。入力してください。",
-      "duplicateToday": "この宝箱には、今日よく似た支出がすでにあります。",
-      "duplicateOn": "この宝箱には、{date} によく似た支出がすでにあります。",
+      "titleMissing": "支出の名前を読み取れませんでした。入力してください。",
+      "duplicateToday": "この宝箱には、今日の分としてよく似た支出がすでに記録されています。",
+      "duplicateOn": "この宝箱には、{date} 付でよく似た支出がすでに記録されています。",
       "refund": "ここで記録できるのは支出だけです。返金は「支出を取り込む」から処理してください。",
-      "many": "{count} 件にまとめました。確認一覧でチェックしてから、まとめて取り込みます。",
+      "many": "{count} 件の支出を見つけました。確認一覧で内容を確認してから、まとめて取り込んでください。",
       "toReview": "確認一覧へ",
       "unfinished": "この宝箱には、まだ取り込んでいない一覧があります。「確認一覧へ」を押すと、今回の結果に置き換わります。",
       "openUnfinished": "前の一覧を見る"
@@ -718,7 +718,7 @@
   "personalImport": {
     "chestLine": "{chest} · {currency}",
     "title": "支出を取り込む",
-    "intro": "まずファイルを一覧にします。確認するまで宝箱には書き込みません。",
+    "intro": "まず支出を一覧にまとめます。確認するまで宝箱には書き込みません。",
     "back": "マイ宝箱に戻る",
     "archived": "この宝箱はアーカイブ済みのため、支出を取り込めません。",
     "previous": "戻る",
@@ -736,7 +736,7 @@
       "csvIntro": "銀行やクレジットカード、ほかの家計簿アプリから書き出した表が使えます。ファイルはこの端末の中だけで読み込み、アップロードしません。",
       "drop": "CSV をここにドロップ、または",
       "choose": "ファイルを選ぶ",
-      "limits": "5 MB・2,000 行まで。UTF-8、Big5、民国紀年の日付に対応しています。",
+      "limits": "5 MB・2,000 行まで。UTF-8、Big5、台湾の民国暦の日付に対応しています。",
       "tooLarge": "ファイルが 5 MB を超えています。小さなファイルに分けてから取り込んでください。",
       "readFailed": "このファイルを読み込めませんでした。もう一度選んでください。",
       "unreadable": "このファイルの文字を読み取れませんでした。文字コードを選んでもう一度お試しください。",
@@ -752,9 +752,9 @@
       "detected": "読み取り結果",
       "encoding": "文字コード {encoding}",
       "size": "{rows} 行 · {columns} 列",
-      "roc": "日付が民国紀年のため、西暦に換算しました",
+      "roc": "民国暦の日付を西暦に換算しました",
       "western": "日付は西暦です",
-      "yearGuessed": "日付に年がないため、今日にいちばん近い年を使いました",
+      "yearGuessed": "日付に年がないため、今日より後にならない最も近い年を補いました",
       "negative": "マイナスの金額があります：返金とみなし、初期状態では取り込みません",
       "negativeExpense": "ほとんどの金額がマイナスです：マイナスを支出、プラスを返金とみなします",
       "currencyColumn": "通貨の列があります：宝箱の通貨（{currency}）と異なる行は取り込めません",
@@ -771,7 +771,7 @@
       "headerRowOption": "{number} 行目：{text}",
       "required": "日付・金額・名前の列を選んでください。",
       "sameColumns": "日付・金額・名前は別々の列にしてください。",
-      "preview": "最初の 4 行",
+      "preview": "最初の 4 行のプレビュー",
       "role": {
         "date": "日付",
         "amount": "金額",
@@ -811,7 +811,7 @@
       "importing": "取り込み中…（{count} 件）",
       "errors": {
         "offline": "オフラインのため、まだ取り込んでいません。一覧はこの端末に残ります。",
-        "rows": "確認を通らなかった支出があります（日付が今日より後になった、カテゴリがアーカイブされたなど）。一覧を確認してから取り込んでください。",
+        "rows": "入力内容に問題がある支出があります（日付が今日より後、カテゴリがアーカイブ済みなど）。一覧を確認してから取り込んでください。",
         "unconfirmed": "取り込めたか確認できませんでした。一覧は残っています。もう一度「取り込む」を押しても二重には記録されません。",
         "rowsCount": "{count} 件の修正が必要です。赤で示した支出はチェックを外しました。編集してからもう一度取り込んでください。"
       },
@@ -840,7 +840,7 @@
         "date": "日付を読み取れません",
         "futureDate": "日付が今日より後です",
         "amount": "金額がありません",
-        "precision": "小数の桁数が通貨と合いません",
+        "precision": "この通貨で使える小数点以下の桁数を超えています",
         "currency": "宝箱と通貨が違います",
         "title": "名前がありません",
         "refund": "返金・マイナス金額のため、初期状態では取り込みません",
@@ -848,7 +848,7 @@
         "fileDuplicate": "ファイル内の別の行と同じです",
         "existingDuplicate": "宝箱にすでに記録されているかもしれません",
         "truncated": "名前が 200 文字を超えたため短くしました",
-        "rejected": "取り込みの確認を通りませんでした。この行を編集してください",
+        "rejected": "取り込みのチェックに通りませんでした。この支出を編集してください",
         "amountUnverified": "金額を確認してください",
         "dateAssumed": "日付を確認してください",
         "refundOrIncome": "返金または収入のため、初期状態では取り込みません"
@@ -863,23 +863,23 @@
         "amount": "金額（{currency}）",
         "category": "カテゴリ",
         "tags": "タグ",
-        "original": "元の文字"
+        "original": "元のテキスト"
       },
-      "invalidAmount": "通貨の小数桁数に合った正の金額を入力してください。"
+      "invalidAmount": "この通貨で使える小数点以下の桁数以内で、0より大きい金額を入力してください。"
     },
     "done": {
       "title": "{count} 件の支出を取り込みました",
-      "meta": "合計 {total} · 取り込み元「{source}」· {skipped} 件を取り込みませんでした。支出は宝箱の月の一覧に表示されています。",
-      "again": "別のファイルを取り込む",
+      "meta": "合計 {total} · 取り込み元「{source}」· {skipped} 件を取り込みませんでした。支出は宝箱の月別の支出一覧に表示されています。",
+      "again": "別のデータを取り込む",
       "undo": "この取り込みを取り消す",
       "undoArm": "もう一度押すと取り消します",
       "undone": "取り消し済み",
       "undoWarning": "この取り込みの {count} 件の支出がすべて削除されます。あとで変更した支出も含みます。",
       "undoFailed": "取り消せたか確認できませんでした。もう一度押してください。",
-      "undoExpired": "この取り込みは 30 日を過ぎたため、まとめて取り消せません。",
+      "undoExpired": "取り込みから30日が過ぎたため、まとめて取り消せません。",
       "toast": "{count} 件の支出を取り込みました。",
       "undoneToast": "取り込みを取り消し、{count} 件の支出を削除しました。",
-      "viewMonth": "月の一覧を見る"
+      "viewMonth": "月別の支出一覧を見る"
     },
     "history": {
       "title": "取り込み履歴",
@@ -890,7 +890,7 @@
       "empty": "取り込み履歴はまだありません。",
       "summary": "{count} 件 · {total}",
       "undone": "取り消し済み",
-      "remaining": "現在 {count} 件",
+      "remaining": "残っている支出：{count} 件",
       "undo": "まとめて取り消す",
       "undoLabel": "{when} に取り込んだ「{source}」を取り消す"
     },
@@ -903,7 +903,7 @@
       "count": "{count}／{limit} 文字",
       "submit": "一覧にまとめる",
       "working": "まとめています…",
-      "workingNote": "一覧にまとめています。1 分ほどかかることがあります。",
+      "workingNote": "一覧にまとめています。数十秒かかることがあります。",
       "empty": "記録できる支出が見つかりませんでした。買ったものと金額を書いて、もう一度お試しください。"
     },
     "ai": {
@@ -914,10 +914,10 @@
       "suggest": "AI でカテゴリを補う（{count} 件）",
       "suggesting": "AI がカテゴリを補っています…",
       "filled": "AI が {count} 件のカテゴリを補いました。確認してください。",
-      "noneFilled": "AI は合うカテゴリを見つけられませんでした。自分で選んでください。",
+      "noneFilled": "AI は合うカテゴリを見つけられませんでした。手動でカテゴリを選んでください。",
       "errors": {
         "limit": "今日の AI の利用回数を使い切りました。明日また使うか、手動で記録してください。",
-        "unavailable": "AI サービスは今使えません。しばらくしてからもう一度お試しください。"
+        "unavailable": "AI サービスを一時的に利用できません。しばらくしてからもう一度お試しください。"
       }
     }
   },
@@ -1258,9 +1258,9 @@
     "monthLabel": "{year}年{month}月",
     "yearLabel": "{year}年",
     "soFar": {
-      "week": "今週 {days} 日目まで",
-      "month": "今月 {days} 日目まで",
-      "year": "今年 {days} 日目まで"
+      "week": "今週は今日までで {days} 日",
+      "month": "今月は今日までで {days} 日",
+      "year": "今年は今日までで {days} 日"
     },
     "wholePeriod": "全 {days} 日",
     "scope": {
@@ -1272,10 +1272,10 @@
     "currency": "通貨",
     "currencyConverted": "すべて {currency} に換算（概算）",
     "approx": "約 {amount}",
-    "conversionNote": "外貨は各支出日の市場参考レートで換算した参考値です",
+    "conversionNote": "外貨での支出は、支出日の市場参考レートで換算しています。換算額は参考値です。",
     "ratesPending": "一部の為替レートを取得中のため、数字が変わることがあります",
-    "trendUnconverted": "ほかに換算できない {count} 件があります",
-    "unconverted": "ほかに換算できない {count} 件は含めていません",
+    "trendUnconverted": "ほかに換算できない支出が {count} 件あります",
+    "unconverted": "換算できない支出がほかに {count} 件あり、集計には含めていません",
     "ratesUnavailable": "今は為替レートを取得できません。しばらくしてからお試しください",
     "backToOne": "1 つの通貨で見る",
     "spent": {
@@ -1299,7 +1299,7 @@
     "less": "{before}より {amount} 少ない",
     "lessRate": "{before}より {amount}（{rate}）少ない",
     "same": "{before}と同じ",
-    "daily": "1 日の平均",
+    "daily": "1 日平均",
     "count": "記録した件数",
     "countValue": "{count} 件",
     "sourceAmount": "{source} {amount}",
@@ -1315,8 +1315,8 @@
       "month": "直近 6 か月",
       "year": "直近 6 年"
     },
-    "thisWeek": "今週 途中",
-    "trendSoFar": "{label} 途中",
+    "thisWeek": "今週途中",
+    "trendSoFar": "{label}途中",
     "trendSummary": "{title}：{items}",
     "trendItem": "{label} {amount}",
     "places": "よく行く場所",
@@ -1326,10 +1326,10 @@
     "poolsNote": "この期間に共同資金へ入れたお金です。使いみちはみんなで記録するため、上の支出には含めていません。",
     "deduped": "割り勘の支出 {count} 件はマイ宝箱にもリンクされていますが、ここでは 1 回だけ数えています。",
     "summary": {
-      "top": "いちばん多いのは{category}です。",
-      "upDown": "{up}は{before}より{upAmount}多く、{down}は{downAmount}少なめです。",
-      "up": "{up}は{before}より{upAmount}多めです。",
-      "down": "{down}は{before}より{downAmount}少なめです。"
+      "top": "支出がいちばん多いカテゴリは{category}です。",
+      "upDown": "{up}は{before}より{upAmount}多く、{down}は{downAmount}少なくなっています。",
+      "up": "{up}は{before}より{upAmount}多くなっています。",
+      "down": "{down}は{before}より{downAmount}少なくなっています。"
     },
     "previousMark": "線＝{before}",
     "expand": {
@@ -1337,10 +1337,10 @@
       "details": "明細を見る →"
     },
     "days": {
-      "month": "日ごと",
-      "week": "今週の日ごと",
-      "fewer": "少",
-      "more": "多",
+      "month": "日別の支出",
+      "week": "今週の日別支出",
+      "fewer": "少ない",
+      "more": "多い",
       "active": "{elapsed} 日のうち {days} 日に支出",
       "cell": "{date}：{amount}",
       "none": "{date}：支出なし",
@@ -1351,8 +1351,8 @@
       "title": "{category} · {period}",
       "shared": "割り勘",
       "correction": "訂正",
-      "share": "自分の負担 {amount}／合計 {total}",
-      "correctionShare": "自分の負担 {amount}／合計 {total}（元の記録との差額）",
+      "share": "自分の負担額 {amount}／総額 {total}",
+      "correctionShare": "自分の負担額 {amount}／総額 {total}（元の記録との差額）",
       "limit": "新しい順に {count} 件だけ表示しています。",
       "empty": "この期間、このカテゴリの記録はありません。",
       "missing": "この支出が見つかりません。削除された可能性があります。"

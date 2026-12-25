@@ -3301,3 +3301,13 @@
 - `MIMIC_TEST_ACCESS_TOKEN_SECONDS` and `MIMIC_TEST_REFRESH_TOKEN_SECONDS` shorten the tokens for tests; production ignores them.  
 **Decisions:** the token's time is read, not verified, in the proxy; the API still judges it. The full load after signing in is needed because the Next router remembers that a page led to the login page and would go there again. A name that is exactly a member's goes before one that only ends the same.  
 **Known gaps / follow-ups:** public pages (landing, invitation) still show "sign in" once the access cookie is gone, as before. Two Web processes renew separately; that is harmless while refresh tokens are not revoked. Report: `.tmp/fix7/report.md`.
+## 2026-12-25 — Japanese review: 50 strings, Japanese bank CSV dates
+
+**Task:** write the reviewed Japanese strings into `ja.json` (`.tmp/ja/prompt.md`), and make the CSV mapping know the date headers its Japanese note names.  
+**Scope:** `web/src/i18n/messages/ja.json`, `web/src/features/personal-import/import-mapping.ts`, `import-candidates.test.ts`.  
+**What changed:**
+- 50 of the 51 reviewed strings were changed; every placeholder is kept. `zh-TW.json` and `en.json` are as before.
+- 利用日 and 取引日 now count for the date column, 計上日 counts against it, so 利用日 wins in either column order.
+- One Japanese expectation in `analysis-page.test.tsx` follows the new wording.  
+**Decisions:** `personalImport.review.noAmount` was left alone: it already is `—`, the reviewed value; the list's old value had a stray `'` in front.  
+**Known gaps / follow-ups:** the last trend label was shortened after the review to 今週途中 and 12月途中 (the reviewed words took three lines at 320 pixels); it now takes two, but breaks inside 途中. Report: `.tmp/ja/report.md`.
