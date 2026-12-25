@@ -22,10 +22,10 @@ export function dailyAverage(total: string, days: number, currency: string): str
   return (size(exact) >= unit * BigInt(100) ? divide(BigInt(total), BigInt(days) * unit) * unit : exact).toString();
 }
 
-/** Differences are shown in whole units. */
-function wholeUnits(value: bigint, currency: string): bigint {
+/** Differences and converted amounts are shown in whole units. */
+export function wholeUnits(minor: string, currency: string): string {
   const unit = BigInt(10) ** BigInt(currencyDigits(currency));
-  return divide(value, unit) * unit;
+  return (divide(BigInt(minor), unit) * unit).toString();
 }
 
 export interface Comparison { direction: 'more' | 'less' | 'same'; difference: string; rate: string | null }
@@ -33,7 +33,7 @@ export interface Comparison { direction: 'more' | 'less' | 'same'; difference: s
 /** `rate` is null when there is nothing to divide by, or when it would round to 0%. Less than half a unit apart is the same. */
 export function compare(current: string, previous: string, currency: string, locale: EnabledLocale): Comparison {
   const difference = BigInt(current) - BigInt(previous);
-  const shown = size(wholeUnits(difference, currency));
+  const shown = size(BigInt(wholeUnits(difference.toString(), currency)));
   if (shown === zero) return { direction: 'same', difference: '0', rate: null };
   const ratio = BigInt(previous) > zero ? Number(size(difference)) / Number(BigInt(previous)) : 0;
   return { direction: difference > zero ? 'more' : 'less', difference: shown.toString(),

@@ -38,15 +38,16 @@ export function TrendChart({ data, periods, nameOf }: { data: Analysis; periods:
       const parts = stackParts(item.categories.map(part => ({ ...part, amount: BigInt(part.amount_minor) })));
       const total = t('trendItem', { label: periods[index].label, amount: money(item.amount_minor) });
       const top = [...parts].sort(byAmount).slice(0, 3).map(part => t('trendItem', { label: nameOf(part.id), amount: money(part.amount.toString()) }));
+      const left = item.unconverted_count ? [t('trendUnconverted', { count: item.unconverted_count })] : [];
       const share = barShare(item.amount_minor, tallest);
       return <li key={item.start} data-last={index === data.trend.length - 1 || undefined} data-running={periods[index].running || undefined}
         style={{ '--delay': `${entranceDelay(index, data.trend.length)}ms` } as CSSProperties}>
-        <button type="button" aria-label={[total, ...top].join(common('listSeparator'))} {...on(index)}>
+        <button type="button" aria-label={[total, ...top, ...left].join(common('listSeparator'))} {...on(index)}>
           <span className="analysis-column">{BigInt(item.amount_minor) > zero && <span className="analysis-stack" style={{ height: share }}>
             {fitting(parts, share).map(part => <span key={part.id ?? 'other'} style={{ flexGrow: Number(part.amount), background: part.color }} />)}</span>}</span>
           <b>{periods[index].label}</b><span>{shortAmount(item.amount_minor, data.currency, locale)}</span>
         </button>
-        {shown === index && <ChartTip column={index} columns={data.trend.length}><b>{total}</b>{top.map(text => <span key={text}>{text}</span>)}</ChartTip>}
+        {shown === index && <ChartTip column={index} columns={data.trend.length}><b>{total}</b>{[...top, ...left].map(text => <span key={text}>{text}</span>)}</ChartTip>}
       </li>;
     })}</ol>
   </>;

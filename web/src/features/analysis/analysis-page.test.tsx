@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
@@ -6,10 +6,12 @@ import { analysisSchema } from '@/shared/api/analysis-contracts';
 import { IntlTestProvider, render } from '@/test/render-with-intl';
 import { AnalysisPage } from './analysis-page';
 import type { AnalysisParams } from './analysis-params';
+import { rememberedFor } from './currency-memory';
 
 const calls = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => calls }));
-beforeEach(() => { window.localStorage.clear(); Object.values(calls).forEach(call => call.mockReset()); });
+const cookies = vi.fn<(value: string) => void>();
+beforeEach(() => { cookies.mockReset(); vi.spyOn(document, 'cookie', 'set').mockImplementation(cookies); window.localStorage.clear(); Object.values(calls).forEach(call => call.mockReset()); });
 afterEach(cleanup);
 
 const id = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
@@ -73,21 +75,13 @@ it('offers a currency only when there is a choice, and then keeps it', async () 
   expect(query('共同分攤')).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'shared', currency: 'JPY' });
 });
 
-it('returns to the currency picked last, but only where the period has records in it', async () => {
-  const two = (jpy: number) => overview({ currencies: ['JPY', 'TWD'], currency_counts: [{ currency: 'JPY', count: jpy }, { currency: 'TWD', count: 41 }] });
-  show(two(3));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: '幣別' }), 'JPY');
-  expect(window.localStorage.getItem(`mimic.analysis.currency.${id(9)}`)).toBe('JPY');
-  cleanup(); calls.replace.mockReset();
-  show(two(3));
-  expect(calls.replace).toHaveBeenCalledWith('/app/analysis?period=month&scope=all&prefer=JPY', { scroll: false });
-  cleanup(); calls.replace.mockReset();
-  show(two(0));
-  expect(calls.replace).not.toHaveBeenCalled();
+it('keeps the usual currency as a preference in every other address, and shows what the server chose', () => {
+  const usual = (params?: AnalysisParams) => { cleanup(); render(<AnalysisPage data={overview({ currencies: ['JPY', 'TWD'] })} entries={null} params={params ?? { period: 'month', scope: 'all' }} userId={id(9)} remembered="JPY" />); };
+  usual();
   expect(query('週')).toMatchObject({ prefer: 'JPY' });
-  cleanup();
-  show(two(3), null, { period: 'month', scope: 'all', currency: 'TWD' });
-  expect(calls.replace).not.toHaveBeenCalled();
+  usual({ period: 'month', scope: 'all', prefer: 'TWD' });
+  expect(query('週')).toMatchObject({ prefer: 'TWD' });
+  expect(calls.replace).not.toHaveBeenCalled(); expect(calls.refresh).not.toHaveBeenCalled();
 });
 
 it.each([
@@ -233,7 +227,7 @@ it('draws a day per cell, darker with more spending, that the arrow keys walk', 
   expect(document.querySelector('.analysis-days')).toBeNull();
 });
 
-const conversion = (change: Partial<NonNullable<Analysis['conversion']>> = {}): Analysis['conversion'] => ({ approximate: true, main_currency: 'TWD', source: 'BOT', converted_count: 5,
+const conversion = (change: Partial<NonNullable<Analysis['conversion']>> = {}): Analysis['conversion'] => ({ approximate: true, main_currency: 'TWD', source: 'FAWAZ', converted_count: 5, pending_dates: 0,
   unconverted: { count: 0, by_currency: [] }, oldest_rate_date: '2026-12-01', newest_rate_date: '2026-12-23', ...change });
 const mixed = (change: Partial<Analysis> = {}) => overview({ currencies: ['JPY', 'TWD'], currency_counts: [{ currency: 'JPY', count: 3 }, { currency: 'TWD', count: 38 }], conversion: conversion(), ...change });
 const showMain = (data: Analysis, params: AnalysisParams = { period: 'month', scope: 'all' }, entries: AnalysisEntries | null = null) =>
@@ -242,7 +236,7 @@ const showMain = (data: Analysis, params: AnalysisParams = { period: 'month', sc
 it('says that converted amounts are approximate, and what they rest on', async () => {
   showMain(mixed());
   expect(screen.getByTestId('analysis-total')).toHaveTextContent(/^約 \$21,300$/);
-  expect(screen.getByText('外幣依每筆支出當天的臺灣銀行牌告匯率換算，僅供參考')).toBeVisible();
+  expect(screen.getByText('外幣依每筆支出當天的市場參考匯率換算，僅供參考')).toBeVisible();
   expect(screen.queryByTestId('analysis-unconverted')).not.toBeInTheDocument();
   expect(screen.getByTestId('analysis-insight')).toHaveTextContent('花最多的是飲食。飲食比上個月同期（1–23 日）多 $1,000。');
   expect(document.querySelectorAll<HTMLElement>('.analysis-day button')[0]).toHaveAccessibleName('12/1（週二）：約 $100');
@@ -266,7 +260,7 @@ it('says how much was left out, in its own currency', () => {
   expect(screen.getByTestId('analysis-total')).toHaveTextContent('≈ NT$21,300');
 });
 
-it('offers one currency when there are no rates at all, but not for a currency the bank never lists', () => {
+it('offers one currency when there are no rates at all, but not for a currency or a time without any', () => {
   const none = (currency: string) => mixed({ conversion: conversion({ converted_count: 0, oldest_rate_date: null, newest_rate_date: null, unconverted: { count: 3, by_currency: [{ currency, amount: '5000' }] } }) });
   showMain(none('JPY'));
   expect(screen.getByText('現在拿不到匯率，請稍後再試')).toBeVisible();
@@ -274,26 +268,75 @@ it('offers one currency when there are no rates at all, but not for a currency t
   expect(query('改看單一幣別')).toEqual({ period: 'month', anchor: '2026-12-01', scope: 'all', currency: 'TWD' });
   expect(screen.getByRole('combobox', { name: '幣別' })).toHaveValue('CONVERTED');
   cleanup();
-  showMain(none('KWD'));
+  showMain(none('ZWL'));
+  expect(screen.getByTestId('analysis-total')).toBeVisible();
+  cleanup();
+  showMain({ ...none('JPY'), range: { start: '2024-02-01', end: '2024-02-29', days_elapsed: 29, current: false, today: '2026-12-23' } });
   expect(screen.getByTestId('analysis-total')).toBeVisible();
 });
 
-it('remembers converting like a currency, and hides it without a main currency', async () => {
+it('remembers the picked currency in a cookie, for this reader only', async () => {
   const yen = mixed({ conversion: undefined, currency: 'JPY' });
   showMain(yen, { period: 'month', scope: 'all', currency: 'JPY' });
   await userEvent.selectOptions(screen.getByRole('combobox', { name: '幣別' }), 'CONVERTED');
-  expect(window.localStorage.getItem(`mimic.analysis.currency.${id(9)}`)).toBe('CONVERTED');
+  // Its path is /app, where this test is not.
+  expect(cookies).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^mimic\\.analysis\\.currency=${id(9)}\\.CONVERTED; Max-Age=31536000; Path=/app; SameSite=Lax$`)));
   expect(calls.push).toHaveBeenCalledWith('/app/analysis?period=month&anchor=2026-12-01&scope=all&currency=CONVERTED', { scroll: false });
   cleanup();
-  showMain(yen);
-  expect(calls.replace).toHaveBeenCalledWith('/app/analysis?period=month&scope=all&prefer=CONVERTED', { scroll: false });
-  cleanup(); calls.replace.mockReset();
-  showMain(mixed());
-  expect(calls.replace).not.toHaveBeenCalled();
-  cleanup();
   show(yen);
-  expect(calls.replace).not.toHaveBeenCalled();
   expect(screen.queryByRole('option', { name: /換算/ })).not.toBeInTheDocument();
+  expect(rememberedFor(id(9), `${id(9)}.JPY`)).toBe('JPY');
+  for (const [reader, cookie] of [[id(8), `${id(9)}.JPY`], [null, `${id(9)}.JPY`], [id(9), `${id(9)}.yen`], [id(9), id(9)], [id(9), undefined]] as const) expect(rememberedFor(reader, cookie)).toBeNull();
+});
+
+it('moves a currency remembered in localStorage to the cookie, and loads again only when that changes the page', () => {
+  const key = `mimic.analysis.currency.${id(9)}`;
+  const enter = (stored: string, params?: AnalysisParams, remembered: string | null = null) => {
+    cleanup(); calls.refresh.mockReset(); cookies.mockReset(); window.localStorage.setItem(key, stored);
+    render(<AnalysisPage data={mixed()} entries={null} params={params ?? { period: 'month', scope: 'all' }} userId={id(9)} mainCurrency="TWD" remembered={remembered} />);
+    expect(window.localStorage.getItem(key)).toBeNull();
+    return [cookies.mock.calls.length, calls.refresh.mock.calls.length];
+  };
+  expect(enter('JPY')).toEqual([1, 1]);
+  expect(enter('CONVERTED')).toEqual([1, 0]);
+  expect(enter('JPY', { period: 'month', scope: 'all', currency: 'CONVERTED' })).toEqual([1, 0]);
+  expect(enter('JPY', undefined, 'TWD')).toEqual([0, 0]);
+  expect(enter('nonsense')).toEqual([0, 0]);
+});
+
+it('looks again by itself while rates are coming in, three times at most', () => {
+  vi.useFakeTimers();
+  try {
+    const page = (data: Analysis) => <AnalysisPage data={data} entries={null} params={{ period: 'month', scope: 'all' }} userId={id(9)} mainCurrency="TWD" />;
+    const coming = () => mixed({ conversion: conversion({ pending_dates: 7 }) });
+    const { rerender } = render(page(coming()));
+    expect(screen.getByTestId('analysis-pending')).toHaveTextContent('還在取得部分匯率，數字可能再變動');
+    act(() => { vi.advanceTimersByTime(2900); }); expect(calls.refresh).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(200); }); expect(calls.refresh).toHaveBeenCalledTimes(1);
+    for (let look = 0; look < 5; look += 1) { rerender(page(coming())); act(() => { vi.advanceTimersByTime(3100); }); }
+    expect(calls.refresh).toHaveBeenCalledTimes(3);
+    rerender(page(mixed())); expect(screen.queryByTestId('analysis-pending')).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(10_000); }); expect(calls.refresh).toHaveBeenCalledTimes(3);
+  } finally { vi.useRealTimers(); }
+});
+
+it('loads again when a record is changed while the page is open', () => {
+  show();
+  expect(calls.refresh).not.toHaveBeenCalled();
+  act(() => { window.dispatchEvent(new Event('mimic:records-changed')); });
+  expect(calls.refresh).toHaveBeenCalledTimes(1);
+  cleanup(); window.dispatchEvent(new Event('mimic:records-changed'));
+  expect(calls.refresh).toHaveBeenCalledTimes(1);
+});
+
+it('shows converted amounts in whole units, and says which bars leave something out', () => {
+  const data = mixed({ summary: { total: '1364062', personal: '1364062', shared: '0', previous_total: '1364030', count: 5 } });
+  showMain({ ...data, trend: data.trend.map((item, index) => ({ ...item, unconverted_count: index === 1 ? 2 : 0 })) });
+  expect(screen.getByTestId('analysis-total')).toHaveTextContent(/^約 \$13,641$/);
+  expect(screen.getByTestId('analysis-compare')).not.toHaveTextContent('.');
+  expect(document.querySelector('.analysis-page')!.textContent).not.toMatch(/約 [^ ]*\d\.\d/);
+  expect(screen.getByRole('button', { name: /^8月 .*另有 2 筆無法換算$/ })).toBeVisible();
+  expect(screen.getAllByRole('button', { name: /無法換算/ })).toHaveLength(1);
 });
 
 it('lists converted entries in their own currency, with the converted amount beside it', () => {
@@ -301,7 +344,7 @@ it('lists converted entries in their own currency, with the converted amount bes
   showMain(mixed(), { period: 'month', scope: 'all', currency: 'CONVERTED', category: id(1) }, { category: { id: id(1), name: '飲食' }, currency: 'TWD', truncated: false, conversion: conversion(), entries: [
     { ...entry, expense_id: id(5), title: '拉麵', amount_minor: '1000', currency: 'JPY', converted_minor: '20010' },
     { ...entry, expense_id: id(6), title: '便當', amount_minor: '12000', currency: 'TWD', converted_minor: null }] });
-  expect(screen.getByRole('link', { name: /拉麵/ }).textContent).toMatch(/1,000 ≈ \$200\.10$/);
+  expect(screen.getByRole('link', { name: /拉麵/ }).textContent).toMatch(/1,000 ≈ \$200$/);
   expect(screen.getByRole('link', { name: /便當/ })).toHaveTextContent(/便當 \$120$/);
   expect(query('週')).toMatchObject({ prefer: 'CONVERTED' });
 });

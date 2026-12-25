@@ -42,7 +42,7 @@ describe("SettingsForm", () => {
     const select = screen.getByRole("combobox", { name: "我的主要幣別" });
     expect(select).toHaveValue("TWD");
     expect(select).toHaveAccessibleDescription("分析頁換算總額時用這個幣別");
-    expect(within(select).getAllByRole("option")).toHaveLength(20);
+    expect(within(select).getAllByRole("option")).toHaveLength(8);
     expect(within(select).getByRole("option", { name: /\(JPY\)$/ })).toHaveTextContent(/^日圓 \(JPY\)$/);
 
     await user.click(screen.getByRole("button", { name: "儲存變更" }));

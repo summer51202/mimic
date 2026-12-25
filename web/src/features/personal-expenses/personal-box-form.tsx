@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { MONEY_CURRENCIES } from '@/shared/finance/money-currencies';
 import { LedgerIcon } from '@/shared/ui/pixel-notebook';
 import { useState, type FormEvent } from 'react';
 import { appFetch } from '@/shared/api/app-fetch';
@@ -30,7 +31,7 @@ export function PersonalBoxForm({ onCreated }: { onCreated: (space: FinancialSpa
     <p>{t('privacy')}</p>
     <PixelField label={t('name')} required maxLength={100} value={name} onChange={e => setName(e.target.value)} disabled={busy} />
     <label className="pixel-field">{t('currency')}<select value={currency} onChange={e => setCurrency(e.target.value)} disabled={busy} className="pixel-field__input">
-      {['TWD', 'USD', 'JPY', 'EUR', 'HKD', 'CNY', 'KRW', 'KWD'].map(code => <option key={code}>{code}</option>)}
+      {MONEY_CURRENCIES.map(code => <option key={code}>{code}</option>)}
     </select></label>
     {error && <p role="alert">{error}</p>}
     {!online && <p className="ledger-with-icon" role="status"><LedgerIcon name="status-offline" size={32} />{t('offline')}</p>}
