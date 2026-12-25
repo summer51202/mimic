@@ -33,6 +33,11 @@ describe('numbers in a sentence', () => {
     expect(has('拉麵 1200日幣', 1200)).toEqual([true]);
     expect(has('12月20日 拉麵 50 日圓', 20, 50)).toEqual([false, true]);
   });
+  it('does not take 日元 for one either, but keeps the day before 元旦 and 元宵 (fix round 7)', () => {
+    expect([has('午餐 80 日元', 80), has('80日元', 80), has('12月20日 拉麵 50 日元', 20, 50), has('80 日元宵夜', 80)]).toEqual([[true], [true], [false, true], [true]]);
+    expect([has('12 日元旦 聚餐 300', 12, 300), has('1月1日元旦 聚餐 300', 1, 300), has('12日元宵 湯圓 60', 12, 60)]).toEqual([[false, true], [false, true], [false, true]]);
+    expect(has('12 日 拉麵 80', 12, 80)).toEqual([false, true]);
+  });
 });
 
 describe('the currency beside an amount', () => {
@@ -49,6 +54,8 @@ describe('the currency beside an amount', () => {
     ['taxi 350 NTD', 350, 'TWD'], ['ntd350 taxi', 350, 'TWD'], ['taxi NT$350', 350, 'TWD'], ['計程車 350 台幣', 350, 'TWD'],
     ['計程車 350 新台幣', 350, 'TWD'], ['計程車 350 元', 350, 'TWD'], ['計程車350元', 350, 'TWD'],
     ['coffee 5 usd', 5, 'USD'], ['coffee us$5', 5, 'USD'], ['咖啡 5 美元', 5, 'USD'], ['咖啡 5 美金', 5, 'USD'],
+    // Fix round 7.
+    ['80 日元', 80, 'JPY'], ['午餐 80 日元', 80, 'JPY'], ['午餐 3000日圓', 3000, 'JPY'], ['日元 3000 午餐', 3000, 'JPY'], ['80 日元宵夜', 80, 'JPY'],
     ['ticket 18 eur', 18, 'EUR'], ['ticket €18', 18, 'EUR'], ['門票 18 歐元', 18, 'EUR'],
     ['lunch 12000 krw', 12000, 'KRW'], ['lunch ₩12000', 12000, 'KRW'], ['午餐 12000 韓元', 12000, 'KRW'], ['午餐 12000 韓幣', 12000, 'KRW'],
     ['奶茶 25 hkd', 25, 'HKD'], ['奶茶 HK$25', 25, 'HKD'], ['奶茶 25 港幣', 25, 'HKD'], ['車票 30 rmb', 30, 'CNY'], ['車票 30 人民幣', 30, 'CNY'],
@@ -65,6 +72,7 @@ describe('the currency beside an amount', () => {
     expect(['CNY', 'JPY', 'TWD'].map(own => inChest('拉麵 ¥980', 980, own))).toEqual([['CNY'], ['JPY'], ['JPY']]);
     expect(['CNY', 'HKD', 'TWD', 'JPY'].map(own => inChest('拉麵 98元', 98, own))).toEqual([['CNY'], ['HKD'], ['TWD'], ['TWD']]);
     expect(inChest('拉麵 98 円', 98, 'CNY')).toEqual(['JPY']);
+    expect(['TWD', 'CNY'].map(own => inChest('拉麵 98 日元', 98, own))).toEqual([['JPY'], ['JPY']]);
   });
   it('gives a word between two numbers to one of them', () => {
     expect([of('coffee 5 USD 100', 5), of('coffee 5 USD 100', 100)]).toEqual([['USD'], [null]]);
@@ -78,10 +86,10 @@ describe('a title without its currency', () => {
   it.each([
     ['晚餐 美金', '晚餐 50 美金', '晚餐'], ['晚餐美金', '晚餐50美金', '晚餐'], ['USD coffee', 'USD 5 coffee', 'coffee'], ['coffee usd', 'coffee 5 usd', 'coffee'],
     ['Lunch ₩', 'Lunch ₩12000', 'Lunch'], ['NT$ taxi', 'NT$ 350 taxi', 'taxi'], ['計程車 元 台幣', '計程車 30元 台幣', '計程車'], ['便當元', '便當100元', '便當'],
-    ['  拉麵  日圓 ', '拉麵 980 日圓', '拉麵'], ['美金', '50 美金', ''], ['晚餐USD', '晚餐USD50', '晚餐'],
+    ['  拉麵  日圓 ', '拉麵 980 日圓', '拉麵'], ['美金', '50 美金', ''], ['晚餐USD', '晚餐USD50', '晚餐'], ['拉麵 日元', '拉麵 80 日元', '拉麵'],
   ])('%s from "%s"', (title, text, clean) => expect(withoutCurrency(title, text)).toBe(clean));
   it.each([
     ['元宵', '元宵 120'], ['狀元糕', '狀元糕 80'], ['拜狀元', '拜狀元 100'], ['換美金', '換美金 3000'], ['yenta show', 'yenta show 300'], ['Eurostar', 'Eurostar 90'],
-    ['晚餐', '晚餐 50 美金'], ['ＡＢＣ 晚餐', 'ＡＢＣ 晚餐 50'],
+    ['元旦聚餐', '12 日元旦聚餐 300'], ['晚餐', '晚餐 50 美金'], ['ＡＢＣ 晚餐', 'ＡＢＣ 晚餐 50'],
   ])('keeps %s', (title, text) => expect(withoutCurrency(title, text)).toBe(title));
 });

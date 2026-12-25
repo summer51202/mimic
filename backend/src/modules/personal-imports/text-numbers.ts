@@ -16,13 +16,18 @@ const CURRENCY = /^\s*(?:元|円|塊|块|圓|圆|yen)/iu;
 /** Amounts compare as plain decimals: 95, 95.0 and "95" are the same number. */
 export function amountKey(value: number): string { return String(value); }
 
+// Fix round 7: a number before 日圓 or 日元 is money, but 12 日元旦 and 12 日元宵 are days (80 日元宵夜 is money again).
+const YUAN = '元(?!旦|宵(?!夜))';
+const MONTH_DAY = new RegExp(`\\d{1,2}\\s*月(?:\\s*\\d{1,2}(?!\\d)(?!\\s*日(?:[圓圆幣币]|${YUAN}))\\s*[日號号]?)?`, 'gu');
+const DAY = new RegExp(`\\d{1,2}\\s*(?:日(?!${YUAN}|[圓圆幣币])|[號号])`, 'gu');
+
 function withoutDates(text: string): string {
   return text
     .replace(/\d{2,4}[-/.]\d{1,2}[-/.]\d{1,2}/g, ' ')
     .replace(/(?<![\d/])\d{1,2}\/\d{1,2}(?![\d/])/g, ' ')
     // "50 日圓" is an amount, not the 50th.
-    .replace(/\d{1,4}\s*年/g, ' ').replace(/\d{1,2}\s*月(?:\s*\d{1,2}(?!\d)(?!\s*日[圓圆幣币])\s*[日號号]?)?/g, ' ')
-    .replace(/\d{1,2}\s*(?:日(?![圓圆幣币])|[號号])/g, ' ')
+    .replace(/\d{1,4}\s*年/g, ' ').replace(MONTH_DAY, ' ')
+    .replace(DAY, ' ')
     .replace(/\d{1,2}:\d{2}/g, ' ')
     .replace(/7-(?:11|eleven)/gi, ' ');
 }
@@ -94,7 +99,7 @@ export function numbersInText(text: string): Set<string> {
  * used in more than one place: in a chest of one of those currencies they mean its own, otherwise the first one.
  */
 const CURRENCY_WORDS: ReadonlyArray<readonly [string[], string]> = [
-  [['TWD'], '新台幣|新臺幣|台幣|臺幣|TWD|NTD|NT\\$'], [['USD'], '美金|美元|USD|US\\$'], [['JPY'], '日圓|日幣|円|JPY|yen'],
+  [['TWD'], '新台幣|新臺幣|台幣|臺幣|TWD|NTD|NT\\$'], [['USD'], '美金|美元|USD|US\\$'], [['JPY'], '日圓|日元|日幣|円|JPY|yen'],
   [['EUR'], '歐元|EUR|€'], [['CNY'], '人民幣|RMB|CNY'], [['HKD'], '港幣|HKD|HK\\$'], [['KRW'], '韓元|韓幣|KRW|₩'],
   [['JPY', 'CNY'], '¥'], [['TWD', 'CNY', 'HKD'], '元'],
 ];
@@ -102,7 +107,7 @@ const ANY_CURRENCY = CURRENCY_WORDS.map(([, words]) => words).join('|');
 // Before a number 元 is the end of another word (狀元 100). After one it is money, but not in "2 元宵" or "1 元旦".
 const BEFORE_AMOUNT = CURRENCY_WORDS.filter(([, words]) => words !== '元').map(([, words]) => words).join('|');
 // Letters on either side make it another word; "50美金" and "5 塊美金" are both read.
-const CURRENCY_AFTER = new RegExp(`^(?:\\s*k(?![a-z]))?\\s*(?:元|塊|块)?\\s*(${ANY_CURRENCY})(?![a-z])(?<!元(?=[宵旦]))`, 'iu');
+const CURRENCY_AFTER = new RegExp(`^(?:\\s*k(?![a-z]))?\\s*(?:元|塊|块)?\\s*(${ANY_CURRENCY})(?![a-z])(?<!元(?=旦|宵(?!夜)))`, 'iu');
 const CURRENCY_BEFORE = new RegExp(`(?<![a-z])(${BEFORE_AMOUNT})\\s*[:：]?\\s*\\$?\\s*$`, 'iu');
 function currencyCode(word: string, own?: string): string {
   const codes = CURRENCY_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, 'iu').test(word))![0];
