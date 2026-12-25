@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "./errors";
+import { testToken } from "@/test/tokens";
+
+import { ApiError, ApiUnavailableError } from "./errors";
 import { requestToApi } from "./server-api";
 import { authenticatedServerApi } from "./authenticated-server-api";
 import { cookies, headers } from "next/headers";
@@ -12,7 +14,12 @@ vi.mock("next/headers", () => ({
   headers: vi.fn(),
 }));
 
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((path: string) => { throw new Error(`to ${path}`); }),
+}));
+
 vi.mock("./server-api", () => ({
+  postToApi: vi.fn(),
   requestToApi: vi.fn(),
 }));
 
@@ -59,5 +66,28 @@ describe("authenticated server API boundary", () => {
     } satisfies Partial<ApiError>);
 
     expect(requestToApiMock).not.toHaveBeenCalled();
+  });
+
+  const read = (cookieValues: Record<string, string>, pagePath?: string) => {
+    cookiesMock.mockResolvedValueOnce({
+      get: (name: string) => cookieValues[name] ? { name, value: cookieValues[name] } : undefined,
+    } as Awaited<ReturnType<typeof cookies>>);
+    headersMock.mockResolvedValueOnce(new Headers(pagePath ? { "x-mimic-page-path": pagePath } : {}));
+
+    return authenticatedServerApi("/groups", { method: "GET" });
+  };
+
+  it("sends a refused token to be renewed and back to the page", async () => {
+    requestToApiMock.mockRejectedValue(new ApiError(401, "UNAUTHORIZED"));
+    const token = testToken(900, 60);
+
+    await expect(read({ mimic_access: token }, "/app/analysis?period=week")).rejects.toThrow("to /api/auth/refresh?returnTo=%2Fapp%2Fanalysis%3Fperiod%3Dweek");
+    // Without an address, or with a token that is new already, there is nothing to gain.
+    await expect(read({ mimic_access: token })).rejects.toMatchObject({ status: 401 });
+    await expect(read({ mimic_access: testToken(900) }, "/app")).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("is unavailable when only the refresh token is left", async () => {
+    await expect(read({ mimic_refresh: "refresh" }, "/app")).rejects.toBeInstanceOf(ApiUnavailableError);
   });
 });

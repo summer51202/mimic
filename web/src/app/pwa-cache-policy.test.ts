@@ -52,6 +52,13 @@ describe("PWA cache policy", () => {
     );
   });
 
+  it("never caches answers of an ended session: the login page has no cache rule (fix round 7)", () => {
+    const serviceWorker = readProjectFile("src/app/sw.ts");
+
+    expect(serviceWorker).toContain("matcher: isSameOriginPrivateRequest,\n    handler: new NetworkOnly(),");
+    expect(serviceWorker).toContain("const publicPagePattern = /^\\/(?:$|features\\/?$|privacy\\/?$|terms\\/?$|offline\\/?$)/;");
+  });
+
   it("provides an offline navigation fallback without precaching /offline", () => {
     const serviceWorker = readProjectFile("src/app/sw.ts");
 

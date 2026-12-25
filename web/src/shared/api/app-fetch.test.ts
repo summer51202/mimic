@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { goToLogin } from "@/shared/auth/go-to-login";
+
 import { AppClientError, appFetch } from "./app-fetch";
+
+vi.mock("@/shared/auth/go-to-login", () => ({ goToLogin: vi.fn() }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -104,11 +108,42 @@ describe("appFetch", () => {
     }).catch((caught: unknown) => caught);
 
     expect(error).toMatchObject({ code: "SESSION_REQUIRED", status: 401 });
+    expect(goToLogin).toHaveBeenCalledTimes(1);
     expect(
       fetchMock.mock.calls.filter(
         ([input]) => String(input) === "/api/app/groups",
       ),
     ).toHaveLength(1);
+  });
+
+  it("refreshes once for three requests that are refused at the same time", async () => {
+    let good = false;
+    const refresh = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); good = true; return Response.json({ ok: true }); });
+    // One answer comes only after the others have refreshed.
+    const slow = async () => { while (!good) await new Promise((resolve) => setTimeout(resolve, 5)); return Response.json({}, { status: 401 }); };
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (input === "/api/auth/csrf") return Response.json({ token: "csrf" });
+      if (input === "/api/auth/refresh") return refresh();
+      sent.push(input);
+      if (good) return Response.json({ data: input });
+      return input.endsWith("late") ? slow() : Response.json({}, { status: 401 });
+    }));
+
+    const paths = ["/api/app/home", "/api/app/tasks", "/api/app/late"];
+    await expect(Promise.all(paths.map((path) => appFetch(path, { method: "GET" })))).resolves.toEqual(paths.map((data) => ({ data })));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveLength(6);
+  });
+
+  it("stays on the page when the refresh fails for another reason", async () => {
+    vi.mocked(goToLogin).mockClear();
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ token: "csrf-token" }))
+      .mockResolvedValueOnce(Response.json({}, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ error: { code: "UPSTREAM_UNAVAILABLE" } }, { status: 503 })));
+    await expect(appFetch("/api/app/groups", { method: "GET" })).rejects.toMatchObject({ status: 503 });
+    expect(goToLogin).not.toHaveBeenCalled();
   });
 
   it("preserves caller headers while making generated csrf authoritative", async () => {

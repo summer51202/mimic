@@ -52,6 +52,13 @@ describe("authenticated BFF API boundary", () => {
     expect(requestToApiMock).not.toHaveBeenCalled();
   });
 
+  it("is unavailable, not signed out, when the proxy could not renew the session", async () => {
+    await expect(
+      authenticatedApi(new Request("http://localhost/api/app/groups", { headers: { cookie: "mimic_refresh=refresh-secret" } }), "/groups", { method: "GET" }),
+    ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE", status: 503 });
+    expect(requestToApiMock).not.toHaveBeenCalled();
+  });
+
   it("does not log or expose access token values", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);

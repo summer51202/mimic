@@ -4,6 +4,8 @@ import { AppClientError, appFetch } from "@/shared/api/app-fetch";
 
 import { groupErrorKey } from "./group-client-api";
 
+vi.mock("@/shared/auth/go-to-login", () => ({ goToLogin: vi.fn() }));
+
 afterEach(() => {
   vi.restoreAllMocks();
 });

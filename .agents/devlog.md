@@ -3285,3 +3285,19 @@
 - With `docs/design/assets/**/*.json` on LF, none of the 507 files in the manifest changes in a CRLF checkout.  
 **Decisions:** the LF lines come before the `-text` exceptions, because the last match wins and three receipts must keep their CRLF. The test covers the small art only; the desktop eyes have soft grey edges.  
 **Known gaps / follow-ups:** this replaces the two gaps named in the entry above. `build-small.cjs` in the review folder still computes the old offsets and would write them back when run; `look.png` and `notes.md` there show the old ones too.
+
+## 2026-12-25 — Fix round 7: expired sessions renew themselves, name endings, 日元
+
+**Task:** run `.tmp/fix7/prompt.md`: links after 15 minutes ended on the error page; 小明 should find 王小明; 80 日元 is money, not a day.  
+**Scope:** web `src/proxy.ts` (new), `shared/auth/`, `shared/api/`, `app/api/auth/`, `features/auth/auth-form.tsx`; backend `auth/token-lifetimes.ts` (new), `shared-expenses/shared-text-parse.ts`, `personal-imports/text-numbers.ts`; tests, `e2e/expired-session.real-backend.spec.ts` (new), shared sentence spec §3.  
+**What changed:**
+- Only the `/app` layout looked at the session, and a link inside the app keeps the layout and asks for the page alone. The page then read with the old token, got 401 and threw. `proxy.ts` now renews the token before `/app`, `/api/app`, `/api/locale` and `/api/shortcuts` are reached, for the request itself and for the browser.
+- Requests with the same refresh token share one call to the API, also for ten seconds afterwards. `appFetch` refreshes once for requests that are refused together.
+- An ended session leads to `/login?returnTo=…` with the page's own address, also after a reload (it was always `/app`) and from a form; an API that does not answer no longer signs the reader out.
+- The CSRF token stays while it is in use; every request used to replace it.
+- After signing in the page loads in full.
+- A payer's name with two Chinese characters or more also matches the end of a member's name.
+- 日元 is JPY; a number before 日元 or 日圓 is not a day, but 12 日元旦 is.
+- `MIMIC_TEST_ACCESS_TOKEN_SECONDS` and `MIMIC_TEST_REFRESH_TOKEN_SECONDS` shorten the tokens for tests; production ignores them.  
+**Decisions:** the token's time is read, not verified, in the proxy; the API still judges it. The full load after signing in is needed because the Next router remembers that a page led to the login page and would go there again. A name that is exactly a member's goes before one that only ends the same.  
+**Known gaps / follow-ups:** public pages (landing, invitation) still show "sign in" once the access cookie is gone, as before. Two Web processes renew separately; that is harmless while refresh tokens are not revoked. Report: `.tmp/fix7/report.md`.

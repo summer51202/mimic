@@ -15,9 +15,10 @@ it("opens the sentence directly with a session", async () => {
   await expect(GET()).rejects.toThrow(new Error(target));
 });
 
-it("comes back to the sentence after a refresh or a login", async () => {
+it("comes back to the sentence after a login", async () => {
   await expect(GET()).rejects.toThrow(new Error(`/login?returnTo=${encodeURIComponent(target)}`));
   jar.set("mimic_refresh", "refresh");
-  await expect(GET()).rejects.toThrow(new Error(`/api/auth/refresh?returnTo=${encodeURIComponent(target)}`));
+  // The proxy has renewed the session, or will say on the page that the API does not answer.
+  await expect(GET()).rejects.toThrow(new Error(target));
   expect(safeReturnTo(target, "/app")).toBe(target);
 });

@@ -19,6 +19,9 @@ vi.mock("@/shared/api/server-api", () => ({
 
 const postToApiMock = vi.mocked(postToApi);
 
+// Answers are kept for a moment per refresh token, and every test here uses the same one.
+beforeEach(() => (globalThis as { __mimicRenewals?: Map<string, unknown> }).__mimicRenewals?.clear());
+
 describe("GET /api/auth/refresh", () => {
   beforeEach(() => {
     postToApiMock.mockReset();
@@ -57,6 +60,22 @@ describe("GET /api/auth/refresh", () => {
   });
 });
 
+describe("GET /api/auth/refresh without a new session", () => {
+  beforeEach(() => postToApiMock.mockReset());
+
+  it("goes to the login page with the address, and forgets the session only when it is over", async () => {
+    postToApiMock.mockRejectedValueOnce(new ApiError(401, "INVALID_REFRESH_TOKEN"));
+    const over = await GET(refreshRequest("/app/analysis?period=week"));
+    expect(over.headers.get("location")).toBe("http://localhost/login?returnTo=%2Fapp%2Fanalysis%3Fperiod%3Dweek");
+    expect(over.headers.getSetCookie()).toHaveLength(3);
+
+    postToApiMock.mockRejectedValueOnce(new ApiUnavailableError());
+    const down = await GET(refreshRequest("/app/analysis"));
+    expect(down.headers.get("location")).toBe("http://localhost/login?returnTo=%2Fapp%2Fanalysis");
+    expect(down.headers.getSetCookie()).toEqual([]);
+  });
+});
+
 describe("POST /api/auth/refresh", () => {
   beforeEach(() => {
     postToApiMock.mockReset();
@@ -82,9 +101,10 @@ describe("POST /api/auth/refresh", () => {
         expect.stringContaining(
           `${authCookies.refresh}=rotated-refresh-secret`,
         ),
-        expect.stringContaining(`${authCookies.csrf}=`),
       ]),
     );
+    // Other requests may have just read the CSRF token.
+    expect(setCookies).toHaveLength(2);
   });
 
   it("rejects programmatic refresh with invalid CSRF", async () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { goToLogin } from "@/shared/auth/go-to-login";
+
 interface AppErrorBody {
   error?: { code?: string; field?: string; rows?: unknown };
 }
@@ -40,19 +42,14 @@ export async function appFetch<T>(
   options: Omit<RequestInit, "headers"> & { headers?: Record<string, string> },
 ): Promise<T> {
   let csrfToken = await readCsrfToken();
+  const sentAfter = refreshes;
   let response = await sendRequest(path, options, csrfToken);
 
+  // The proxy renews an old session before the request arrives; this is for a token the API refuses all the same.
   if (response.status === 401) {
-    const refreshResponse = await fetch("/api/auth/refresh", {
-      headers: {
-        "content-type": "application/json",
-        "x-csrf-token": csrfToken,
-      },
-      method: "POST",
-    });
-
-    if (!refreshResponse.ok) {
-      throw await responseError(refreshResponse);
+    // Renewed by another request while this one was on its way: only send it again.
+    if (sentAfter === refreshes) {
+      await refreshOnce(csrfToken);
     }
 
     csrfToken = await readCsrfToken();
@@ -72,6 +69,38 @@ export async function appFetch<T>(
   }
 
   return response.json() as Promise<T>;
+}
+
+let refreshes = 0;
+let refreshing: Promise<void> | null = null;
+
+/** Requests that are refused at the same time wait for one refresh. */
+function refreshOnce(csrfToken: string): Promise<void> {
+  refreshing ??= refresh(csrfToken).finally(() => {
+    refreshing = null;
+  });
+
+  return refreshing;
+}
+
+async function refresh(csrfToken: string): Promise<void> {
+  const response = await fetch("/api/auth/refresh", {
+    headers: {
+      "content-type": "application/json",
+      "x-csrf-token": csrfToken,
+    },
+    method: "POST",
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      goToLogin();
+    }
+
+    throw await responseError(response);
+  }
+
+  refreshes += 1;
 }
 
 async function readCsrfToken(): Promise<string> {

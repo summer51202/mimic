@@ -1,16 +1,15 @@
 "use client";
 
-import { useLocale, useTranslations, type Messages } from "next-intl";
+import { useTranslations, type Messages } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { ZodError } from "zod";
 
-import { LOCALE_COOKIE, resolveLocale } from "@/i18n/config";
 import { LanguageSwitch } from "@/shared/i18n/language-switch";
 import { MimikuState, type MimikuSize } from "@/shared/brand/mimiku-state";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelPanel } from "@/shared/ui/pixel-panel";
+import { replacePage } from "@/shared/navigation/replace-page";
 import { safeReturnTo } from "@/shared/navigation/safe-return-to";
 
 import {
@@ -51,9 +50,7 @@ type AuthErrorKey = keyof Messages["auth"]["errors"];
 type ValidationKey = keyof Messages["auth"]["validation"];
 
 export function AuthForm({ mode, returnTo }: AuthFormProps) {
-  const locale = useLocale();
   const t = useTranslations();
-  const router = useRouter();
   const formId = useId();
   const passwordRef = useRef<HTMLInputElement>(null);
   const isSubmittingRef = useRef(false);
@@ -107,15 +104,9 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         throw new AuthSubmissionError(await readAuthErrorCode(response));
       }
 
-      const destination = validatedReturnTo(returnTo);
-      const preference = document.cookie.split(";").map((entry) => entry.trim())
-        .find((entry) => entry.startsWith(`${LOCALE_COOKIE}=`));
-      const persistedLocale = resolveLocale(preference?.slice(LOCALE_COOKIE.length + 1));
-      if (persistedLocale !== locale) {
-        window.location.replace(destination);
-      } else {
-        router.replace(destination);
-      }
+      // Not through the router: after an ended session it still remembers that the page led to the login page. The
+      // account's language may be another one too.
+      replacePage(validatedReturnTo(returnTo));
     } catch (error) {
       setHasAuthError(true);
       clearPassword();

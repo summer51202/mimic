@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { authCookies } from "@/shared/auth/cookies";
 import { isJwtShaped } from "@/shared/auth/jwt-shape";
+import { loginPath } from "@/shared/auth/session-paths";
 
 export type AuthenticatedSession = {
   isAuthenticated: true;
@@ -23,11 +24,11 @@ export async function requireSession(
     return { isAuthenticated: true, user: null };
   }
 
-  const refreshToken = cookieStore.get(authCookies.refresh)?.value;
-
-  if (!refreshToken) {
-    redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+  // The proxy renews an old session first. Only a refresh token left here means that the API could not be reached: the
+  // session may still be good, so the page opens and says that it cannot be read now.
+  if (cookieStore.get(authCookies.refresh)?.value) {
+    return { isAuthenticated: true, user: null };
   }
 
-  redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
+  redirect(loginPath(returnTo));
 }

@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 
-import { ApiError } from "@/shared/api/errors";
-import { postToApi } from "@/shared/api/server-api";
+import { isSessionOver, renewSession } from "@/shared/auth/renew-session";
 import {
-  type AuthPayload,
   authRouteErrorResponse,
   clearSessionCookies,
   csrfRejectedResponse,
   hasValidCsrf,
   readCookie,
-  setAuthSessionCookies,
+  setTokenCookies,
 } from "@/shared/auth/session";
 import { authCookies } from "@/shared/auth/cookies";
+import { loginPath } from "@/shared/auth/session-paths";
 import { safeReturnTo } from "@/shared/navigation/safe-return-to";
 
 const fallbackReturnTo = "/app";
@@ -32,16 +31,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   try {
-    const payload = await postToApi<AuthPayload>("/auth/refresh", {
-      refresh_token: refreshToken,
-    });
+    const payload = await renewSession(refreshToken);
     const response = NextResponse.json({ ok: true });
 
-    setAuthSessionCookies(response, payload);
+    // The CSRF token stays: other requests may be about to send the one they have just read.
+    setTokenCookies(response, payload);
 
     return response;
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) {
+    if (!isSessionOver(error)) {
       return authRouteErrorResponse(error);
     }
 
@@ -61,20 +59,20 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   try {
-    const payload = await postToApi<AuthPayload>("/auth/refresh", {
-      refresh_token: refreshToken,
-    });
+    const payload = await renewSession(refreshToken);
     const response = NextResponse.redirect(
       new URL(readReturnTo(request), request.url),
     );
 
-    setAuthSessionCookies(response, payload);
+    setTokenCookies(response, payload);
 
     return response;
-  } catch {
+  } catch (error) {
     const response = redirectToLogin(request);
 
-    clearSessionCookies(response);
+    if (isSessionOver(error)) {
+      clearSessionCookies(response);
+    }
 
     return response;
   }
@@ -89,10 +87,7 @@ function sessionRequiredResponse(): NextResponse {
 
 function redirectToLogin(request: Request): NextResponse {
   return NextResponse.redirect(
-    new URL(
-      `/login?returnTo=${encodeURIComponent(fallbackReturnTo)}`,
-      request.url,
-    ),
+    new URL(loginPath(readReturnTo(request)), request.url),
   );
 }
 

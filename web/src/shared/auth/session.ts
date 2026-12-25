@@ -93,7 +93,7 @@ export function setCsrfCookie(response: NextResponse, token: string): void {
   response.cookies.set(authCookies.csrf, token, csrfCookieOptions());
 }
 
-export function setAuthSessionCookies(
+export function setTokenCookies(
   response: NextResponse,
   payload: AuthPayload,
 ): void {
@@ -107,6 +107,13 @@ export function setAuthSessionCookies(
     payload.refresh_token,
     authCookieOptions(refreshCookieMaxAgeSeconds),
   );
+}
+
+export function setAuthSessionCookies(
+  response: NextResponse,
+  payload: AuthPayload,
+): void {
+  setTokenCookies(response, payload);
   setCsrfCookie(response, generateCsrfToken());
 }
 

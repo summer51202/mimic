@@ -29,14 +29,15 @@ describe("requireSession", () => {
     vi.mocked(cookies).mockReset();
   });
 
-  it("redirects malformed access tokens with a refresh token to refresh", async () => {
+  it("lets the page open when only the refresh token is left, because the proxy could not reach the API", async () => {
     await mockCookies({
       [authCookies.access]: "not-a-jwt",
       [authCookies.refresh]: "refresh-secret",
     });
 
-    await expect(requireSession()).rejects.toMatchObject({
-      path: "/api/auth/refresh?returnTo=%2Fapp",
+    await expect(requireSession()).resolves.toEqual({
+      isAuthenticated: true,
+      user: null,
     });
   });
 
