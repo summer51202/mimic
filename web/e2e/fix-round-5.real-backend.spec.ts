@@ -30,8 +30,6 @@ test.beforeEach(async ({ context }, info) => {
 test('closing the record dialog clears the address at once, also offline, and it opens again', async ({ page, context }) => {
   await page.goto('/app/tasks');
   await page.getByRole('link', { name: '記一筆支出', exact: true }).click();
-  // The button leads to Home, which leads on to the chest.
-  await page.locator('[data-home-dialogue]').getByRole('link', { name: '記一筆支出', exact: true }).click();
   await page.waitForURL(/\/app\/personal.*quick=1/);
   const dialog = page.getByRole('dialog', { name: '記一筆支出' });
   await expect(dialog).toBeVisible();

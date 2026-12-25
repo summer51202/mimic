@@ -28,6 +28,7 @@ const {
   listGroupPooledSpacesMock,
   listMembersMock,
   notFoundMock,
+  redirectMock,
   refreshMock,
   captureExceptionMock,
   loadHomeMock,
@@ -46,6 +47,9 @@ const {
   notFoundMock: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
+  redirectMock: vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
+  }),
   refreshMock: vi.fn(),
   captureExceptionMock: vi.fn(),
   loadHomeMock: vi.fn(),
@@ -58,6 +62,7 @@ vi.mock("@sentry/nextjs", () => ({ captureException: captureExceptionMock }));
 
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
+  redirect: redirectMock,
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
@@ -219,10 +224,19 @@ describe("authenticated route boundaries", () => {
 
   it("passes the selected group context to the private home projection", async () => {
     listGroupsMock.mockResolvedValue([{ id: "group-1" }]);
-    loadHomeMock.mockResolvedValue({ context: { kind: "GROUP" } });
+    loadHomeMock.mockResolvedValue({ context: { kind: "GROUP" }, cards: [] });
     render(await AppPage({ searchParams: Promise.resolve({ group: "group-1", quick: "1" }) }));
     expect(screen.getByText("home:GROUP:true")).toBeInTheDocument();
     expect(loadHomeMock).toHaveBeenCalledWith("group-1");
+  });
+
+  it("sends quick=1 straight to the only chest, and only then", async () => {
+    const card = (id: string, mode: string) => ({ access: "PARTICIPANT", status: "ACTIVE", id, mode });
+    listGroupsMock.mockResolvedValue([]);
+    loadHomeMock.mockResolvedValue({ context: { kind: "PERSONAL" }, cards: [card("one", "PERSONAL_EXPENSES")] });
+    await expect(AppPage({ searchParams: Promise.resolve({ quick: "1" }) })).rejects.toThrow("NEXT_REDIRECT /app/personal?space=one&quick=1");
+    render(await AppPage({ searchParams: Promise.resolve({}) }));
+    expect(screen.getByText("home:PERSONAL:false")).toBeInTheDocument();
   });
 
   it("wires a home projection outage to recovery", async () => {
