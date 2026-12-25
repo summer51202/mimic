@@ -3311,3 +3311,15 @@
 - One Japanese expectation in `analysis-page.test.tsx` follows the new wording.  
 **Decisions:** `personalImport.review.noAmount` was left alone: it already is `—`, the reviewed value; the list's old value had a stray `'` in front.  
 **Known gaps / follow-ups:** the last trend label was shortened after the review to 今週途中 and 12月途中 (the reviewed words took three lines at 320 pixels); it now takes two, but breaks inside 途中. Report: `.tmp/ja/report.md`.
+
+## 2026-12-25 — Fix round 8: changed buddy art gets a new address
+
+**Task:** run `.tmp/fix8/prompt.md`: a real phone showed the first small Mimiku with the pupils of the second.  
+**Scope:** web `src/app/sw.ts`, `shared/pwa/versioned-asset.ts` (new), `shared/buddy/buddy-art.ts`, `scripts/promote-page-visual-assets.mjs`, `eyes.json` (approved, served) and the manifest; tests, `shared/brand/pixel-ui-overwrites.test.ts` (new), `e2e/buddy-art-versions.real-backend.spec.ts` (new); pixel standard §8.  
+**What changed:**
+- `assets:promote` writes the SHA-256 of every image the buddy draws into `eyes.json`; the addresses carry `?v=` and its first eight digits.
+- The look base is hashed after loading. If it is not the recorded file, the first idle frame is drawn, without added pupils.
+- The service worker does not keep an answer whose content does not match its `?v=`.
+- A test reads the git history and fails when a served PNG changed under its name without a version.  
+**Decisions:** `eyes.json` is compiled into the code, not fetched, so it needs no address of its own; its hashes are the pair check. The look base without pupils has empty eyes, so the idle frame stands in for it. Scene art stays without a version; the desktop buddy's three shared files are therefore kept under two addresses.  
+**Known gaps / follow-ups:** the history test skips itself in a shallow checkout, which CI uses. Edge leaves a canvas that is drawn a little late out of full-page captures (main too); the pixel check compares the buddy in window captures. Report: `.tmp/fix8/report.md`.
