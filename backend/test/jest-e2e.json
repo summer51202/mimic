@@ -35,7 +35,8 @@
     "milestones-migration.e2e-spec.ts",
     "personal-imports.e2e-spec.ts",
     "personal-imports-ai.e2e-spec.ts",
-    "analysis.e2e-spec.ts"
+    "analysis.e2e-spec.ts",
+    "exchange-rates.e2e-spec.ts"
   ],
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

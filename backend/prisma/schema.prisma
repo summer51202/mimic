@@ -123,6 +123,8 @@ model User {
   avatarPromptDismissedAt      DateTime?                      @map("avatar_prompt_dismissed_at") @db.Timestamptz(6)
   /// Phase milestones: true while the user's task count was last seen at >= 1 (QUEST_BOARD_CLEARED edge detection).
   questBoardOpen               Boolean                        @default(false) @map("quest_board_open")
+  /// The currency Analysis converts totals to; one of MONEY_CURRENCIES.
+  mainCurrency                 String                         @default("TWD") @map("main_currency") @db.Char(3)
   locale                       String                         @default("zh-TW") @db.VarChar(20)
   timezone                     String                         @default("Asia/Taipei") @db.VarChar(100)
   status                       UserStatus                     @default(ACTIVE)
@@ -1043,4 +1045,27 @@ model AiUsageDay {
 
   @@id([userId, usageDate])
   @@map("ai_usage_days")
+}
+
+/// Analysis totals in one currency (docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md §2): the days the rate
+/// source was asked for. `open` is false when it had nothing for that day, so an empty day is not asked for again and again.
+model ExchangeRateDay {
+  rateDate  DateTime @id @map("rate_date") @db.Date
+  open      Boolean
+  fetchedAt DateTime @map("fetched_at") @db.Timestamptz(6)
+
+  @@map("exchange_rate_days")
+}
+
+/// One currency on one day: how many TWD one unit is worth.
+model ExchangeRate {
+  rateDate   DateTime @map("rate_date") @db.Date
+  currency   String   @db.Char(3)
+  twdPerUnit Decimal  @map("twd_per_unit") @db.Decimal(24, 12)
+  /// FAWAZ: fawazahmed0/exchange-api.
+  source     String
+  fetchedAt  DateTime @map("fetched_at") @db.Timestamptz(6)
+
+  @@id([rateDate, currency])
+  @@map("exchange_rates")
 }

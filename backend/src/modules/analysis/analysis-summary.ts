@@ -15,6 +15,12 @@ export function currencyCounts(rows: readonly AggregateRow[], start: string, cur
     count: rows.reduce((sum, row) => row.bucket === start && row.currency === currency ? sum + row.count : sum, 0) }));
 }
 
+/** A usual currency is used where the period has records in it, or has none in any currency. */
+export function honoursCurrency(counts: ReturnType<typeof currencyCounts>, currency: string): boolean {
+  const own = counts.find(item => item.currency === currency);
+  return !!own && (own.count > 0 || counts.every(item => item.count === 0));
+}
+
 /** The currency with the most records in this period. A tie goes to the larger number of whole units: there are no exchange rates here. */
 export function defaultCurrency(rows: readonly AggregateRow[], start: string, currencies: readonly string[]): string {
   const totals = new Map<string, number>();

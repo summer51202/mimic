@@ -137,7 +137,7 @@ describe('spending analysis', () => {
     // The days to come are listed as well.
     const now = await overview('period=month&detail=2');
     expect(now.days).toHaveLength(Number(now.range.end.slice(8)));
-    await overview('period=month&detail=1', 0, 400); await entries(`period=month&detail=2&category_id=${food}`, 0, 400);
+    await overview('period=month&detail=1', 0, 400); await entries(`period=month&detail=1&category_id=${food}`, 0, 400);
   });
 
   it('keeps currencies apart and counts archived chests', async () => {

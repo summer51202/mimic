@@ -58,6 +58,7 @@ export class UsersService {
       timezone?: string;
       avatarClass?: AvatarClass;
       avatarPromptDismissed?: true;
+      mainCurrency?: string;
     },
   ) {
     return this.prisma.user.update({
@@ -67,6 +68,7 @@ export class UsersService {
         locale: input.locale,
         timezone: input.timezone,
         avatarClass: input.avatarClass,
+        mainCurrency: input.mainCurrency,
         avatarPromptDismissedAt: input.avatarPromptDismissed ? new Date() : undefined,
       },
     });
