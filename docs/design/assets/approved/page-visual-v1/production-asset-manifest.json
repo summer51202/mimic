@@ -4412,11 +4412,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-idle-small.png",
-          "sha256": "9a7c701bebad42452538fab57917f59e0b9b90cb8aec975b548cd98eb0ac0be6"
+          "sha256": "751c893a7d71b00f85eaf30dba002e53335b3bec9cf6474dcf86387272534e14"
         }
       ],
       "export_method": "copy",
-      "sha256": "9a7c701bebad42452538fab57917f59e0b9b90cb8aec975b548cd98eb0ac0be6",
+      "sha256": "751c893a7d71b00f85eaf30dba002e53335b3bec9cf6474dcf86387272534e14",
       "width": 192,
       "height": 67,
       "frames": 3,
@@ -4437,11 +4437,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-happy-small.png",
-          "sha256": "098800b29d010e1fd8a8aa693bfb42c813bdd413d21042033b85abebcb2badb8"
+          "sha256": "3dea32ce88b801d7b7eb60d07a06db4efcbba25f203a11f94ec2dd3e02190460"
         }
       ],
       "export_method": "copy",
-      "sha256": "098800b29d010e1fd8a8aa693bfb42c813bdd413d21042033b85abebcb2badb8",
+      "sha256": "3dea32ce88b801d7b7eb60d07a06db4efcbba25f203a11f94ec2dd3e02190460",
       "width": 128,
       "height": 67,
       "frames": 2,
@@ -4462,11 +4462,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-concerned-small.png",
-          "sha256": "c924664962671288b995065ef0d8a0e122f757c896a87fd8f62b15bf2865c2a7"
+          "sha256": "c14713f233f90bc99bc60083b3f15a655ff3971dd41ea65e9fdb8df8aae28246"
         }
       ],
       "export_method": "copy",
-      "sha256": "c924664962671288b995065ef0d8a0e122f757c896a87fd8f62b15bf2865c2a7",
+      "sha256": "c14713f233f90bc99bc60083b3f15a655ff3971dd41ea65e9fdb8df8aae28246",
       "width": 64,
       "height": 67,
       "frames": 1,
@@ -4487,11 +4487,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-held-small.png",
-          "sha256": "7a93ebb26f4394029d1eb681aaa13fbc23688a931194f5ab67311b3da9f35962"
+          "sha256": "236548d419b61a9053b436263c25578126266121dd52745b1b0d8de0b5e51bd1"
         }
       ],
       "export_method": "copy",
-      "sha256": "7a93ebb26f4394029d1eb681aaa13fbc23688a931194f5ab67311b3da9f35962",
+      "sha256": "236548d419b61a9053b436263c25578126266121dd52745b1b0d8de0b5e51bd1",
       "width": 64,
       "height": 67,
       "frames": 1,
@@ -4512,11 +4512,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-sleep-small.png",
-          "sha256": "660c3f1b02ea39ee03650a1a467653c14a610f42a0bf50763f5124e2e58f24a6"
+          "sha256": "8cdadf7e3e4fb99735eb41566d23ab16fa1196cdf6ac2fca7f7e69cf036f2069"
         }
       ],
       "export_method": "copy",
-      "sha256": "660c3f1b02ea39ee03650a1a467653c14a610f42a0bf50763f5124e2e58f24a6",
+      "sha256": "8cdadf7e3e4fb99735eb41566d23ab16fa1196cdf6ac2fca7f7e69cf036f2069",
       "width": 64,
       "height": 67,
       "frames": 1,
@@ -4537,11 +4537,11 @@
       "sources": [
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/mimiku-lookbase-small.png",
-          "sha256": "6d4a19aface0a4c43c33c80f24506be805da03000b54b3d90d9903f6677485f0"
+          "sha256": "c47c35022cc39c3389bc30db85ee11041787054db41899a008a6e40aba257a60"
         }
       ],
       "export_method": "copy",
-      "sha256": "6d4a19aface0a4c43c33c80f24506be805da03000b54b3d90d9903f6677485f0",
+      "sha256": "c47c35022cc39c3389bc30db85ee11041787054db41899a008a6e40aba257a60",
       "width": 64,
       "height": 67,
       "frames": 1,
@@ -4566,11 +4566,11 @@
         },
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/eyes.json",
-          "sha256": "a2b0f64b870b0b549bef87e5e59aa15040cb0f0ec463773f2d2f822039d89fad"
+          "sha256": "99bf32122ed4a89720869fe09c2fded3c186223672f4b153219df083b3a154b6"
         }
       ],
       "export_method": "merge-json-keys",
-      "sha256": "eb43816eb503cacdf221d21d6f1bfb42e42ed9fd3770de655269b38dde548101",
+      "sha256": "40e444ae982e343424ae823102b8ff807167bcaec08b49a20618d8549461fc28",
       "width": null,
       "height": null,
       "frames": 0,

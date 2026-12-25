@@ -3264,3 +3264,24 @@
 - A currency left at either end of a title is taken off before the form is filled.  
 **Decisions:** ¥ in a JPY or CNY chest, and 元 in a TWD, CNY or HKD chest, mean the chest's own currency. 元 before a number is not read as money (狀元 100). A Chinese currency word joined to a title stays when the sentence has it joined too (元宵, 換美金). Other contexts are read on the server only for `quick=1`, and only while one chest or none was found.  
 **Known gaps / follow-ups:** 小明 no longer finds the member 王小明 (the new rule asks for no Chinese character on either side). 日元 is not in the table. Report: `.tmp/fix6/report.md`.
+## 2026-12-25 — Mimiku buddy: second small set
+
+**Task:** replace the 64×67 phone art with its second version (`.tmp/buddy/prompt-3.md`); on a real phone the first one did not look like Mimiku.  
+**Scope:** `mimiku-native/buddy/*-small.png`, `eyes.json` and the manifest under `approved/`, the served copies under `web/public/pixel-ui/v1/mimiku/buddy/`, the review folder `2026-12-25-mimiku-buddy-small`, `.gitattributes`, `web/src/shared/buddy/*.test.*`.  
+**What changed:**
+- Six images and the `small` half of `eyes.json` were promoted again with `--phase-mimiku-buddy`; the images are byte copies of the review files. The first version stays in the review folder as `*-v1.png`.
+- JSON under `web/public/pixel-ui/` is always checked out with LF.
+- The buddy tests read pupils and eye centers from `eyes.json`, and check that the pupils stay inside the eye in all nine directions.  
+**Decisions:** no change to behavior or places.  
+**Known gaps / follow-ups:** looking up-left, the left pupil touches the dark eye frame and seems to vanish; that needs a change to the art's offsets. The asset gate also hashes JSON under `docs/design/assets/`, which a checkout with CRLF still changes. Report: `.tmp/buddy/report.md`.
+
+## 2026-12-25 — Mimiku buddy: pupils keep clear of the eye frame
+
+**Task:** new `small` offsets for the pupils, a test for them, and LF for the JSON under `docs/design/assets/`.  
+**Scope:** `eyes.json` (review, approved, served) and the manifest, `.gitattributes`, `web/src/shared/buddy/mimiku-buddy.test.tsx`.  
+**What changed:**
+- Four diagonal looks (three of the left eye, one of the right) go one pixel less far, so no pupil touches the dark eye frame. The ranges are as before.
+- A test reads `lookbase-small.png` and requires eye white under and on all four sides of the pupils in every direction.
+- With `docs/design/assets/**/*.json` on LF, none of the 507 files in the manifest changes in a CRLF checkout.  
+**Decisions:** the LF lines come before the `-text` exceptions, because the last match wins and three receipts must keep their CRLF. The test covers the small art only; the desktop eyes have soft grey edges.  
+**Known gaps / follow-ups:** this replaces the two gaps named in the entry above. `build-small.cjs` in the review folder still computes the old offsets and would write them back when run; `look.png` and `notes.md` there show the old ones too.

@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { eyesOf } from "./buddy-art";
 import {
   buddyClearance, createBuddy, lookNames, nextBuddyTime, stepBuddy, viewBuddy,
   type BuddyEvent, type BuddyLayout, type BuddyPlace, type Point,
 } from "./buddy-state";
 
 const phone: BuddyLayout = {
-  width: 390, height: 844, size: { width: 64, height: 67 }, eyes: { x: 35, y: 14 },
+  width: 390, height: 844, size: { width: 64, height: 67 }, eyes: eyesOf("small"),
   x: { left: 8, right: 318 }, top: 72, bottom: { left: 693, right: 633 }, menu: false,
 };
 const desktop: BuddyLayout = {
-  width: 1280, height: 800, size: { width: 118, height: 123 }, eyes: { x: 64, y: 24 },
+  width: 1280, height: 800, size: { width: 118, height: 123 }, eyes: eyesOf("desktop"),
   x: { left: 61, right: 1154 }, top: 72, bottom: { left: 661, right: 593 }, menu: true,
 };
 

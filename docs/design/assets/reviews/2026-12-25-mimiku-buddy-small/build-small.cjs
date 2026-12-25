@@ -54,6 +54,26 @@ function nearest(r,g,b){
   }
   return result
 }
+// Integrate source pixel coverage in premultiplied RGBA.
+function area(src){
+  const out=make(), sx=src.width/64,sy=src.height/67
+  each(out,(x,y)=>{
+    const sum=[0,0,0]
+    let weight=0
+    for(let j=Math.floor(y*sy);j<(y+1)*sy;j++)for(let i=Math.floor(x*sx);i<(x+1)*sx;i++){
+      const c=get(src,i,j)
+      const a=(c&255)*(Math.min(i+1,(x+1)*sx)-Math.max(i,x*sx))*
+        (Math.min(j+1,(y+1)*sy)-Math.max(j,y*sy))
+      weight+=a
+      rgb(c).forEach((v,k)=>sum[k]+=a*v)
+    }
+    if(weight>0)put(out,x,y,sum.reduce((n,v)=>256*n+Math.round(v/weight),0)*256+Math.round(weight/(sx*sy)))
+  })
+  return out
+}
+const ref=area(phone), large=area(asset('scenes/home/actors/mimiku-desktop'))
+save('ref-area-from96',ref)
+save('ref-area-from118',large)
 const ink=nearest(9,8,30),dark=nearest(79,37,30),brown=nearest(125,61,32),
   oak=nearest(173,98,43),light=nearest(209,139,66),glint=nearest(255,239,146),
   gold=nearest(255,194,16),amber=nearest(202,118,12),white=nearest(255,255,255),
@@ -78,112 +98,89 @@ function poly(c,...p){
   }
   line(c,...p,p[0],p[1])
 }
-function oval(c,x,y,w,h){
-  for(let i=-w;i<=w;i++)for(let j=-h;j<=h;j++)
-    if((i/(w+.35))**2+(j/(h+.35))**2<=1)px(x+i,y+j,c)
-}
 function rect(c,x,y,w,h){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c)}
-// Native 64-column drawing. Feet, carcass and recessed side panel.
-for(const [x,y] of [[6,59],[16,62],[51,59]]){
-  rect(dark,x,y,6,4);rect(brown,x+2,y,3,4);line(oak,x+4,y,x+4,y+2)
-}
-poly(ink,1,23,57,14,55,58,18,63,4,57,4,35)
-poly(brown,4,37,17,43,17,61,5,56)
-poly(ink,6,41,15,45,15,58,6,54)
-poly(dark,7,43,14,46,14,56,7,53)
-for(let y=45;y<=52;y+=3){line(brown,8,y,13,y+3);line(ink,9,y+1,11,y+2)}
-poly(gold,18,43,55,39,55,58,18,62)
-line(glint,18,43,18,61,54,57)
-poly(ink,21,46,52,42,52,56,21,59)
-poly(oak,22,47,51,43,51,55,22,58)
-for(const [x,y,n] of [[23,50,9],[25,53,7],[22,56,10],[30,57,12],[39,55,10],[24,48,4]]){
-  line(brown,x,y,x+n,y-1);line(light,x+1,y+1,x+n-2,y)
-}
-for(const [x,y] of [[19,45],[19,59],[53,57],[8,41],[13,57]]){
-  px(x,y,dark);px(x,y-1,glint)
-}
-poly(ink,33,43,40,43,40,53,34,53)
-rect(amber,35,45,4,7);line(gold,36,46,36,51,38,51)
-// Mouth, gums and individually spaced teeth.
-poly(pink,3,35,16,40,37,39,36,41,17,42)
-poly(brown,3,34,18,41,37,40,36,42,17,43,4,37)
-poly(pink,13,25,54,18,52,21,16,28)
-for(const [x,y,h] of [[9,30,2],[13,27,3],[19,26,4],[24,26,4],[29,25,4],[35,24,5],[41,23,4],[46,22,3],[52,20,3],[11,36,-2],[16,38,-3],[21,40,-4],[26,40,-2],[31,39,-3]]){
-  const d=Math.sign(h)
-  for(let j=0;j<Math.abs(h);j++){
-    px(x,y+j*d,ivory);px(x+1,y+j*d,j===0?shade:ivory)
-    if(j<Math.abs(h)-1)px(x-1,y+j*d,shade)
-  }
-}
-// Rounded lid, bands, keyhole, wood grain.
-poly(oak,1,16,5,10,50,3,55,5,59,17,40,22,18,25,3,32)
-poly(ink,1,15,4,11,8,10,12,12,17,25,3,33)
-poly(brown,1,16,4,12,8,11,11,14,15,24,3,31)
-poly(dark,3,17,6,13,9,14,13,23,4,29)
-for(let i=0;i<3;i++)line(brown,4,19+i*4,8+i,16+i*3)
-line(ink,4,27,12,22)
-for(const p of [[14,12,20,11,24,10],[18,22,25,21],[24,8,29,8],[30,11,33,10],[38,8,46,6],[42,18,50,16],[52,8,53,10]])line(brown,...p)
-for(const p of [[16,13,19,12],[26,9,29,9],[41,9,47,8],[28,21,32,20]])line(light,...p)
-for(const [x,y,h] of [[8,10,15],[30,6,16],[49,3,14]]){
-  for(const [c,w] of [[ink,5],[gold,3],[glint,1]]){
-    for(let i=0;i<=w;i++)line(c,x+i,y,x+3+i,y+3,x+6+i,y+h)
-  }
-  px(x+5,y+5,brown);px(x+5,y+4,glint)
-}
-line(ink,16,26,36,24,59,18)
-line(gold,15,25,36,23,58,17)
-line(glint,16,24,36,22,58,16)
-rect(ink,35,19,7,6);rect(gold,36,20,5,4);line(glint,36,20,39,20)
-rect(ink,38,21,2,2);px(38,23,ink)
-// Coin bevel and tongue beneath its left edge.
-poly(wine,30,35,34,33,39,34,42,40,35,40,33,37)
-line(red,31,35,34,34,37,35,36,39,34,37,34,35);line(pink,32,35,34,35)
-oval(ink,49,38,14,13);oval(amber,49,38,13,12)
-for(let x=39;x<=59;x+=3)line(dark,x,46,x,49-Math.round((x-49)**2/25))
-oval(ink,49,36,14,12);oval(gold,49,36,13,11)
-oval(glint,49,36,12,10);oval(amber,49,36,11,9);oval(gold,49,36,10,9)
-line(glint,40,39,49,29);line(glint,42,41,52,31);line(glint,46,44,58,32)
-poly(wine,42,33,44,31,47,31,49,33,52,30,55,30,57,32,57,35,51,42,43,37)
-poly(red,43,34,45,32,47,32,49,34,53,31,55,31,56,33,56,35,51,40,44,36)
-line(pink,44,34,45,33,46,33);px(54,32,ivory)
-// One-pixel external contour, with a continuous four-connected edge.
-line(ink,5,9,9,9);line(brown,5,10,7,10)
-line(ink,60,16,60,18);line(ink,2,30,2,34);line(ink,3,33,3,34)
-for(let x=18;x<=35;x++)px(x,43-Math.floor((x-18)/10),ink)
-const body=copy(canvas)
-each(body,(x,y,c)=>{
-  if(c&&c!==ink)for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])
-    if(!get(body,x+i,y+j)&&x+i>=0&&x+i<64&&y+j<67)px(x+i,y+j,ink)
+// Keep the reference perspective. Increase local contrast before matching
+// actual phone colors, then ink the silhouette and edit individual details.
+each(ref,(x,y,c)=>{
+  if(y<2||(c&255)<128)return
+  const around=[[1,0],[-1,0],[0,1],[0,-1]].map(([u,v])=>get(ref,x+u,y+v))
+  const edge=y===2||around.some(v=>(v&255)<128)
+  const sharp=rgb(c).map((v,i)=>v+.45*(v-around.reduce((a,t)=>a+rgb(t)[i],0)/4))
+  px(x,y,edge?ink:nearest(...sharp))
 })
-const sockets=[[20,13,10,8],[43,10,8,6]]
+// Arched side panel, curved rails and lock.
+line(ink,3,25,2,16,3,13,5,12,7,12,9,15,11,23,4,29,3,25)
+for(let j=0;j<3;j++)line(brown,4,18+3*j,7+j,15+3*j)
+line(ink,8,9,12,13,15,23,16,24,35,21)
+line(ink,15,23,4,32)
+line(ink,38,12,39,17,39,18)
+line(ink,41,21,59,16)
+rect(ink,35,18,6,5);rect(gold,36,19,4,3);line(glint,36,19,38,19)
+line(ink,38,20,38,21);px(37,20,ink)
+// Two staggered rows of tapered enamel teeth, no added tongue.
+poly(ink,6,32,16,25,34,23,40,23,36,31,34,39,20,39,12,37,6,34)
+line(brown,16,25,34,23,40,23);line(nearest(225,145,100),17,25,34,23)
+line(brown,7,35,19,40,33,40);line(nearest(225,145,100),12,37,20,40,33,40)
+for(const [x,y,h,w] of [[10,30,2,2],[14,28,3,2],[20,26,4,3],[25,26,4,3],
+  [31,25,5,3],[37,24,5,4],[43,23,4,3],[48,21,4,3],[54,20,3,3],
+  [12,36,-3,2],[16,38,-3,3],[21,39,-5,3],[26,39,-3,2],[31,39,-4,3]]){
+  const dir=Math.sign(h)
+  for(let j=0;j<Math.abs(h);j++){
+    const tip=j===Math.abs(h)-1
+    if(!tip)rect(shade,x-1,y+j*dir,w,1)
+    if(j===Math.abs(h)-2 && w>=3)px(x-1,y+j*dir,ink)
+    rect(ivory,x,y+j*dir,tip?1:Math.min(w-1,Math.abs(h)-j),1)
+  }
+}
+// Coin rim, heart notch, slanted foot grain.
+line(ink,36,35,36,40,38,44,42,48,48,50,54,49,59,46)
+line(wine,43,35,43,33,45,31,47,31,50,33,53,30,55,30,57,32,57,35,52,41,44,36,43,35)
+line(pink,44,34,45,33,46,33);px(55,32,ivory)
+line(brown,7,59,8,62);line(oak,20,64,19,65);line(oak,53,60,55,62)
+line(ink,16,64,16,66,23,66,23,64)
+// Separate brow fill from the lid grain for the two expressive poses.
+poly(oak,17,8,20,6,25,6,25,8,18,10)
+line(light,20,10,24,9)
+line(oak,41,4,48,4);line(oak,41,5,48,5);line(oak,42,6,49,6);line(light,43,7,46,6)
+const brows=[[18,9,22,6],[43,6,45,5,47,6]]
+for(const p of brows)line(nearest(54,25,23),...p)
+const sockets=[[20,11,9,9],[42,8,7,7]]
 function eye([x,y,w,h],fill,expand=0){
-  for(let j=-1-expand;j<=h;j++)for(let i=-1-expand;i<=w+expand;i++){
-    const d=Math.min(i+1+expand,w+expand-i)+Math.min(j+1+expand,h-j)
-    if(d<2)continue
-    px(x+i,y+j,d<4||i< -expand||i>=w+expand||j< -expand||j>=h?ink:fill)
+  const r=(w-1)/2,cx=x+r,cy=y+r
+  for(let j=-r-1-expand;j<=r+1+expand;j++)for(let i=-r-1-expand;i<=r+1+expand;i++){
+    const d=Math.hypot(i,j)
+    if(d<r+1.45+expand)px(cx+i,cy+j,d<r+.45+expand?fill:ink)
   }
 }
 sockets.forEach(s=>eye(s,white))
+// Ivory reflected light along the lower rim, clear of all pupil paths.
+for(const [x,y,w,h] of sockets){
+  const r=(w-1)/2
+  for(let i=-r;i<=r;i++){
+    const j=Math.floor(Math.sqrt((r+.45)**2-i*i))
+    if(j>=2)px(x+r+i,y+r+j,ivory)
+  }
+}
 const blank=copy(canvas)
 const code=c=>'#'+c.toString(16).padStart(8,'0')
 const eyes=sockets.map(([x,y,w,h],k)=>{
-  const origin=[x+w/2-1,y+h/2-1]
-  const pixels=[[ink,ink],[ink,ink]].map(row=>row.map(c=>code(c).slice(0,7)))
+  const origin=[x+Math.floor(w/2)-1,y+Math.floor(h/2)-1]
+  const pixels=[[ink,k?ink:ivory],[ink,ink]].map(row=>row.map(c=>code(c).slice(0,7)))
   function fits(dx,dy){
     for(let i=0;i<2;i++)for(let j=0;j<2;j++)
-      for(const [u,v] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])
-        if(get(blank,origin[0]+dx+i+u,origin[1]+dy+j+v)!==white)return false
+      for(const [u,v] of dx&&dy?[[0,0]]:[[0,0],[1,0],[-1,0],[0,1],[0,-1]])
+        if(Math.hypot(origin[0]+dx+i+u-x-(w-1)/2,origin[1]+dy+j+v-y-(h-1)/2)>=(w-1)/2+.45)return false
     return true
   }
   const offsets=[]
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
     let n=0
-    if(i||j){while(fits((n+1)*i,(n+1)*j))n++;assert(n>=1)}
+    if(i||j){while((!i||!j||n<(k?1:2))&&fits((n+1)*i,(n+1)*j))n++;assert(n>=1)}
     offsets.push([n*i,n*j])
   }
   return {bounds:[x,y,x+w-1,y+h-1],center:[x+(w-1)/2,y+(h-1)/2],origin,
     range:{left:-offsets[3][0],right:offsets[5][0],up:-offsets[1][1],down:offsets[7][1]},
-    offsets,pupil:{x:origin[0]+2,y:origin[1],width:2,height:2,color:pixels[0][0],pixels},highlight:null}
+    offsets,pupil:{x:origin[0]+(k?2:3),y:origin[1],width:2,height:2,color:pixels[0][0],pixels},highlight:k?null:{x:origin[0]+4,y:origin[1],color:pixels[0][1]}}
 })
 const metadata={small:{eyes,heldPupil:{width:1,height:1}}}
 write('eyes.json',JSON.stringify(metadata,null,2)+'\n')
@@ -192,18 +189,18 @@ function gaze(a,info,index){
   for(const {origin,pupil,offsets} of info.eyes){
     const [x,y]=index===undefined?[pupil.x,pupil.y]:origin.map((v,i)=>v+offsets[index][i])
     pupil.pixels.forEach((row,j)=>row.forEach((p,i)=>{
-      assert.equal(get(a,x+i,y+j),white)
+      assert([white,ivory].includes(get(a,x+i,y+j)))
       put(result,x+i,y+j,parseInt(p.slice(1)+'ff',16))
     }))
   }
   return result
 }
 const base=copy(blank)
-for(const {pupil:p} of eyes)for(let i=0;i<2;i++)for(let j=0;j<2;j++)put(base,p.x+i,p.y+j,ink)
+for(const {pupil:p} of eyes)for(let i=0;i<2;i++)for(let j=0;j<2;j++)put(base,p.x+i,p.y+j,parseInt(p.pixels[j][i].slice(1)+'ff',16))
 function face(state){
   canvas=copy(base)
   sockets.forEach((s,k)=>{
-    const [x,y,w,h]=s,c=x+w/2,b=y+h/2
+    const [x,y,w,h]=s,c=x+(w-1)/2,b=y+(h-1)/2
     if(state==='blink'||state==='sleep'){
       eye(s,oak)
       for(let i=1;i<w-1;i++){
@@ -217,16 +214,16 @@ function face(state){
         rect(ink,x+i,b+1-Math.min(d-1,2),1,2)
       }
     }else if(state==='held'){
-      eye(s,white,1);px(c,b-2,ink)
-      line(ink,x-1,y-3,c-2,y-5,x+w-2,y-4);line(brown,x,y-3,c-2,y-4,x+w-2,y-3)
+      line(oak,...brows[k]);eye(s,white,1);px(c,b-2,ink)
+      line(nearest(54,25,23),...(k?[42,4,44,3,47,4]:[18,7,21,5,24,6]))
     }else if(state==='concerned'){
-      eye(s,white);rect(ink,c+(k?-2:0),b,2,2)
+      line(oak,...brows[k]);eye(s,white);rect(ink,c+(k?-2:0),b,2,2)
       const start=k?x:x+w-1,end=k?x+w-1:x
       line(ink,start,y-2,c,y+1,end,y+2)
       line(brown,start,y-3,c,y,end,y+1)
     }
   })
-  if(state==='held'){line(ink,26,4,24,2);line(ink,30,3,31,1)}
+  if(state==='held'){line(ink,24,3,22,1);line(ink,27,2,27,1)}
   if(state==='concerned'){
     poly(ink,59,9,61,6,62,6,63,8,62,9);line(white,61,8,62,7)
     poly(ink,60,11,62,11,63,13,62,14);px(62,12,ivory)
@@ -268,7 +265,7 @@ assert.equal(components(base).length,1)
 assert.deepEqual(extents(base),[0,2,63,66])
 const baseColors=palette(base)
 const report=[]
-const eyesMask=[[20,13,29,20],[43,10,50,15]]
+const eyesMask=[[20,11,28,19],[42,8,48,14]]
 function check(name,a,masks,bottom=66){
   assert.deepEqual([a.width,a.height],[64,67])
   let count=0
@@ -296,8 +293,8 @@ for(const [name,n] of [['idle',3],['happy',2]]){
     }else check('happy '+(i+1),b,i?[[0,1,63,66]]:eyesMask,66-i)
   }
 }
-check('held',held,[[18,8,31,21],[41,5,52,16],[24,1,31,4]])
-check('concerned',concerned,[[20,10,29,20],[43,7,50,15],[59,6,63,14]])
+check('held',held,[[18,5,31,21],[40,3,52,16],[22,1,27,3]])
+check('concerned',concerned,[[18,6,29,20],[42,4,50,15],[59,6,63,14]])
 check('sleep',sleep,eyesMask)
 check('lookbase',blank,eyes.map(({pupil:p})=>[p.x,p.y,p.x+1,p.y+1]))
 const info=JSON.parse(fs.readFileSync(file('eyes.json'))).small
@@ -398,9 +395,52 @@ assert.equal(base.width,64)
 assert.equal(base.height,67)
 assert.equal(new Set(views.map(a=>a.data.toString('hex'))).size,9)
 assert(hop.data.subarray(0,66*256).equals(happy.data.subarray(256)))
-const notes=`# Mimiku 手機小號 64×67
+
+const first=read(file('mimiku-small-base-v1'))
+function iou(a,b){
+  let union=0,shared=0
+  each(a,(x,y,c)=>{
+    const m=(c&255)>=128,n=(get(b,x,y)&255)>=128
+    if(m||n)union++
+    if(m&&n)shared++
+  })
+  return shared/union
+}
+const scores=[ref,large].map(a=>iou(base,a))
+assert(scores.every(v=>v>=.92))
+const regions={eyes:[[19,10,29,20],[41,7,49,15]],brows:[[17,5,23,9],[42,4,48,6]]}
+function difference(a,boxes){
+  let total=0,count=0
+  for(const [l,t,r,b] of boxes)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+    const target=rgb(get(ref,x,y))
+    total+=Math.hypot(...rgb(get(a,x,y)).map((v,i)=>v-target[i]))
+    count++
+  }
+  return (total/count).toFixed(2)
+}
+const values=[regions.eyes,regions.brows,[...regions.eyes,...regions.brows]].map(boxes=>[first,base].map(a=>difference(a,boxes)))
+console.log('IoU 96/118',scores,'Mean RGB distance v1/v2 eyes, brows, combined',values)
+function lineup(name,frames,h){
+  const gap=12, widths=frames.map(a=>Math.round(h*a.width/a.height))
+  const out=make(widths.reduce((s,w)=>s+w+gap,gap),h+2*gap)
+  out.data.fill(Buffer.from([250,242,226,255]))
+  let left=gap
+  frames.forEach((a,i)=>{
+    const scaled=make(widths[i],h)
+    each(scaled,(x,y)=>put(scaled,x,y,get(a,Math.floor((x+.5)*a.width/scaled.width),Math.floor((y+.5)*a.height/h))))
+    paste(out,scaled,left,gap)
+    left+=gap+widths[i]
+  })
+  save(name,out)
+}
+lineup('compare-v2',[ref,first,base,phone],335)
+lineup('phone-3x',[base,first],201)
+const notes=`# Mimiku 手機小號 v2 64×67
 
 ## 審閱方式
+
+- compare-v2.png 由左至右為 96 面積參考、v1、v2、原 96，最近鄰統一高度 335 px，按腳底排齊。
+- phone-3x.png 左 v2、右 v1。各為 192×201。第一版根目錄的 10 張 PNG 已留存為 *-v1.png。
 
 - compare.png 上方 1×、下方 4×。各組從上到下為 64、96、118，從左到右為 idle、眨眼、開心第一格、擔心、被抓起、睡覺，腳底排齊。
 - look.png 上方 1×、下方 6×。每組中央正視，其餘八格按視線方向排列。
@@ -409,12 +449,24 @@ const notes=`# Mimiku 手機小號 64×67
 
 ## 原生畫法與取捨
 
-- small-base 直接在 64×67 網格逐列畫箱體、金邊、鎖、牙齒、舌尖、腳與愛心金幣，未用 ImageGen 或全圖縮放。木紋減少為幾條斜向明暗線。愛心外框 (42,30)–(57,42)。輪廓用一格深色，箱蓋及嘴部暗色交會處連成一片。左右邊界 x=0、63，中心 31.5。頂部留兩列，腳底 y=66。共 ${baseColors.size} 個不透明色，依 2:3:1 加權平方距離取自 96 actor。
+- small-base 以 96 actor 的預乘 alpha 面積平均為底，118 另作核對。依原圖保留斜側板、弧頂、木腳、暗亮金邊與木紋，局部提高對比，再用 2:3:1 加權 RGB 配對 96 actor 色票（共 ${baseColors.size} 色）。手工修一格外緣、左拱板、鎖、心形與上 9 下 5 顆尖牙，沒有另畫舌頭。左斜眉與右彎眉各五格。眼白 9×9 與 7×7，圓角、一格眼框，下緣帶象牙色。頂部留兩列，腳底 y=66。
 - idle 1 為基準圖。第 2 格依原版箱蓋動作將上蓋中央與眼睛上提 1 格，金幣和腳不動。第 3 格眼眶內填棕色，眼皮畫平線。三格都檢查前景四連通。
 - happy 1 在眼白裡畫上拱笑眼。已驗證兩尺寸 adventure-complete 前兩格重疊區的 RGBA 完全相同，差別是整體上移 2 格。小號第 2 格上移 1 格，所以腳底是 y=65，還原位移後與前格一致。
 - concerned 內眉挑起，右側兩滴汗用現有白色與牙色。held 擴大兩眼，眉毛上移，瞳孔縮為 1×1，兩條短線留出頂邊。
-- sleep 沿用眨眼棕色眼皮，兩端翹起、中央比平線低一格。只動眼眶，不加眉毛或符號。
-- lookbase 僅移除兩組 2×2 瞳孔。eyes.json 只含 small，以畫面左右排序。左眼白 10×8，右眼白 8×6。瞳孔無亮點。origin 是正視左上角，pupil.x、y 是原始偏右位置。range 左眼水平 ±3、垂直 ±2，右眼水平 ±2、垂直 ±1。offsets 按九宮格逐列計算，四邊留一格眼白。讀回 JSON 和 PNG 重畫原始瞳孔，RGBA 差異 0。
+- sleep 沿用眨眼棕色眼皮，兩端翹起、中央比平線低一格。只動眼眶，與眨眼同樣保留基準眉毛。
+- lookbase 僅移除兩組 2×2 瞳孔。eyes.json 只含 small，以畫面左右排序。左眼瞳孔右上角一格亮點，右眼無亮點。origin 是正視左上角，pupil.x、y 是偏右上位置。因眼白奇數寬、瞳孔偶數寬，正視取左上半格。range 依左、右、上、下分別為左眼 2、3、2、3 和右眼 1、2、1、2。offsets 九宮格逐列排列。九種視線均不同，原始位置重畫差異 0。
+
+## 參考比對
+
+以 alpha ≥128 作為前景，交集像素數除以聯集像素數。對 ref-area-from96.png 的 IoU 為 ${scores[0].toFixed(6)}，對 ref-area-from118.png 為 ${scores[1].toFixed(6)}，門檻均為 0.92。面積參考保留半透明像素。
+
+色差為相對 96 面積參考的逐像素 8 位元 RGB 歐氏距離算術平均，未加權，不含 alpha，越低越近。兩版共用以下固定矩形，含邊界。合併值按像素數計，不代表主觀相似度。
+
+| 區塊 | v1 | v2 |
+| --- | ---: | ---: |
+| 眼睛 (19,10)–(29,20)、(41,7)–(49,15) | ${values[0].join(' | ')} |
+| 眉毛 (17,5)–(23,9)、(42,4)–(48,6) | ${values[1].join(' | ')} |
+| 合併 | ${values[2].join(' | ')} |
 
 ## 遮罩
 
@@ -430,7 +482,7 @@ ${report.join('\n')}
 
 ## 重建
 
-在 repo 根目錄以 PowerShell 執行，使用專案 web 已安裝的 pngjs。需要上一輪 held、sleep 和 .tmp/buddy/shots-stop1 下四個 personal 截圖。腳本同時重建本說明與差異表。
+在 repo 根目錄以 PowerShell 執行，使用專案 web 已安裝的 pngjs。需要保留 mimiku-small-base-v1.png、上一輪 held、sleep 和 .tmp/buddy/shots-stop1 下四個 personal 截圖。腳本同時重建本說明與差異表。
 
     $env:NODE_PATH='web/node_modules'
     node docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/build-small.cjs
