@@ -73,6 +73,12 @@ function standsIn(name: string, text: string): boolean {
   return new RegExp(`(?<![${HAN}\\p{Script=Latin}])${escape(name)}${after}`, 'u').test(text);
 }
 
+/** Fix round 7: the ends of a name with two Chinese characters or more, so 王小明 is also found as 小明. */
+function endings(name: string): string[] {
+  const chars = [...(new RegExp(`[${HAN}]{2,}$`, 'u').exec(name)?.[0] ?? '')];
+  return chars.slice(1).map((_, index) => chars.slice(index).join(''));
+}
+
 /** 健さん is 健. */
 const withoutHonorific = (name: string) => name.replace(/(?<=.)(?:さん|くん|ちゃん)$/u, '');
 
@@ -89,6 +95,7 @@ export function matchPayer(payerText: string | null, members: PayerCandidate[], 
   if (!found.length) found = people.filter(person => person.name === withoutHonorific(name));
   if (!found.length && SELF.has(name)) return caller('DEFAULT_ME');
   if (!found.length) found = people.filter(person => standsIn(person.name, written) || standsIn(name, person.name));
+  if (!found.length) found = people.filter(person => endings(person.name).some(end => end === withoutHonorific(name) || standsIn(end, written)));
   if (!found.length) return caller('NOT_FOUND');
   if (found.length > 1) return caller('AMBIGUOUS');
   return found[0].id === callerId ? caller('DEFAULT_ME') : { status: 'MATCHED', user_id: found[0].id, text: payerText };

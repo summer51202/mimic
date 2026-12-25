@@ -31,9 +31,23 @@ describe('who paid', () => {
     ['安排晚餐', ['安'], null], ['安', ['安'], '安'], ['安付', ['安'], '安'], ['安買晚餐', ['安'], '安'], ['安 請大家', ['安'], '安'], ['平安', ['安'], null], ['小安付', ['安'], null],
     ['小安付', ['小安'], '小安'], ['小安付晚餐', ['小安', '安'], '小安'], ['小安買的', ['小安'], '小安'], ['小安排隊', ['小安'], null], ['大小安', ['小安'], null],
     ['Al paid', ['Al'], 'Al'], ['Alex paid', ['Al'], null], ['Alex paid', ['Al', 'Alex'], 'Alex'], ['Al paid', ['Alex'], null], ['Al 付晚餐', ['Al'], 'Al'],
-    ['Alex and Sam', ['Alex'], 'Alex'], ['Alexander', ['Alex'], null], ['Ken', ['Ken Wang'], 'Ken Wang'], ['小明', ['王小明'], null], ['王小明', ['小明'], null],
+    ['Alex and Sam', ['Alex'], 'Alex'], ['Alexander', ['Alex'], null], ['Ken', ['Ken Wang'], 'Ken Wang'], ['小明', ['王小明'], '王小明'], ['王小明', ['小明'], null],
   ])('%s among %j is %s', (text, names, found) => {
     expect(match(text, ...names)).toEqual(found ? { status: 'MATCHED', user_id: found, text } : { status: 'NOT_FOUND', user_id: 'Edward', text });
+  });
+  // Fix round 7: two Chinese characters or more that end one member's name are that member.
+  it.each([
+    ['小明付晚餐 900', ['王小明'], '王小明'], ['小明', ['王小明', '阿華'], '王小明'], ['小明先付', ['王小明'], '王小明'], ['阿華請喝飲料', ['陳阿華', '王小明'], '陳阿華'],
+    ['小明さんが払った', ['王小明'], '王小明'], [' 小明 請大家', ['王小明'], '王小明'], ['小明買的', ['歐陽小明'], '歐陽小明'], ['陽小明', ['歐陽小明'], '歐陽小明'],
+    ['小明付晚餐', ['小明', '王小明'], '小明'], ['媽媽買單', ['小安媽媽'], '小安媽媽'], ['小明付', ['Ming 王小明'], 'Ming 王小明'],
+    ['明付', ['王小明'], null], ['明', ['王小明'], null], ['安排晚餐', ['王安', '林安排隊'], null], ['王小', ['王小明'], null], ['李小明付', ['王小明'], null],
+    ['小明天付', ['王小明'], null], ['大阿華付', ['陳阿華'], null], ['華請喝飲料', ['陳阿華'], null], ['en paid', ['Ken'], null],
+  ])('%s among %j ends the name of %s', (text, names, found) => {
+    expect(match(text, ...names)).toEqual(found ? { status: 'MATCHED', user_id: found, text } : { status: 'NOT_FOUND', user_id: 'Edward', text });
+  });
+  it('does not choose between two members whose names end alike', () => {
+    for (const text of ['小明付', '小明', '小明付晚餐 900']) expect(match(text, '王小明', '李小明')).toEqual({ status: 'AMBIGUOUS', user_id: 'Edward', text });
+    expect(matchPayer('小明付', people('王小明', '阿華'), '王小明')).toMatchObject({ status: 'DEFAULT_ME', user_id: '王小明' });
   });
   it('is the default when the name is the caller', () => {
     expect(match('edward paid', '小明')).toEqual({ status: 'DEFAULT_ME', user_id: 'Edward', text: 'edward paid' });
