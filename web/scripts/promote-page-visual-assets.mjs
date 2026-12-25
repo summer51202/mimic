@@ -107,17 +107,29 @@ const buddyArt = [
   "motion/mimiku-adventure-complete-desktop.png",
   "mimiku-native/mimiku-concerned-desktop.png",
 ];
+// The avatar walks on Home and Mimiku looks at it (review 2026-12-25-avatar-walk): approved under `avatar-walk/` and
+// `mimiku-native/home/`, served under `motion/walk/` and `mimiku/home/`.
+const homeEyes = "mimiku-native/home/eyes.json";
+const phaseAvatarWalk = [
+  ...["desktop", "phone"].flatMap((variant) => avatarClasses.flatMap((name) =>
+    ["walk-down", "walk-up", "walk-side", "stand-up", "stand-side"].map((pose) => `avatar-walk/${name}-${pose}-${variant}.png`))),
+  "mimiku-native/home/lookbase-phone.png",
+  homeEyes,
+];
+// As above: every image drawn with these eyes or for the walk, for the versions in the addresses.
+const homeArt = [...phaseAvatarWalk.filter((path) => path !== homeEyes), "mimiku-native/buddy/lookbase-desktop.png"];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")
   : phaseMimikuStates.includes(path)
     ? path.replace(/^mimiku-native\/mimiku-(.*)\.png$/, "mimiku/state-$1.png")
     : milestoneIcons.includes(path)
       ? path.replace(/^milestone-icons\//, "icons/ui/")
-      : phaseMimikuBuddy.includes(path)
-        ? path.replace(/^mimiku-native\//, "mimiku/")
+      : phaseMimikuBuddy.includes(path) || phaseAvatarWalk.includes(path)
+        ? path.replace(/^mimiku-native\//, "mimiku/").replace(/^avatar-walk\//, "motion/walk/")
         : path;
 
 const dispositions = new Map([
+  ...phaseAvatarWalk.map((path) => [path, "promoted-phase-avatar-walk"]),
   ...phaseMimikuBuddy.map((path) => [path, "promoted-phase-mimiku-buddy"]),
   ...phaseAnalysis.map((path) => [path, "promoted-phase-analysis"]),
   ...phaseMilestones.map((path) => [path, "promoted-phase-milestones"]),
@@ -135,6 +147,7 @@ const dispositions = new Map([
   ...phase2e.map((path) => [path, "promoted-phase-2e"]),
 ]);
 const selections = new Map([
+  ["--phase-avatar-walk", { paths: phaseAvatarWalk, label: "Phase Avatar walk" }],
   ["--phase-mimiku-buddy", { paths: phaseMimikuBuddy, label: "Phase Mimiku buddy" }],
   ["--phase-analysis", { paths: phaseAnalysis, label: "Phase analysis" }],
   ["--phase-milestones", { paths: phaseMilestones, label: "Phase milestones" }],
@@ -151,10 +164,10 @@ const selections = new Map([
 const args = process.argv.slice(2);
 const selection = args.length ? selections.get(args[0]) : {
   paths: [...dispositions.keys()],
-  label: "Phase 2A–Mimiku buddy",
+  label: "Phase 2A–Avatar walk",
 };
 if (args.length > 1 || !selection) {
-  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones|--phase-analysis|--phase-mimiku-buddy]");
+  throw new Error("Usage: npm run assets:promote -- [--phase-2d|--phase-2e1|--phase-2e|--phase-2f|--phase-guild|--phase-avatar|--phase-avatar-placeholder|--phase-avatar-motion|--phase-mimiku-states|--phase-milestones|--phase-analysis|--phase-mimiku-buddy|--phase-avatar-walk]");
 }
 
 const manifestText = await readFile(manifestPath, "utf8");
@@ -193,14 +206,15 @@ for (const asset of assets) {
   asset.disposition = dispositions.get(asset.path);
 }
 
-if (selection.paths.some((path) => path === buddyEyes || buddyArt.includes(path))) {
-  const eyesAsset = manifest.assets.find(({ path }) => path === buddyEyes);
-  await verifyHash(join(approved, buddyEyes), eyesAsset);
-  const eyes = JSON.parse(await readFile(join(approved, buddyEyes), "utf8"));
-  eyes.images = Object.fromEntries(buddyArt.map((path) =>
+for (const [eyesPath, art] of [[buddyEyes, buddyArt], [homeEyes, homeArt]]) {
+  if (!selection.paths.some((path) => path === eyesPath || art.includes(path))) continue;
+  const eyesAsset = manifest.assets.find(({ path }) => path === eyesPath);
+  await verifyHash(join(approved, eyesPath), eyesAsset);
+  const eyes = JSON.parse(await readFile(join(approved, eyesPath), "utf8"));
+  eyes.images = Object.fromEntries(art.map((path) =>
     [runtimePath(path), manifest.assets.find((asset) => asset.path === path).sha256]));
   const text = JSON.stringify(eyes, null, 2) + "\n";
-  for (const file of [join(approved, buddyEyes), join(root, eyesAsset.runtime_target)]) await writeFile(file, text);
+  for (const file of [join(approved, eyesPath), join(root, eyesAsset.runtime_target)]) await writeFile(file, text);
   eyesAsset.sha256 = createHash("sha256").update(text).digest("hex");
 }
 

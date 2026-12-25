@@ -11,7 +11,7 @@ const pngSignature = "89504e470d0a1a0a";
 
 const assets = [["mimiku-hero.png", 1672, 941]] as const;
 
-it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimiku states, milestones and analysis consumers with their SHA-256 values", async () => {
+it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimiku states, milestones, analysis, buddy and Avatar walk consumers with their SHA-256 values", async () => {
   const runtime = "web/public/pixel-ui/v1";
   const directory = path.resolve(process.cwd(), "../", runtime);
   const expected = new Set([
@@ -167,7 +167,9 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
     expect(asset.sources).toEqual([{ path: review, sha256: asset.sha256 }]);
     expect((await readFile(path.join(directory, `mimiku/buddy/${name}`))).equals(await fromRoot(review))).toBe(true);
   }
-  // One data file for both sizes: each half is what its review recorded.
+  // One data file for both sizes: each half is what its review recorded. The desktop offsets were measured again for Home.
+  const walkReview = "docs/design/assets/reviews/2026-12-25-avatar-walk";
+  const walkEyes = JSON.parse(String(await fromRoot(`${walkReview}/eyes.json`)));
   const eyes = JSON.parse(await readFile(path.join(directory, "mimiku/buddy/eyes.json"), "utf8"));
   expect(Object.keys(eyes)).toEqual(["desktop", "small", "images"]);
   // The versions of the images these eyes belong to, from the promotion script.
@@ -176,8 +178,32 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   for (const [name, sha256] of Object.entries(eyes.images)) {
     expect(createHash("sha256").update(await readFile(path.join(directory, name))).digest("hex"), name).toBe(sha256);
   }
-  for (const variant of ["desktop", "small"] as const) {
-    expect(eyes[variant]).toEqual(JSON.parse(await fromRoot(reviewFile(variant, "eyes.json")).then(String))[variant]);
+  expect(eyes.desktop).toEqual(walkEyes.desktop);
+  expect(eyes.small).toEqual(JSON.parse(String(await fromRoot(reviewFile("small", "eyes.json")))).small);
+  // Home: the avatar walks and Mimiku looks at it. Byte copies of the review files.
+  const walkImages = [
+    ...["desktop", "phone"].flatMap((variant) => avatarNames.flatMap((name) =>
+      ["walk-down", "walk-up", "walk-side", "stand-up", "stand-side"].map((pose) =>
+        [`avatar-walk/${name}-${pose}-${variant}.png`, `motion/walk/${name}-${pose}-${variant}.png`, `${name}-${pose}-${variant}.png`]))),
+    ["mimiku-native/home/lookbase-phone.png", "mimiku/home/lookbase-phone.png", "mimiku-home-lookbase-phone.png"],
+  ];
+  const homeEyes = "mimiku-native/home/eyes.json";
+  const walk = manifest.assets.filter(({ disposition }) => disposition === "promoted-phase-avatar-walk");
+  expect(walk.map(({ path }) => path).sort()).toEqual([...walkImages.map(([approved]) => approved), homeEyes].sort());
+  for (const [approved, served, review] of walkImages) {
+    const asset = walk.find((item) => item.path === approved)!;
+    expect(asset.runtime_target).toBe(`${runtime}/${served}`);
+    expect(asset.sources).toEqual([{ path: `${walkReview}/${review}`, sha256: asset.sha256 }]);
+    expect((await readFile(path.join(directory, served))).equals(await fromRoot(`${walkReview}/${review}`)), served).toBe(true);
+  }
+  const lookEyes = JSON.parse(await readFile(path.join(directory, "mimiku/home/eyes.json"), "utf8"));
+  expect(Object.keys(lookEyes)).toEqual(["desktop", "phone", "images"]);
+  // The same desktop art as the buddy's, so the same measurements.
+  expect(lookEyes.desktop).toEqual(eyes.desktop);
+  expect(lookEyes.phone).toEqual(walkEyes.phone96);
+  expect(Object.keys(lookEyes.images).sort()).toEqual([...walkImages.map(([, served]) => served), "mimiku/buddy/lookbase-desktop.png"].sort());
+  for (const [name, sha256] of Object.entries(lookEyes.images)) {
+    expect(createHash("sha256").update(await readFile(path.join(directory, name))).digest("hex"), name).toBe(sha256);
   }
   const master = manifest.assets.find(({ path }) => path === "mimiku/action-record-ledger-inkline.png")!;
   expect(master.export_method).toBe("local-paper-sample-composite-2r");
@@ -199,6 +225,7 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
     ...avatarMotion.map((name) => `motion/${name}.png`), ...mimikuStates.map((name) => `mimiku/state-${name}.png`),
     ...milestoneIcons.map((name) => `icons/ui/${name}.png`), ...celebrationStrips, analysisIcon,
     ...[...buddyImages, "eyes.json"].map((name) => `mimiku/buddy/${name}`),
+    ...walkImages.map(([, served]) => served), "mimiku/home/eyes.json",
   ].sort());
 
   for (const asset of [...promoted, ...added, ...home, ...icons, ...configs, ...warm, ...notebook, ...guild, ...avatars, ...analysis]) {

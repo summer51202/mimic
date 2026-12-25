@@ -163,7 +163,57 @@
         "asset_id": "scenes/home/actors/mimiku-desktop.png",
         "sha256": "804b4017687a1311d86b4ec18e512b2e5c6d3b6d0907c56f7dff44203575a6d0"
       }
-    ]
+    ],
+    "walk": {
+      "bounds": {
+        "left": 70,
+        "top": 300,
+        "right": 870,
+        "bottom": 410
+      },
+      "blockers": [
+        {
+          "id": "card",
+          "rect": [
+            70,
+            300,
+            310,
+            52
+          ]
+        },
+        {
+          "id": "bed",
+          "rect": [
+            796,
+            300,
+            75,
+            18
+          ]
+        },
+        {
+          "id": "fire",
+          "center": [
+            537,
+            359
+          ],
+          "radius": [
+            60,
+            22
+          ]
+        },
+        {
+          "id": "mimiku",
+          "center": [
+            672,
+            384
+          ],
+          "radius": [
+            64,
+            22
+          ]
+        }
+      ]
+    }
   },
   "phone": {
     "width": 390,
@@ -329,6 +379,38 @@
         "asset_id": "scenes/home/actors/mimiku-phone.png",
         "sha256": "c5b4aefba8f0d94f862b9d1e256197f54c9ea42ce3cb8b6225d87e5f3fe742dc"
       }
-    ]
+    ],
+    "walk": {
+      "bounds": {
+        "left": 48,
+        "top": 300,
+        "right": 342,
+        "bottom": 424
+      },
+      "blockers": [
+        {
+          "id": "fire",
+          "center": [
+            195,
+            366
+          ],
+          "radius": [
+            44,
+            18
+          ]
+        },
+        {
+          "id": "mimiku",
+          "center": [
+            290,
+            388
+          ],
+          "radius": [
+            52,
+            20
+          ]
+        }
+      ]
+    }
   }
 }

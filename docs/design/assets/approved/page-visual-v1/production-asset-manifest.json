@@ -3024,7 +3024,7 @@
         }
       ],
       "export_method": "project-review-metadata",
-      "sha256": "f3307e1094b9770880137915343e9ca107f3a17048c727050fdb249b9ccb80e8",
+      "sha256": "3f26f6d467ea3e16ea02c59a484a9a85abf6b3ddb7460f36bff3a09bb8c135e2",
       "width": null,
       "height": null,
       "frames": 0,
@@ -4561,8 +4561,8 @@
       "path": "mimiku-native/buddy/eyes.json",
       "sources": [
         {
-          "path": "docs/design/assets/reviews/2026-12-24-mimiku-buddy/eyes.json",
-          "sha256": "ba64ad99d6959582a91415eabb119f303f19fae553fe46163386c8e5c608393c"
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/eyes.json",
+          "sha256": "7f8aec36b041d5a8f442929f30c13abc5859550f5ae81d530c78d7622abb7bf6"
         },
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/eyes.json",
@@ -4570,7 +4570,7 @@
         }
       ],
       "export_method": "merge-json-keys",
-      "sha256": "a9301086861cae7a12b9240afb2cbe5696fdaf4f2f95c84e3dbe2a2afee3fe5e",
+      "sha256": "55f360601fcc17e183b17e3649eae1674ad344710838eaeb702aa67653bebfea",
       "width": null,
       "height": null,
       "frames": 0,
@@ -4585,6 +4585,2056 @@
       "reduced_motion": "Static asset.",
       "runtime_target": "web/public/pixel-ui/v1/mimiku/buddy/eyes.json",
       "disposition": "promoted-phase-mimiku-buddy"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-down-desktop.png",
+          "sha256": "d029fd00c2e9c0e8ad92fc94fd0c54955190f46cfcd06056c6c9184324996f44"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "d029fd00c2e9c0e8ad92fc94fd0c54955190f46cfcd06056c6c9184324996f44",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-up-desktop.png",
+          "sha256": "929df87669778f959a2fd69e64785a72bc4153ed15baa33d89e8c06a6bc3b8c5"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "929df87669778f959a2fd69e64785a72bc4153ed15baa33d89e8c06a6bc3b8c5",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-side-desktop.png",
+          "sha256": "9d6c61e9a08d19112ccab264da7e0c93d195dee2a07e2b39460a65e860568f1c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "9d6c61e9a08d19112ccab264da7e0c93d195dee2a07e2b39460a65e860568f1c",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-stand-up-desktop.png",
+          "sha256": "04528d733e76ff6c9b9ab8981bc98a17e020e60bec66d89fed3e320941f71cc4"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "04528d733e76ff6c9b9ab8981bc98a17e020e60bec66d89fed3e320941f71cc4",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-stand-side-desktop.png",
+          "sha256": "195777d9af2140df53e40ab8a1bcc621eed215c431dcd8f066aea827c9abce61"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "195777d9af2140df53e40ab8a1bcc621eed215c431dcd8f066aea827c9abce61",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-down-desktop.png",
+          "sha256": "f82ca306ff307c79464e96b71d5df35fa2d04a2159be8aa1122a934f17742be0"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "f82ca306ff307c79464e96b71d5df35fa2d04a2159be8aa1122a934f17742be0",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-up-desktop.png",
+          "sha256": "da3f83f78c2c506c2ab6da0bf475a069118840940f89cf132da9aa6f524fb1b7"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "da3f83f78c2c506c2ab6da0bf475a069118840940f89cf132da9aa6f524fb1b7",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-side-desktop.png",
+          "sha256": "76772d2d26d28fdbb135157d92c1cbbfe8c6448b5fc2d22fe5e846dcc2541d76"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "76772d2d26d28fdbb135157d92c1cbbfe8c6448b5fc2d22fe5e846dcc2541d76",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-stand-up-desktop.png",
+          "sha256": "2c4edd627059619cf90448574f05efd1874a56be5115bf62d5b53ef297751b38"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2c4edd627059619cf90448574f05efd1874a56be5115bf62d5b53ef297751b38",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-stand-side-desktop.png",
+          "sha256": "ee5108751c02243b98be90cda307ebdc567bc8681f7e6ebc90c95201b592afc9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "ee5108751c02243b98be90cda307ebdc567bc8681f7e6ebc90c95201b592afc9",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-down-desktop.png",
+          "sha256": "8de45bdb097db1067254ffba9de1fc8c60c16a36ca5dc983597f4b9e0c32a028"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "8de45bdb097db1067254ffba9de1fc8c60c16a36ca5dc983597f4b9e0c32a028",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-up-desktop.png",
+          "sha256": "e1c5d84d6d5b095b67482eb84ac3cbbc50d3b9dad8bbea77612d62317e66d79b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e1c5d84d6d5b095b67482eb84ac3cbbc50d3b9dad8bbea77612d62317e66d79b",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-side-desktop.png",
+          "sha256": "f5794375d8622525e17627ad823fc571389b5f540446ca4c24475e3ed6bc9b29"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "f5794375d8622525e17627ad823fc571389b5f540446ca4c24475e3ed6bc9b29",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-stand-up-desktop.png",
+          "sha256": "e6c31351036a936d7c7471a878022791daae9f69225cfe25c63106ce2032e513"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e6c31351036a936d7c7471a878022791daae9f69225cfe25c63106ce2032e513",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-stand-side-desktop.png",
+          "sha256": "38ce325712dd9191be5eaa1014b63dfedb328a71b89eac205d58b74c1ba87da5"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "38ce325712dd9191be5eaa1014b63dfedb328a71b89eac205d58b74c1ba87da5",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-down-desktop.png",
+          "sha256": "9c9f8d3560d025f4d9eff9d7e6da8d90dc0c6e413b812e628abe9880d751346c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "9c9f8d3560d025f4d9eff9d7e6da8d90dc0c6e413b812e628abe9880d751346c",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-up-desktop.png",
+          "sha256": "c2a5454d51cb52ac875ba610809e511dc187883b894fd1e0a5205578afbd7716"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c2a5454d51cb52ac875ba610809e511dc187883b894fd1e0a5205578afbd7716",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-side-desktop.png",
+          "sha256": "92c25d0b5a77a40842d0e48a2a1054ed494d81fb064916bc0dbbddddcf38ccd0"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "92c25d0b5a77a40842d0e48a2a1054ed494d81fb064916bc0dbbddddcf38ccd0",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-stand-up-desktop.png",
+          "sha256": "756226bd1b17e7290853fd1a2c167ffea0872b143832e573fe107723811a076c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "756226bd1b17e7290853fd1a2c167ffea0872b143832e573fe107723811a076c",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-stand-side-desktop.png",
+          "sha256": "ac602a448fd97f3a1abb10bd4392f27e12ef301b818b020dde4cf298685b6e2e"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "ac602a448fd97f3a1abb10bd4392f27e12ef301b818b020dde4cf298685b6e2e",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-down-desktop.png",
+          "sha256": "eb174ff6cd7653efd600663d88a6ca244b1195f5fde77c3d82c4b202f335e578"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "eb174ff6cd7653efd600663d88a6ca244b1195f5fde77c3d82c4b202f335e578",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-up-desktop.png",
+          "sha256": "96b820cef4ceb5a038b21789c8dad1ca5145748c3fdf8673b8074a32e8d652b6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "96b820cef4ceb5a038b21789c8dad1ca5145748c3fdf8673b8074a32e8d652b6",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-side-desktop.png",
+          "sha256": "21701f1d2abcbfac0c960045066062fe80e7609c7e80f59b11d6aba2c97c6583"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "21701f1d2abcbfac0c960045066062fe80e7609c7e80f59b11d6aba2c97c6583",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-stand-up-desktop.png",
+          "sha256": "52e32c32abe455c2ca9718de4ddcb8560e1fc61a0aff0ce2880d07245a16e8df"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "52e32c32abe455c2ca9718de4ddcb8560e1fc61a0aff0ce2880d07245a16e8df",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-stand-side-desktop.png",
+          "sha256": "44b36413a120a7531e5deb1adcf6098243b9ce2dbdd3f2e99c37b4e49fe25e3d"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "44b36413a120a7531e5deb1adcf6098243b9ce2dbdd3f2e99c37b4e49fe25e3d",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-down-desktop.png",
+          "sha256": "7f352612c085a0775d46f7c5a1e7972437a87243ed6893db1b4efae61308302c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7f352612c085a0775d46f7c5a1e7972437a87243ed6893db1b4efae61308302c",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-up-desktop.png",
+          "sha256": "7574fbeb721e7622703098ce5738f81f68b58e45f7f428ea0d0bb70077976bac"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7574fbeb721e7622703098ce5738f81f68b58e45f7f428ea0d0bb70077976bac",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-side-desktop.png",
+          "sha256": "2a76546d07957debb2a11add3bad62af16dab620e1433349fe71bb7fe088e30c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2a76546d07957debb2a11add3bad62af16dab620e1433349fe71bb7fe088e30c",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-stand-up-desktop.png",
+          "sha256": "2f57449849a6166e98c4ba66e62b08d96be50acb127bc5f036eb03c21ad8eaca"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2f57449849a6166e98c4ba66e62b08d96be50acb127bc5f036eb03c21ad8eaca",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-stand-side-desktop.png",
+          "sha256": "deed852ebd07c3168cf17c071d7aec2932b5a3c48cda218136b1a0c19b4fd9dc"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "deed852ebd07c3168cf17c071d7aec2932b5a3c48cda218136b1a0c19b4fd9dc",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-down-desktop.png",
+          "sha256": "2e7c7998e3f644e5a944822fe3df4125f95b5bb35f4bad40eee9ff642ff81da7"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "2e7c7998e3f644e5a944822fe3df4125f95b5bb35f4bad40eee9ff642ff81da7",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-up-desktop.png",
+          "sha256": "6ca3d4c22824ef1c65e31610a170ff367e22cc524f8076e1d70be3198380e64a"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "6ca3d4c22824ef1c65e31610a170ff367e22cc524f8076e1d70be3198380e64a",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-side-desktop.png",
+          "sha256": "12c8ba4fe087bf0c4bfda44d385e061bce51abffd4d17dc0125e354f3656e7cd"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "12c8ba4fe087bf0c4bfda44d385e061bce51abffd4d17dc0125e354f3656e7cd",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-stand-up-desktop.png",
+          "sha256": "775322e4e944ca38686e5a1deb8d54f59ba7ab9d1ca9b0abd14190aaa7cbc99b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "775322e4e944ca38686e5a1deb8d54f59ba7ab9d1ca9b0abd14190aaa7cbc99b",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-stand-side-desktop.png",
+          "sha256": "fbf33272851a30f83754a478da3d8565ea4b715c97fc3eccabcd25c5bfd4a3ce"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "fbf33272851a30f83754a478da3d8565ea4b715c97fc3eccabcd25c5bfd4a3ce",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-down-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-down-desktop.png",
+          "sha256": "90fee0f546798e08d0b4dcad6a7229908baed3d9e9c11bbdab32b71245f5f43e"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "90fee0f546798e08d0b4dcad6a7229908baed3d9e9c11bbdab32b71245f5f43e",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-down-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-up-desktop.png",
+          "sha256": "5cc8dc366b15d3cd77d14c744c219c64152120b03e91f8db301ea61eacd90f33"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "5cc8dc366b15d3cd77d14c744c219c64152120b03e91f8db301ea61eacd90f33",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-side-desktop.png",
+          "sha256": "802d82008f4e442699489ab2c224a198b6a9f8868176651fa94d1917a38507b2"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "802d82008f4e442699489ab2c224a198b6a9f8868176651fa94d1917a38507b2",
+      "width": 512,
+      "height": 160,
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-stand-up-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-stand-up-desktop.png",
+          "sha256": "042d0b76e715631eef06f3791c14f440c952824ea276f67221409492be201911"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "042d0b76e715631eef06f3791c14f440c952824ea276f67221409492be201911",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-stand-up-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-stand-side-desktop.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-stand-side-desktop.png",
+          "sha256": "d14149ca344295386f76e3f052b6b943f027caa08caa5cc2f1d5c7faedb4345c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "d14149ca344295386f76e3f052b6b943f027caa08caa5cc2f1d5c7faedb4345c",
+      "width": 128,
+      "height": 160,
+      "frames": 1,
+      "frame_width": 128,
+      "frame_height": 160,
+      "alpha": true,
+      "css_size": "128 × 160 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-stand-side-desktop.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-down-phone.png",
+          "sha256": "560549b4d336b68d19a7b66620e8a89e8866cb9ef3e04cfd23c6bc3b5073ce48"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "560549b4d336b68d19a7b66620e8a89e8866cb9ef3e04cfd23c6bc3b5073ce48",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-up-phone.png",
+          "sha256": "e5372de52a8dcd4c8b96374adc7671495059c1abcbffa458cd81dabae57847a3"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e5372de52a8dcd4c8b96374adc7671495059c1abcbffa458cd81dabae57847a3",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-walk-side-phone.png",
+          "sha256": "4aab6c0c118436d1b27a00ff1fc69f8a53e29a35fec3efd2a56e88d713161151"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "4aab6c0c118436d1b27a00ff1fc69f8a53e29a35fec3efd2a56e88d713161151",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-stand-up-phone.png",
+          "sha256": "0be21c3ea69ad16a330bec1d32941eb70217808380bca072aa87ba65e634023e"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "0be21c3ea69ad16a330bec1d32941eb70217808380bca072aa87ba65e634023e",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/warrior-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/warrior-stand-side-phone.png",
+          "sha256": "bc517eac928a538a4c997979e452a08c0726f1eb82d9931e44f8ffe99d990572"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "bc517eac928a538a4c997979e452a08c0726f1eb82d9931e44f8ffe99d990572",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/warrior-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-down-phone.png",
+          "sha256": "56a620491f945a0bce4625842def6d07c3caa32cef75996038929c44e65720dc"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "56a620491f945a0bce4625842def6d07c3caa32cef75996038929c44e65720dc",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-up-phone.png",
+          "sha256": "dad4de348dc2bd7abede98effa3ea0f2f445defb7dc380751a780933cdc21eb6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "dad4de348dc2bd7abede98effa3ea0f2f445defb7dc380751a780933cdc21eb6",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-walk-side-phone.png",
+          "sha256": "ddc6b4865380dfa73bdc75a5e7d877271bf6193fc09cecb0386fb4400b9708a6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "ddc6b4865380dfa73bdc75a5e7d877271bf6193fc09cecb0386fb4400b9708a6",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-stand-up-phone.png",
+          "sha256": "7dc5f5c21c49f22198ad78d74366080408e39ad0a8352fdd8a1a34b419d24f9e"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7dc5f5c21c49f22198ad78d74366080408e39ad0a8352fdd8a1a34b419d24f9e",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/mage-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mage-stand-side-phone.png",
+          "sha256": "9ceb070031b4c10c6279cde105c41c76f3341c399a28cfaf2334ba7fdd5e09d9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "9ceb070031b4c10c6279cde105c41c76f3341c399a28cfaf2334ba7fdd5e09d9",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/mage-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-down-phone.png",
+          "sha256": "1ff27a6ff1f244c145431d68082826bc7069863dbd84633b2c1bf2d260d53266"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "1ff27a6ff1f244c145431d68082826bc7069863dbd84633b2c1bf2d260d53266",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-up-phone.png",
+          "sha256": "baad852262511fec06a03604246902c0545b8162e24254b8725e04c81a902505"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "baad852262511fec06a03604246902c0545b8162e24254b8725e04c81a902505",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-walk-side-phone.png",
+          "sha256": "90176524f209abdc021c4cdec7d2e76a9f1e12ad15cde19c0ed56761e4aeac50"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "90176524f209abdc021c4cdec7d2e76a9f1e12ad15cde19c0ed56761e4aeac50",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-stand-up-phone.png",
+          "sha256": "1d617edeaad1688cfbfcb637264616233c3e2e42425fc5371495472a1accc0a6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "1d617edeaad1688cfbfcb637264616233c3e2e42425fc5371495472a1accc0a6",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/ranger-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/ranger-stand-side-phone.png",
+          "sha256": "3e5f2b24b8713df4638fe3ecb0596a110b58b93dbf636e614a0f51aa322d0d05"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "3e5f2b24b8713df4638fe3ecb0596a110b58b93dbf636e614a0f51aa322d0d05",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/ranger-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-down-phone.png",
+          "sha256": "e5f297d6aba3bb44ad60256134723fb1ac8533f27395e4ae0af712380701b17c"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e5f297d6aba3bb44ad60256134723fb1ac8533f27395e4ae0af712380701b17c",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-up-phone.png",
+          "sha256": "49a6701c0eb2f659c19b54f1634cff322f03fd12ec2b00c19dfb3a74ebc53208"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "49a6701c0eb2f659c19b54f1634cff322f03fd12ec2b00c19dfb3a74ebc53208",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-walk-side-phone.png",
+          "sha256": "c3f9fa28175d40611fcd1213a23814dfa24f5fb083b08ae2d2f075c01d30e0d3"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c3f9fa28175d40611fcd1213a23814dfa24f5fb083b08ae2d2f075c01d30e0d3",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-stand-up-phone.png",
+          "sha256": "81593f80295f5b682b73347070a2a00fce23ce89985ca9b446e0f453b1c331e6"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "81593f80295f5b682b73347070a2a00fce23ce89985ca9b446e0f453b1c331e6",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/rogue-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/rogue-stand-side-phone.png",
+          "sha256": "7f202219f858b83f0697dc68ceb9276ac478f31b9b6f07fa266dadd53897e046"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "7f202219f858b83f0697dc68ceb9276ac478f31b9b6f07fa266dadd53897e046",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/rogue-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-down-phone.png",
+          "sha256": "8787da72fb8f9c99393437bd34be3a8abb17080390bea9526093e4e075c4d55b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "8787da72fb8f9c99393437bd34be3a8abb17080390bea9526093e4e075c4d55b",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-up-phone.png",
+          "sha256": "89838f13774b10189b152c1a5da84d437db09d1abf323050c552d4747d9a735b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "89838f13774b10189b152c1a5da84d437db09d1abf323050c552d4747d9a735b",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-walk-side-phone.png",
+          "sha256": "e2c89192b1d2ad752031a9c2e4a9ecfb7376ba02e43cb3331367f7c76e794ef9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "e2c89192b1d2ad752031a9c2e4a9ecfb7376ba02e43cb3331367f7c76e794ef9",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-stand-up-phone.png",
+          "sha256": "5cf270d9b69728ad9f5c7a9cba91012d2a8dabd0deb384bd5e77ff84f812c99a"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "5cf270d9b69728ad9f5c7a9cba91012d2a8dabd0deb384bd5e77ff84f812c99a",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/alchemist-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/alchemist-stand-side-phone.png",
+          "sha256": "94564bd0890760dbaeeec8323ea05f62261f3ab798a5ff6cf74d6fca13694f84"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "94564bd0890760dbaeeec8323ea05f62261f3ab798a5ff6cf74d6fca13694f84",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/alchemist-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-down-phone.png",
+          "sha256": "c8909f424ee883c6b3f99b04a17f9401f805e118aa55c894ce81c9695f33f663"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "c8909f424ee883c6b3f99b04a17f9401f805e118aa55c894ce81c9695f33f663",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-up-phone.png",
+          "sha256": "414d62c2b82b0358f1ae3cebb0612ba0255007de00c6454b9f137da46e6c6f7e"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "414d62c2b82b0358f1ae3cebb0612ba0255007de00c6454b9f137da46e6c6f7e",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-walk-side-phone.png",
+          "sha256": "09994ebffcea5d17d3e032338980adee65a8c06042cc9ce4fcde61e24775c381"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "09994ebffcea5d17d3e032338980adee65a8c06042cc9ce4fcde61e24775c381",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-stand-up-phone.png",
+          "sha256": "4a106131416c84aa5ee0952a996279f24c6e2b0d275daf0bb98c3781e6ea9438"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "4a106131416c84aa5ee0952a996279f24c6e2b0d275daf0bb98c3781e6ea9438",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/bard-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/bard-stand-side-phone.png",
+          "sha256": "1276763cc10415d06416912339a3e04283cc8069eff758321a4a2f1befae1bec"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "1276763cc10415d06416912339a3e04283cc8069eff758321a4a2f1befae1bec",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/bard-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-down-phone.png",
+          "sha256": "201882d0d90e1b7e679e19dbba381bf2919ce262d073aa371b58a74dd964a987"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "201882d0d90e1b7e679e19dbba381bf2919ce262d073aa371b58a74dd964a987",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-up-phone.png",
+          "sha256": "86135f7154948ce2a38a4bda973789bc3103f98a22b177d3044128a6e4d37d3d"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "86135f7154948ce2a38a4bda973789bc3103f98a22b177d3044128a6e4d37d3d",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-walk-side-phone.png",
+          "sha256": "0578a2a59a577f12d3c90bcd65bcfe8f98fe83233cd03b636c3bcf7bc5e0bb63"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "0578a2a59a577f12d3c90bcd65bcfe8f98fe83233cd03b636c3bcf7bc5e0bb63",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-stand-up-phone.png",
+          "sha256": "05a7e7af823a178568db93c40ba89f6bceb84675478d8daccac9a7971361429b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "05a7e7af823a178568db93c40ba89f6bceb84675478d8daccac9a7971361429b",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/cartographer-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/cartographer-stand-side-phone.png",
+          "sha256": "8c8e4387e5fe57b5b5c4a83fb1848ee41db5e32eaa770680342b17e43619239d"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "8c8e4387e5fe57b5b5c4a83fb1848ee41db5e32eaa770680342b17e43619239d",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/cartographer-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-down-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-down-phone.png",
+          "sha256": "50da55ad04b4b67a3b1836e9a9e91038b69628e4dc09532105db4ec44f37a3cf"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "50da55ad04b4b67a3b1836e9a9e91038b69628e4dc09532105db4ec44f37a3cf",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-down-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-up-phone.png",
+          "sha256": "abcf966b9361e64f8afa78214f216dfb99ee16522f84d714ff97164425e3ff55"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "abcf966b9361e64f8afa78214f216dfb99ee16522f84d714ff97164425e3ff55",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-walk-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-walk-side-phone.png",
+          "sha256": "78d1bc1c2ef16f78a5ee08ab4619e7a6d9b7f7b1bf5210f8f7953068e0cc3123"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "78d1bc1c2ef16f78a5ee08ab4619e7a6d9b7f7b1bf5210f8f7953068e0cc3123",
+      "width": 416,
+      "height": 128,
+      "frames": 4,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px per frame",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Not shown: the avatar appears at its destination.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-walk-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-stand-up-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-stand-up-phone.png",
+          "sha256": "ea2b89c18b5a7de7a80be93be12bf161b71da6f3576d411a5616274a043a74a9"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "ea2b89c18b5a7de7a80be93be12bf161b71da6f3576d411a5616274a043a74a9",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-stand-up-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "avatar-walk/physician-stand-side-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/physician-stand-side-phone.png",
+          "sha256": "4ae29092c1e91e0b91ea634d28c7e44daa922037aedf13b24e73b4e8b9b17e4b"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "4ae29092c1e91e0b91ea634d28c7e44daa922037aedf13b24e73b4e8b9b17e4b",
+      "width": 104,
+      "height": 128,
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 128,
+      "alpha": true,
+      "css_size": "104 × 128 logical px",
+      "consumer": "Home chosen-class avatar while it walks and right after",
+      "loading": "Load only the chosen class's art for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and aria-hidden; never steals focus.",
+      "fallback": "Glide with the avatar's idle sheet.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/motion/walk/physician-stand-side-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "mimiku-native/home/lookbase-phone.png",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/mimiku-home-lookbase-phone.png",
+          "sha256": "b658c530c55355051201f22ff273c22a3d01b2a8fae61f355dfe0b092d814e35"
+        }
+      ],
+      "export_method": "copy",
+      "sha256": "b658c530c55355051201f22ff273c22a3d01b2a8fae61f355dfe0b092d814e35",
+      "width": 96,
+      "height": 100,
+      "frames": 1,
+      "frame_width": 96,
+      "frame_height": 100,
+      "alpha": true,
+      "css_size": "96 × 100 logical px",
+      "consumer": "Home's Mimiku while it looks at the avatar, under the pupils",
+      "loading": "Load only for the active scene variant, at the first walk.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Keep Home's idle Mimiku.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/home/lookbase-phone.png",
+      "disposition": "promoted-phase-avatar-walk"
+    },
+    {
+      "path": "mimiku-native/home/eyes.json",
+      "sources": [
+        {
+          "path": "docs/design/assets/reviews/2026-12-25-avatar-walk/eyes.json",
+          "sha256": "7f8aec36b041d5a8f442929f30c13abc5859550f5ae81d530c78d7622abb7bf6"
+        }
+      ],
+      "export_method": "merge-json-keys",
+      "sha256": "58e496cfbc4e698c44d9a520511cdb457906bbf9b35c4d2b7501a6b75298dcab",
+      "width": null,
+      "height": null,
+      "frames": 0,
+      "frame_width": null,
+      "frame_height": null,
+      "alpha": null,
+      "css_size": "data only",
+      "consumer": "Home's Mimiku looking at the avatar: pupil pixels and offsets in native pixels, and the version of the walking art",
+      "loading": "Bundled with the named consumer.",
+      "accessibility": "Decorative and hidden from assistive technology.",
+      "fallback": "Keep Home's idle Mimiku.",
+      "reduced_motion": "Static asset.",
+      "runtime_target": "web/public/pixel-ui/v1/mimiku/home/eyes.json",
+      "disposition": "promoted-phase-avatar-walk"
     }
   ]
 }

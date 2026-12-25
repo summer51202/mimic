@@ -136,7 +136,7 @@ it("keeps all Gate B sources in the approved directory and records production pr
   )) as { assets: ProductionAsset[]; gate: string; schema_version: number };
   expect(gate).toBe("B2-2");
   expect(schema_version).toBe(1);
-  expect(assets).toHaveLength(173);
+  expect(assets).toHaveLength(255);
   const decisions = await readFile(path.join(path.dirname(reviewManifestPath), "decision-log.md"), "utf8");
   const b2Decisions = decisions.slice(decisions.indexOf("### Gate B2-1 partial approval"));
   const approvals = new Map([...b2Decisions.matchAll(
@@ -181,6 +181,9 @@ it("keeps all Gate B sources in the approved directory and records production pr
       expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path.replace(/^mimiku-native\/mimiku-(.*)\.png$/, "mimiku/state-$1.png")}`);
     } else if (asset.disposition === "promoted-phase-mimiku-buddy") {
       expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path.replace(/^mimiku-native\//, "mimiku/")}`);
+    } else if (asset.disposition === "promoted-phase-avatar-walk") {
+      // Approved under avatar-walk/ and mimiku-native/home/, served under motion/walk/ and mimiku/home/.
+      expect(asset.runtime_target).toBe(`web/public/pixel-ui/v1/${asset.path.replace(/^avatar-walk\//, "motion/walk/").replace(/^mimiku-native\//, "mimiku/")}`);
     } else if (asset.disposition === "promoted-phase-milestones") {
       // Milestone icons are approved under milestone-icons/ and served under icons/ui/; the Mimiku
       // adventure-complete strips keep their motion/ path.

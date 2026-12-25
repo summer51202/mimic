@@ -1,0 +1,516 @@
+{
+  "desktop": {
+    "eyes": [
+      {
+        "bounds": [
+          38,
+          22,
+          53,
+          34
+        ],
+        "center": [
+          45.5,
+          28
+        ],
+        "origin": [
+          44,
+          26
+        ],
+        "range": {
+          "left": 5,
+          "right": 3,
+          "up": 3,
+          "down": 3
+        },
+        "offsets": [
+          [
+            -2,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            -5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pupil": {
+          "x": 48,
+          "y": 25,
+          "width": 5,
+          "height": 5,
+          "color": "#08071f",
+          "pixels": [
+            [
+              null,
+              "#817d8a",
+              "#090921",
+              "#84848f",
+              "#bfbcbb"
+            ],
+            [
+              "#787a86",
+              "#0d0e29",
+              "#504f66",
+              "#0c0d24",
+              "#4e4b58"
+            ],
+            [
+              "#050417",
+              "#0b0a22",
+              "#08071f",
+              "#080922",
+              "#09071f"
+            ],
+            [
+              "#000004",
+              "#08081a",
+              "#0a091f",
+              "#0a0922",
+              "#0c0722"
+            ],
+            [
+              null,
+              "#040414",
+              "#0d0a23",
+              "#0c0b2a",
+              "#2c2e40"
+            ]
+          ]
+        },
+        "highlight": {
+          "x": 50,
+          "y": 26,
+          "color": "#504f66"
+        }
+      },
+      {
+        "bounds": [
+          77,
+          15,
+          90,
+          26
+        ],
+        "center": [
+          83.5,
+          20.5
+        ],
+        "origin": [
+          82,
+          19
+        ],
+        "range": {
+          "left": 3,
+          "right": 4,
+          "up": 3,
+          "down": 3
+        },
+        "offsets": [
+          [
+            -2,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pupil": {
+          "x": 86,
+          "y": 18,
+          "width": 4,
+          "height": 4,
+          "color": "#060513",
+          "pixels": [
+            [
+              "#3a3a48",
+              "#11102a",
+              "#8f8f95",
+              "#07051a"
+            ],
+            [
+              "#0f0e27",
+              "#0d0c27",
+              "#02010d",
+              "#06061c"
+            ],
+            [
+              "#0c0c22",
+              "#08071a",
+              "#060513",
+              "#070512"
+            ],
+            [
+              "#040319",
+              "#080816",
+              "#090812",
+              "#030617"
+            ]
+          ]
+        },
+        "highlight": {
+          "x": 88,
+          "y": 18,
+          "color": "#8f8f95"
+        }
+      }
+    ],
+    "heldPupil": {
+      "width": 3,
+      "height": 3
+    }
+  },
+  "phone": {
+    "eyes": [
+      {
+        "bounds": [
+          30,
+          17,
+          46,
+          29
+        ],
+        "center": [
+          38,
+          23
+        ],
+        "origin": [
+          36,
+          21
+        ],
+        "pupil": {
+          "x": 39,
+          "y": 20,
+          "width": 5,
+          "height": 5,
+          "color": "#08071f",
+          "pixels": [
+            [
+              null,
+              "#3c3d4d",
+              "#000008",
+              null,
+              "#555159"
+            ],
+            [
+              "#787a86",
+              "#0e0b27",
+              null,
+              "#06051a",
+              null
+            ],
+            [
+              "#050417",
+              "#0b0a20",
+              "#08061f",
+              "#08081f",
+              null
+            ],
+            [
+              null,
+              "#09091c",
+              "#0b0b22",
+              "#050513",
+              null
+            ],
+            [
+              null,
+              "#141120",
+              "#040410",
+              null,
+              null
+            ]
+          ]
+        },
+        "highlight": {
+          "x": 39,
+          "y": 21,
+          "color": "#787a86"
+        },
+        "offsets": [
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "range": {
+          "left": 4,
+          "right": 2,
+          "up": 1,
+          "down": 2
+        }
+      },
+      {
+        "bounds": [
+          61,
+          11,
+          75,
+          22
+        ],
+        "center": [
+          68,
+          16.5
+        ],
+        "origin": [
+          66,
+          15
+        ],
+        "pupil": {
+          "x": 70,
+          "y": 15,
+          "width": 4,
+          "height": 4,
+          "color": "#08071f",
+          "pixels": [
+            [
+              "#181e32",
+              "#08071f",
+              "#08071f",
+              "#08071f"
+            ],
+            [
+              "#08071f",
+              "#08071f",
+              "#08071f",
+              "#08071f"
+            ],
+            [
+              "#08071f",
+              "#08071f",
+              "#08071f",
+              "#08071f"
+            ],
+            [
+              "#08071f",
+              "#08071f",
+              "#08071f",
+              "#08071f"
+            ]
+          ]
+        },
+        "highlight": {
+          "x": 70,
+          "y": 15,
+          "color": "#181e32"
+        },
+        "offsets": [
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "range": {
+          "left": 2,
+          "right": 3,
+          "up": 1,
+          "down": 1
+        }
+      }
+    ],
+    "heldPupil": {
+      "width": 2,
+      "height": 2
+    }
+  },
+  "images": {
+    "motion/walk/warrior-walk-down-desktop.png": "d029fd00c2e9c0e8ad92fc94fd0c54955190f46cfcd06056c6c9184324996f44",
+    "motion/walk/warrior-walk-up-desktop.png": "929df87669778f959a2fd69e64785a72bc4153ed15baa33d89e8c06a6bc3b8c5",
+    "motion/walk/warrior-walk-side-desktop.png": "9d6c61e9a08d19112ccab264da7e0c93d195dee2a07e2b39460a65e860568f1c",
+    "motion/walk/warrior-stand-up-desktop.png": "04528d733e76ff6c9b9ab8981bc98a17e020e60bec66d89fed3e320941f71cc4",
+    "motion/walk/warrior-stand-side-desktop.png": "195777d9af2140df53e40ab8a1bcc621eed215c431dcd8f066aea827c9abce61",
+    "motion/walk/mage-walk-down-desktop.png": "f82ca306ff307c79464e96b71d5df35fa2d04a2159be8aa1122a934f17742be0",
+    "motion/walk/mage-walk-up-desktop.png": "da3f83f78c2c506c2ab6da0bf475a069118840940f89cf132da9aa6f524fb1b7",
+    "motion/walk/mage-walk-side-desktop.png": "76772d2d26d28fdbb135157d92c1cbbfe8c6448b5fc2d22fe5e846dcc2541d76",
+    "motion/walk/mage-stand-up-desktop.png": "2c4edd627059619cf90448574f05efd1874a56be5115bf62d5b53ef297751b38",
+    "motion/walk/mage-stand-side-desktop.png": "ee5108751c02243b98be90cda307ebdc567bc8681f7e6ebc90c95201b592afc9",
+    "motion/walk/ranger-walk-down-desktop.png": "8de45bdb097db1067254ffba9de1fc8c60c16a36ca5dc983597f4b9e0c32a028",
+    "motion/walk/ranger-walk-up-desktop.png": "e1c5d84d6d5b095b67482eb84ac3cbbc50d3b9dad8bbea77612d62317e66d79b",
+    "motion/walk/ranger-walk-side-desktop.png": "f5794375d8622525e17627ad823fc571389b5f540446ca4c24475e3ed6bc9b29",
+    "motion/walk/ranger-stand-up-desktop.png": "e6c31351036a936d7c7471a878022791daae9f69225cfe25c63106ce2032e513",
+    "motion/walk/ranger-stand-side-desktop.png": "38ce325712dd9191be5eaa1014b63dfedb328a71b89eac205d58b74c1ba87da5",
+    "motion/walk/rogue-walk-down-desktop.png": "9c9f8d3560d025f4d9eff9d7e6da8d90dc0c6e413b812e628abe9880d751346c",
+    "motion/walk/rogue-walk-up-desktop.png": "c2a5454d51cb52ac875ba610809e511dc187883b894fd1e0a5205578afbd7716",
+    "motion/walk/rogue-walk-side-desktop.png": "92c25d0b5a77a40842d0e48a2a1054ed494d81fb064916bc0dbbddddcf38ccd0",
+    "motion/walk/rogue-stand-up-desktop.png": "756226bd1b17e7290853fd1a2c167ffea0872b143832e573fe107723811a076c",
+    "motion/walk/rogue-stand-side-desktop.png": "ac602a448fd97f3a1abb10bd4392f27e12ef301b818b020dde4cf298685b6e2e",
+    "motion/walk/alchemist-walk-down-desktop.png": "eb174ff6cd7653efd600663d88a6ca244b1195f5fde77c3d82c4b202f335e578",
+    "motion/walk/alchemist-walk-up-desktop.png": "96b820cef4ceb5a038b21789c8dad1ca5145748c3fdf8673b8074a32e8d652b6",
+    "motion/walk/alchemist-walk-side-desktop.png": "21701f1d2abcbfac0c960045066062fe80e7609c7e80f59b11d6aba2c97c6583",
+    "motion/walk/alchemist-stand-up-desktop.png": "52e32c32abe455c2ca9718de4ddcb8560e1fc61a0aff0ce2880d07245a16e8df",
+    "motion/walk/alchemist-stand-side-desktop.png": "44b36413a120a7531e5deb1adcf6098243b9ce2dbdd3f2e99c37b4e49fe25e3d",
+    "motion/walk/bard-walk-down-desktop.png": "7f352612c085a0775d46f7c5a1e7972437a87243ed6893db1b4efae61308302c",
+    "motion/walk/bard-walk-up-desktop.png": "7574fbeb721e7622703098ce5738f81f68b58e45f7f428ea0d0bb70077976bac",
+    "motion/walk/bard-walk-side-desktop.png": "2a76546d07957debb2a11add3bad62af16dab620e1433349fe71bb7fe088e30c",
+    "motion/walk/bard-stand-up-desktop.png": "2f57449849a6166e98c4ba66e62b08d96be50acb127bc5f036eb03c21ad8eaca",
+    "motion/walk/bard-stand-side-desktop.png": "deed852ebd07c3168cf17c071d7aec2932b5a3c48cda218136b1a0c19b4fd9dc",
+    "motion/walk/cartographer-walk-down-desktop.png": "2e7c7998e3f644e5a944822fe3df4125f95b5bb35f4bad40eee9ff642ff81da7",
+    "motion/walk/cartographer-walk-up-desktop.png": "6ca3d4c22824ef1c65e31610a170ff367e22cc524f8076e1d70be3198380e64a",
+    "motion/walk/cartographer-walk-side-desktop.png": "12c8ba4fe087bf0c4bfda44d385e061bce51abffd4d17dc0125e354f3656e7cd",
+    "motion/walk/cartographer-stand-up-desktop.png": "775322e4e944ca38686e5a1deb8d54f59ba7ab9d1ca9b0abd14190aaa7cbc99b",
+    "motion/walk/cartographer-stand-side-desktop.png": "fbf33272851a30f83754a478da3d8565ea4b715c97fc3eccabcd25c5bfd4a3ce",
+    "motion/walk/physician-walk-down-desktop.png": "90fee0f546798e08d0b4dcad6a7229908baed3d9e9c11bbdab32b71245f5f43e",
+    "motion/walk/physician-walk-up-desktop.png": "5cc8dc366b15d3cd77d14c744c219c64152120b03e91f8db301ea61eacd90f33",
+    "motion/walk/physician-walk-side-desktop.png": "802d82008f4e442699489ab2c224a198b6a9f8868176651fa94d1917a38507b2",
+    "motion/walk/physician-stand-up-desktop.png": "042d0b76e715631eef06f3791c14f440c952824ea276f67221409492be201911",
+    "motion/walk/physician-stand-side-desktop.png": "d14149ca344295386f76e3f052b6b943f027caa08caa5cc2f1d5c7faedb4345c",
+    "motion/walk/warrior-walk-down-phone.png": "560549b4d336b68d19a7b66620e8a89e8866cb9ef3e04cfd23c6bc3b5073ce48",
+    "motion/walk/warrior-walk-up-phone.png": "e5372de52a8dcd4c8b96374adc7671495059c1abcbffa458cd81dabae57847a3",
+    "motion/walk/warrior-walk-side-phone.png": "4aab6c0c118436d1b27a00ff1fc69f8a53e29a35fec3efd2a56e88d713161151",
+    "motion/walk/warrior-stand-up-phone.png": "0be21c3ea69ad16a330bec1d32941eb70217808380bca072aa87ba65e634023e",
+    "motion/walk/warrior-stand-side-phone.png": "bc517eac928a538a4c997979e452a08c0726f1eb82d9931e44f8ffe99d990572",
+    "motion/walk/mage-walk-down-phone.png": "56a620491f945a0bce4625842def6d07c3caa32cef75996038929c44e65720dc",
+    "motion/walk/mage-walk-up-phone.png": "dad4de348dc2bd7abede98effa3ea0f2f445defb7dc380751a780933cdc21eb6",
+    "motion/walk/mage-walk-side-phone.png": "ddc6b4865380dfa73bdc75a5e7d877271bf6193fc09cecb0386fb4400b9708a6",
+    "motion/walk/mage-stand-up-phone.png": "7dc5f5c21c49f22198ad78d74366080408e39ad0a8352fdd8a1a34b419d24f9e",
+    "motion/walk/mage-stand-side-phone.png": "9ceb070031b4c10c6279cde105c41c76f3341c399a28cfaf2334ba7fdd5e09d9",
+    "motion/walk/ranger-walk-down-phone.png": "1ff27a6ff1f244c145431d68082826bc7069863dbd84633b2c1bf2d260d53266",
+    "motion/walk/ranger-walk-up-phone.png": "baad852262511fec06a03604246902c0545b8162e24254b8725e04c81a902505",
+    "motion/walk/ranger-walk-side-phone.png": "90176524f209abdc021c4cdec7d2e76a9f1e12ad15cde19c0ed56761e4aeac50",
+    "motion/walk/ranger-stand-up-phone.png": "1d617edeaad1688cfbfcb637264616233c3e2e42425fc5371495472a1accc0a6",
+    "motion/walk/ranger-stand-side-phone.png": "3e5f2b24b8713df4638fe3ecb0596a110b58b93dbf636e614a0f51aa322d0d05",
+    "motion/walk/rogue-walk-down-phone.png": "e5f297d6aba3bb44ad60256134723fb1ac8533f27395e4ae0af712380701b17c",
+    "motion/walk/rogue-walk-up-phone.png": "49a6701c0eb2f659c19b54f1634cff322f03fd12ec2b00c19dfb3a74ebc53208",
+    "motion/walk/rogue-walk-side-phone.png": "c3f9fa28175d40611fcd1213a23814dfa24f5fb083b08ae2d2f075c01d30e0d3",
+    "motion/walk/rogue-stand-up-phone.png": "81593f80295f5b682b73347070a2a00fce23ce89985ca9b446e0f453b1c331e6",
+    "motion/walk/rogue-stand-side-phone.png": "7f202219f858b83f0697dc68ceb9276ac478f31b9b6f07fa266dadd53897e046",
+    "motion/walk/alchemist-walk-down-phone.png": "8787da72fb8f9c99393437bd34be3a8abb17080390bea9526093e4e075c4d55b",
+    "motion/walk/alchemist-walk-up-phone.png": "89838f13774b10189b152c1a5da84d437db09d1abf323050c552d4747d9a735b",
+    "motion/walk/alchemist-walk-side-phone.png": "e2c89192b1d2ad752031a9c2e4a9ecfb7376ba02e43cb3331367f7c76e794ef9",
+    "motion/walk/alchemist-stand-up-phone.png": "5cf270d9b69728ad9f5c7a9cba91012d2a8dabd0deb384bd5e77ff84f812c99a",
+    "motion/walk/alchemist-stand-side-phone.png": "94564bd0890760dbaeeec8323ea05f62261f3ab798a5ff6cf74d6fca13694f84",
+    "motion/walk/bard-walk-down-phone.png": "c8909f424ee883c6b3f99b04a17f9401f805e118aa55c894ce81c9695f33f663",
+    "motion/walk/bard-walk-up-phone.png": "414d62c2b82b0358f1ae3cebb0612ba0255007de00c6454b9f137da46e6c6f7e",
+    "motion/walk/bard-walk-side-phone.png": "09994ebffcea5d17d3e032338980adee65a8c06042cc9ce4fcde61e24775c381",
+    "motion/walk/bard-stand-up-phone.png": "4a106131416c84aa5ee0952a996279f24c6e2b0d275daf0bb98c3781e6ea9438",
+    "motion/walk/bard-stand-side-phone.png": "1276763cc10415d06416912339a3e04283cc8069eff758321a4a2f1befae1bec",
+    "motion/walk/cartographer-walk-down-phone.png": "201882d0d90e1b7e679e19dbba381bf2919ce262d073aa371b58a74dd964a987",
+    "motion/walk/cartographer-walk-up-phone.png": "86135f7154948ce2a38a4bda973789bc3103f98a22b177d3044128a6e4d37d3d",
+    "motion/walk/cartographer-walk-side-phone.png": "0578a2a59a577f12d3c90bcd65bcfe8f98fe83233cd03b636c3bcf7bc5e0bb63",
+    "motion/walk/cartographer-stand-up-phone.png": "05a7e7af823a178568db93c40ba89f6bceb84675478d8daccac9a7971361429b",
+    "motion/walk/cartographer-stand-side-phone.png": "8c8e4387e5fe57b5b5c4a83fb1848ee41db5e32eaa770680342b17e43619239d",
+    "motion/walk/physician-walk-down-phone.png": "50da55ad04b4b67a3b1836e9a9e91038b69628e4dc09532105db4ec44f37a3cf",
+    "motion/walk/physician-walk-up-phone.png": "abcf966b9361e64f8afa78214f216dfb99ee16522f84d714ff97164425e3ff55",
+    "motion/walk/physician-walk-side-phone.png": "78d1bc1c2ef16f78a5ee08ab4619e7a6d9b7f7b1bf5210f8f7953068e0cc3123",
+    "motion/walk/physician-stand-up-phone.png": "ea2b89c18b5a7de7a80be93be12bf161b71da6f3576d411a5616274a043a74a9",
+    "motion/walk/physician-stand-side-phone.png": "4ae29092c1e91e0b91ea634d28c7e44daa922037aedf13b24e73b4e8b9b17e4b",
+    "mimiku/home/lookbase-phone.png": "b658c530c55355051201f22ff273c22a3d01b2a8fae61f355dfe0b092d814e35",
+    "mimiku/buddy/lookbase-desktop.png": "95b351efea17a7969995b42afa12e768607bcb48b927f58f43d988ae9abb7455"
+  }
+}
