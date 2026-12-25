@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -14,6 +16,8 @@ const drawImage = vi.fn();
 const fillRect = vi.fn();
 let sheets: { onload: (() => void) | null; src: string }[];
 let desktop: boolean;
+/** What the server answers for the look base. */
+let lookBase: (file: string) => Uint8Array<ArrayBuffer>;
 let reduced: boolean;
 const mediaListeners = new Set<() => void>();
 
@@ -29,6 +33,11 @@ beforeEach(() => {
   mediaListeners.clear();
   sheets = [];
   desktop = false;
+  lookBase = (file) => new Uint8Array(readFileSync(path.join(process.cwd(), "public", file)));
+  vi.stubGlobal("fetch", vi.fn(async (address: string) => new Response(lookBase(address.split("?")[0]))));
+  vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL: () => "blob:look", revokeObjectURL: vi.fn() }));
+  vi.spyOn(crypto.subtle, "digest").mockImplementation(async (_, bytes) =>
+    new Uint8Array(createHash("sha256").update(new Uint8Array(bytes as ArrayBuffer)).digest()).buffer);
   reduced = false;
   vi.stubGlobal("innerWidth", 390);
   vi.stubGlobal("innerHeight", 844);
@@ -56,10 +65,15 @@ afterEach(() => {
 });
 
 const refs = { quickRef: createRef<HTMLElement>(), sideMenuRef: createRef<HTMLElement>() };
-function show({ loaded = true, children = null as React.ReactNode } = {}) {
+/** The look base arrives through `fetch`, a little after the other images are asked for. */
+const load = async () => {
+  await settle();
+  act(() => sheets.forEach((sheet) => sheet.onload!()));
+};
+async function show({ loaded = true, children = null as React.ReactNode } = {}) {
   const result = render(<div data-testid="shell">{children}<MimikuBuddy quick {...refs} /></div>);
   const buddy = () => result.container.querySelector<HTMLElement>("[data-mimiku-buddy]")!;
-  if (loaded) act(() => sheets.forEach((sheet) => sheet.onload!()));
+  if (loaded) await load();
   return { ...result, buddy, shell: result.getByTestId("shell") };
 }
 const at = (element: HTMLElement) => element.style.transform;
@@ -70,10 +84,15 @@ const hidePage = (hidden: boolean) => {
   document.dispatchEvent(new Event("visibilitychange"));
 };
 
-it("shows nothing until all the art has loaded, and is decorative", () => {
-  const { buddy } = show({ loaded: false });
-  expect(sheets.map(({ src }) => src).sort()).toEqual(
-    ["concerned", "happy", "held", "idle", "lookbase", "sleep"].map((name) => `/pixel-ui/v1/mimiku/buddy/${name}-small.png`));
+it("shows nothing until all the art has loaded, and is decorative", async () => {
+  const { buddy } = await show({ loaded: false });
+  await settle();
+  const address = (name: string) => {
+    const file = `mimiku/buddy/${name}-small.png` as keyof typeof eyes.images;
+    return `/pixel-ui/v1/${file}?v=${eyes.images[file].slice(0, 8)}`;
+  };
+  expect(sheets.map(({ src }) => src).sort()).toEqual([...["concerned", "happy", "held", "idle", "sleep"].map(address), "blob:look"]);
+  expect(vi.mocked(fetch).mock.calls).toEqual([[address("lookbase")]]);
   act(() => sheets.slice(1).forEach((sheet) => sheet.onload!()));
   expect(buddy().hidden).toBe(true);
   act(() => sheets[0].onload!());
@@ -115,8 +134,8 @@ it("leaves eye white on all four sides of the small pupils, so that they never m
   expect(wrong).toEqual([]);
 });
 
-it("draws native pixels, the pupils on the looking face included", () => {
-  const { buddy } = show();
+it("draws native pixels, the pupils on the looking face included", async () => {
+  const { buddy } = await show();
   expect(at(buddy())).toBe("translate(8px, 693px)");
   expect(drawImage.mock.lastCall!.slice(1)).toEqual([0, 0, 64, 67, 0, 0, 64, 67]);
   expect(fillRect.mock.calls).toEqual(pupilsAt(4));
@@ -128,9 +147,28 @@ it("draws native pixels, the pupils on the looking face included", () => {
   expect(buddy().dataset.look).toBe("up-right");
 });
 
-it("switches the art at 768px; the taller desktop happy frames keep their feet", () => {
+it.each(["small", "desktop"] as const)("draws the whole picture, and no pupils, when the %s look base is another version", async (variant) => {
+  desktop = variant === "desktop";
+  lookBase = () => new Uint8Array([1, 2, 3]);
+  const { buddy } = await show();
+  expect(buddy().hidden).toBe(false);
+  expect(buddy().dataset.face).toBe("look");
+  const [image, ...area] = drawImage.mock.lastCall!;
+  expect(image.src).toContain(desktop ? "/motion/mimiku-idle-desktop.png?v=" : "/mimiku/buddy/idle-small.png?v=");
+  expect(area.slice(0, 4)).toEqual(desktop ? [0, 0, 118, 123] : [0, 0, 64, 67]);
+  fireEvent.pointerDown(document.body, point(380, 80));
+  expect(buddy().dataset.look).not.toBe("ahead");
+  expect(fillRect).not.toHaveBeenCalled();
+});
+
+it("shows nothing when the look base cannot be loaded", async () => {
+  vi.mocked(fetch).mockRejectedValue(new TypeError("offline"));
+  expect((await show()).buddy().hidden).toBe(true);
+});
+
+it("switches the art at 768px; the taller desktop happy frames keep their feet", async () => {
   desktop = true;
-  const { buddy } = show();
+  const { buddy } = await show();
   expect(buddy().dataset.mimikuBuddy).toBe("desktop");
   const canvas = buddy().querySelector("canvas")!;
   expect([canvas.width, canvas.height, canvas.style.left, canvas.style.top]).toEqual([120, 126, "-1px", "-3px"]);
@@ -139,11 +177,12 @@ it("switches the art at 768px; the taller desktop happy frames keep their feet",
   expect(drawImage.mock.lastCall!.slice(1)).toEqual([0, 0, 120, 126, 0, 0, 120, 126]);
   desktop = false;
   act(() => mediaListeners.forEach((listener) => listener()));
+  await load();
   expect(buddy().dataset.mimikuBuddy).toBe("small");
 });
 
-it("keeps its place on this device after a drag", () => {
-  const { buddy, unmount } = show();
+it("keeps its place on this device after a drag", async () => {
+  const { buddy, unmount } = await show();
   fireEvent.pointerDown(buddy(), point(40, 720));
   fireEvent.pointerMove(buddy(), point(300, 400));
   expect(buddy().dataset.pose).toBe("held");
@@ -154,19 +193,19 @@ it("keeps its place on this device after a drag", () => {
   expect(place[0]).toBe("318");
   unmount();
   sheets = [];
-  const again = show();
+  const again = await show();
   expect(at(again.buddy()).match(/\d+/g)![0]).toBe("318");
   expect(Math.abs(Number(at(again.buddy()).match(/\d+/g)![1]) - Number(place[1]))).toBeLessThanOrEqual(1);
 });
 
-it.each(['{"side":"up","ratio":1}', '{"side":"left","ratio":7}', "null", "{"])("ignores a stored place it cannot use: %s", (stored) => {
+it.each(['{"side":"up","ratio":1}', '{"side":"left","ratio":7}', "null", "{"])("ignores a stored place it cannot use: %s", async (stored) => {
   localStorage.setItem("mimic.buddy.place", stored);
-  expect(at(show().buddy())).toBe("translate(8px, 693px)");
+  expect(at((await show()).buddy())).toBe("translate(8px, 693px)");
 });
 
-it("takes its own taps, and only watches the others", () => {
+it("takes its own taps, and only watches the others", async () => {
   const pressed = vi.fn();
-  const { buddy, getByRole } = show({ children: <button onClick={pressed} onPointerDown={pressed}>x</button> });
+  const { buddy, getByRole } = await show({ children: <button onClick={pressed} onPointerDown={pressed}>x</button> });
   document.addEventListener("pointerdown", pressed);
   fireEvent.pointerDown(buddy(), point(40, 720));
   fireEvent.click(buddy());
@@ -180,7 +219,7 @@ it("takes its own taps, and only watches the others", () => {
 });
 
 it("goes away for a dialog, the record animation and a text field, and comes back at the same place", async () => {
-  const { buddy, container } = show({ children: <><dialog /><div data-record-ledger-companion hidden /><input aria-label="t" /><textarea /><input type="checkbox" /></> });
+  const { buddy, container } = await show({ children: <><dialog /><div data-record-ledger-companion hidden /><input aria-label="t" /><textarea /><input type="checkbox" /></> });
   const before = at(buddy());
   const dialog = container.querySelector("dialog")!;
   const companion = container.querySelector<HTMLElement>("[data-record-ledger-companion]")!;
@@ -202,14 +241,14 @@ it("goes away for a dialog, the record animation and a text field, and comes bac
   expect(buddy().hidden).toBe(false);
 });
 
-it("does not stand on the links of a low desktop menu", () => {
+it("does not stand on the links of a low desktop menu", async () => {
   desktop = true;
   localStorage.setItem("mimic.buddy.place", '{"side":"right","ratio":1}');
   const menu = document.createElement("div");
   const links = menu.appendChild(document.createElement("ul"));
   links.getBoundingClientRect = () => rect(0, 72, 240, 700);
   const { container } = render(<div><MimikuBuddy quick quickRef={refs.quickRef} sideMenuRef={{ current: menu }} /></div>);
-  act(() => sheets.forEach((sheet) => sheet.onload!()));
+  await load();
   const buddy = container.querySelector<HTMLElement>("[data-mimiku-buddy]")!;
   expect(buddy.hidden).toBe(false);
   fireEvent.pointerDown(buddy, point(350, 620));
@@ -218,10 +257,10 @@ it("does not stand on the links of a low desktop menu", () => {
   expect(buddy.hidden).toBe(true);
 });
 
-it("goes away while the on-screen keyboard takes 150px or more, but not for a zoomed page", () => {
+it("goes away while the on-screen keyboard takes 150px or more, but not for a zoomed page", async () => {
   const viewport = Object.assign(new EventTarget(), { height: 844, scale: 1 });
   vi.stubGlobal("visualViewport", viewport);
-  const { buddy } = show();
+  const { buddy } = await show();
   const resize = (height: number, scale = 1) => { Object.assign(viewport, { height, scale }); viewport.dispatchEvent(new Event("resize")); return buddy().hidden; };
   expect(resize(844 - 149)).toBe(false);
   expect(resize(844 - 150)).toBe(true);
@@ -229,7 +268,7 @@ it("goes away while the on-screen keyboard takes 150px or more, but not for a zo
 });
 
 it("cheers a saved record after the record animation", async () => {
-  const { buddy, container } = show({ children: <div data-record-ledger-companion hidden /> });
+  const { buddy, container } = await show({ children: <div data-record-ledger-companion hidden /> });
   const companion = container.querySelector<HTMLElement>("[data-record-ledger-companion]")!;
   companion.hidden = false;
   announceRecordSaved();
@@ -241,8 +280,8 @@ it("cheers a saved record after the record animation", async () => {
   expect(buddy().dataset.pose).toBe("recorded");
 });
 
-it("runs no timer on a hidden page, and none after it is gone", () => {
-  const { unmount } = show();
+it("runs no timer on a hidden page, and none after it is gone", async () => {
+  const { unmount } = await show();
   expect(vi.getTimerCount()).toBe(1);
   hidePage(true);
   expect(vi.getTimerCount()).toBe(0);
@@ -253,17 +292,17 @@ it("runs no timer on a hidden page, and none after it is gone", () => {
 });
 
 it.each([["the system setting", () => { reduced = true; }], ["paused scenes", () => localStorage.setItem("mimic.landing.animation-paused", "true")]])(
-  "does not move with %s", (_, set) => {
+  "does not move with %s", async (_, set) => {
     set();
-    const { buddy } = show();
+    const { buddy } = await show();
     const seen = new Set([at(buddy())]);
     for (let step = 0; step < 80; step += 1) { act(() => { vi.advanceTimersByTime(200); }); seen.add(at(buddy())); }
     expect(seen.size).toBe(1);
     expect(buddy().dataset).toMatchObject({ pose: "sleep", dots: "" });
   });
 
-it("asks the page for room at its end only while it stands there", () => {
-  const { buddy, shell, unmount } = show();
+it("asks the page for room at its end only while it stands there", async () => {
+  const { buddy, shell, unmount } = await show();
   const room = () => shell.style.getPropertyValue("--mimic-buddy-clearance");
   expect(room()).toBe(`${844 - 693 + 16}px`);
   fireEvent.pointerDown(buddy(), point(40, 720));
@@ -274,8 +313,8 @@ it("asks the page for room at its end only while it stands there", () => {
   expect(room()).toBe("");
 });
 
-it("can be switched off and on for this device at once", () => {
-  const { buddy } = show();
+it("can be switched off and on for this device at once", async () => {
+  const { buddy } = await show();
   act(() => setBuddyShown(false));
   expect(buddy()).toBeNull();
   expect(localStorage.getItem("mimic.buddy.hidden")).toBe("true");

@@ -83,4 +83,14 @@ describe("PWA cache policy", () => {
     expect(serviceWorker).not.toContain("pixel-ui\\/characters");
     expect(serviceWorker).not.toContain("/brand/mimiku-");
   });
+
+  it("keeps art by its whole address, and only under the version it really is (fix round 8)", () => {
+    const serviceWorker = readProjectFile("src/app/sw.ts");
+
+    // `?v=<sha256>` tells two contents of one file apart: nothing may drop the query from the key.
+    expect(serviceWorker).not.toMatch(/ignoreSearch|cacheKeyWillBeUsed/);
+    expect(serviceWorker).toMatch(
+      /cacheName: "mimic-page-visual-v1",\s+plugins: \[\s+\{ cacheWillUpdate: keepOnlyOwnVersion \},/,
+    );
+  });
 });

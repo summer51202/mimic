@@ -98,6 +98,15 @@ const phaseMimikuBuddy = [
   ...["idle", "happy", "concerned", "held", "sleep", "lookbase"].map((state) => `mimiku-native/buddy/${state}-small.png`),
   "mimiku-native/buddy/eyes.json",
 ];
+// What the buddy draws with these eyes, the art shared with the scenes included. `eyes.json` records the SHA-256 of
+// each: the addresses get their version from it, and pupils are only drawn on the look base they were measured on.
+const buddyEyes = "mimiku-native/buddy/eyes.json";
+const buddyArt = [
+  ...phaseMimikuBuddy.filter((path) => path !== buddyEyes),
+  "motion/mimiku-idle-desktop.png",
+  "motion/mimiku-adventure-complete-desktop.png",
+  "mimiku-native/mimiku-concerned-desktop.png",
+];
 const runtimePath = (path) => phaseAvatarMotion.includes(path)
   ? path.replace(/^avatar-motion\/(.*)-sheet\.png$/, "motion/$1.png")
   : phaseMimikuStates.includes(path)
@@ -182,6 +191,17 @@ for (const asset of assets) {
   await verifyHash(destination, asset);
   asset.runtime_target = target;
   asset.disposition = dispositions.get(asset.path);
+}
+
+if (selection.paths.some((path) => path === buddyEyes || buddyArt.includes(path))) {
+  const eyesAsset = manifest.assets.find(({ path }) => path === buddyEyes);
+  await verifyHash(join(approved, buddyEyes), eyesAsset);
+  const eyes = JSON.parse(await readFile(join(approved, buddyEyes), "utf8"));
+  eyes.images = Object.fromEntries(buddyArt.map((path) =>
+    [runtimePath(path), manifest.assets.find((asset) => asset.path === path).sha256]));
+  const text = JSON.stringify(eyes, null, 2) + "\n";
+  for (const file of [join(approved, buddyEyes), join(root, eyesAsset.runtime_target)]) await writeFile(file, text);
+  eyesAsset.sha256 = createHash("sha256").update(text).digest("hex");
 }
 
 const updated = JSON.stringify(manifest, null, 2) + "\n";

@@ -3,6 +3,7 @@
 import zh from "@/i18n/messages/zh-TW.json";
 import ja from "@/i18n/messages/ja.json";
 import en from "@/i18n/messages/en.json";
+import { keepOnlyOwnVersion } from "@/shared/pwa/versioned-asset";
 
 import type {
   PrecacheEntry,
@@ -59,9 +60,12 @@ const runtimeCaching: RuntimeCaching[] = [
   {
     matcher: ({ sameOrigin, url }) =>
       sameOrigin && /^\/pixel-ui\/v1\/.+\.png$/.test(url.pathname),
+    // Kept by the whole address, `?v=` included: a file that changes under its name needs a new version there
+    // (docs/design/pixel-regression-standard.md §8).
     handler: new CacheFirst({
       cacheName: "mimic-page-visual-v1",
       plugins: [
+        { cacheWillUpdate: keepOnlyOwnVersion },
         new ExpirationPlugin({
           maxEntries: 48,
           maxAgeSeconds: 30 * 24 * 60 * 60,

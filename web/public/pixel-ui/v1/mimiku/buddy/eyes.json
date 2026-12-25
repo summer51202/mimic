@@ -381,5 +381,19 @@
       "width": 1,
       "height": 1
     }
+  },
+  "images": {
+    "mimiku/buddy/held-desktop.png": "46c909b392c8da450e3405e257ffe5ca29bae147e1459ce95bf339977908b73d",
+    "mimiku/buddy/sleep-desktop.png": "97755d67a0d6dc68cfa90b69ec72331ef7b4c82cef189f722ebb5bc421e52f24",
+    "mimiku/buddy/lookbase-desktop.png": "95b351efea17a7969995b42afa12e768607bcb48b927f58f43d988ae9abb7455",
+    "mimiku/buddy/idle-small.png": "751c893a7d71b00f85eaf30dba002e53335b3bec9cf6474dcf86387272534e14",
+    "mimiku/buddy/happy-small.png": "3dea32ce88b801d7b7eb60d07a06db4efcbba25f203a11f94ec2dd3e02190460",
+    "mimiku/buddy/concerned-small.png": "c14713f233f90bc99bc60083b3f15a655ff3971dd41ea65e9fdb8df8aae28246",
+    "mimiku/buddy/held-small.png": "236548d419b61a9053b436263c25578126266121dd52745b1b0d8de0b5e51bd1",
+    "mimiku/buddy/sleep-small.png": "8cdadf7e3e4fb99735eb41566d23ab16fa1196cdf6ac2fca7f7e69cf036f2069",
+    "mimiku/buddy/lookbase-small.png": "c47c35022cc39c3389bc30db85ee11041787054db41899a008a6e40aba257a60",
+    "motion/mimiku-idle-desktop.png": "0b8b02f95ccb6ab14c62dff03cebb6c7723852599848314d112eef14d1760887",
+    "motion/mimiku-adventure-complete-desktop.png": "c20269280bc10bdae5ed00688d9b21415d88407dbe5a62c858f352ca348034fd",
+    "mimiku/state-concerned-desktop.png": "756c0a186a65e9dfa514691fe54d2ae04fafd036f66e5ba3910f5d423af6c385"
   }
 }

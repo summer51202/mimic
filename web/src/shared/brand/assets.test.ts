@@ -169,7 +169,13 @@ it("ships exactly the approved Phase 2A–2F, Guild, Avatar, Avatar motion, Mimi
   }
   // One data file for both sizes: each half is what its review recorded.
   const eyes = JSON.parse(await readFile(path.join(directory, "mimiku/buddy/eyes.json"), "utf8"));
-  expect(Object.keys(eyes)).toEqual(["desktop", "small"]);
+  expect(Object.keys(eyes)).toEqual(["desktop", "small", "images"]);
+  // The versions of the images these eyes belong to, from the promotion script.
+  const shared = ["motion/mimiku-idle-desktop.png", "motion/mimiku-adventure-complete-desktop.png", "mimiku/state-concerned-desktop.png"];
+  expect(Object.keys(eyes.images).sort()).toEqual([...buddyImages.map((name) => `mimiku/buddy/${name}`), ...shared].sort());
+  for (const [name, sha256] of Object.entries(eyes.images)) {
+    expect(createHash("sha256").update(await readFile(path.join(directory, name))).digest("hex"), name).toBe(sha256);
+  }
   for (const variant of ["desktop", "small"] as const) {
     expect(eyes[variant]).toEqual(JSON.parse(await fromRoot(reviewFile(variant, "eyes.json")).then(String))[variant]);
   }
