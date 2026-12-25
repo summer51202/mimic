@@ -197,7 +197,7 @@ test("renders eleven viewports and three data states against real financial data
     await populated.setOffline(true);
     await expect(quick).toBeDisabled();
     await expect(dialogue).toContainText("現在離線，我先幫你看著最後的狀態。");
-    await expect(filledPage.getByRole("status")).toContainText("目前離線");
+    await expect(filledPage.getByRole("status").filter({ hasText: "目前離線" })).toBeVisible();
     await populated.setOffline(false);
     await filledPage.addStyleTag({ content: "html { font-size: 200%; }" });
     await expect(stage).toHaveAttribute("data-card-flow", "");

@@ -81,7 +81,7 @@ async function createCommitment(page: Page, name: string, amount: string) {
   await page.getByLabel('排程名稱').fill(name);
   await page.getByLabel('預設投入金額').fill(amount);
   await page.getByRole('button', { name: '儲存投入排程' }).click();
-  await expect(page.getByRole('status')).toContainText('投入排程已儲存');
+  await expect(page.getByRole('status').filter({ hasText: '投入排程已儲存' })).toBeVisible();
 }
 
 async function createExpense(page: Page, title: string, amount: string, advancedBy?: string) {
@@ -94,7 +94,7 @@ async function createExpense(page: Page, title: string, amount: string, advanced
     await page.getByLabel('代墊參與者').selectOption({ label: advancedBy });
   }
   await page.getByRole('button', { name: '記錄基金支出' }).click();
-  await expect(page.getByRole('status')).toContainText('基金支出已記錄');
+  await expect(page.getByRole('status').filter({ hasText: '基金支出已記錄' })).toBeVisible();
 }
 
 test('pooled fund completes the real private lifecycle and accounting journey', async ({ page, context, browser }, testInfo: TestInfo) => {
@@ -144,7 +144,7 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
 
     await page.getByLabel('加入參與者').selectOption(partnerId);
     await page.getByRole('button', { name: '加入寶箱' }).click();
-    await expect(page.getByRole('status')).toContainText('已加入寶箱參與者');
+    await expect(page.getByRole('status').filter({ hasText: '已加入寶箱參與者' })).toBeVisible();
 
     await createCommitment(page, '第一期投入', '10');
     await partnerPage.goto(`/app/spaces/${spaceId}`);
@@ -159,12 +159,12 @@ test('pooled fund completes the real private lifecycle and accounting journey', 
     const confirmButton = partnerPage.getByRole('button', { name: '確認已投入' });
     await expect(confirmButton).toBeEnabled();
     await clickHydrated(confirmButton);
-    await expect(partnerPage.getByRole('status')).toContainText('已確認實際投入');
+    await expect(partnerPage.getByRole('status').filter({ hasText: '已確認實際投入' })).toBeVisible();
     await expect(partnerPage.getByTestId('pooled-book')).toHaveText('$10');
     await page.reload();
     await settleHydration(page);
     await page.getByRole('button', { name: '取消這次' }).click();
-    await expect(page.getByRole('status')).toContainText('投入狀態已更新');
+    await expect(page.getByRole('status').filter({ hasText: '投入狀態已更新' })).toBeVisible();
 
     await createExpense(page, '夥伴代墊車票', '3', accounts.partner.displayName);
     await expect(page.getByTestId('pooled-book')).toHaveText('$10');
