@@ -3251,3 +3251,16 @@
 - A published day is never fetched again, so a total cannot change once its days are there.
 
 **Known gaps / follow-ups:** Expenses before 2024-03-02 cannot be converted (the source starts there). Ordinary link navigation in Next can in theory miss the same wake-up; it was not seen. The background fetch lives in one API process and starts again with the next visit after a restart.
+
+## 2026-12-25 — Fix round 6: smallest screen total, quick entry with one chest, currency words, payer names
+
+**Task:** run `.tmp/fix6/prompt.md`: five small problems from earlier reports.  
+**Scope:** backend `personal-imports/text-numbers.ts`, `text-parse.ts`, `shared-expenses/shared-text-parse.ts`, `test/llm-eval/`; web `analysis.css`, `features/quick-expense/only-chest.ts` (new), `app/app/page.tsx`; tests, `e2e/fix-round-6.real-backend.spec.ts` (new), shared sentence spec §3.  
+**What changed:**
+- Below 360 pixels the analysis page is tighter above the total, and the total stands at the right, clear of Mimiku.
+- `/app?quick=1` goes straight to the record dialog when the only chest of all contexts is a personal one.
+- One currency table for personal and shared sentences, with yen, ¥, NTD, 元, ₩, 韓幣 and HK$ added.
+- A payer's name must stand on its own in the text; names of one Chinese character or two letters need an exact match or 付／出／買／請 right after.
+- A currency left at either end of a title is taken off before the form is filled.  
+**Decisions:** ¥ in a JPY or CNY chest, and 元 in a TWD, CNY or HKD chest, mean the chest's own currency. 元 before a number is not read as money (狀元 100). A Chinese currency word joined to a title stays when the sentence has it joined too (元宵, 換美金). Other contexts are read on the server only for `quick=1`, and only while one chest or none was found.  
+**Known gaps / follow-ups:** 小明 no longer finds the member 王小明 (the new rule asks for no Chinese character on either side). 日元 is not in the table. Report: `.tmp/fix6/report.md`.
