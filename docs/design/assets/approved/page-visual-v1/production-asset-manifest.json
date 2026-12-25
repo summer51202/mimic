@@ -4566,11 +4566,11 @@
         },
         {
           "path": "docs/design/assets/reviews/2026-12-25-mimiku-buddy-small/eyes.json",
-          "sha256": "8ac80f79fb6ecc0ffea8576eca1edc0b48b928222add8580b35b4a0187a847d1"
+          "sha256": "99bf32122ed4a89720869fe09c2fded3c186223672f4b153219df083b3a154b6"
         }
       ],
       "export_method": "merge-json-keys",
-      "sha256": "fe7efa413a3f7be05321098dc683e41fd037275d8fd8991c68bc443f12015104",
+      "sha256": "40e444ae982e343424ae823102b8ff807167bcaec08b49a20618d8549461fc28",
       "width": null,
       "height": null,
       "frames": 0,

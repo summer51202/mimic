@@ -1,5 +1,9 @@
 /ops/backup/*.sh text eol=lf
 
+# Hashed byte for byte by the asset tests. Before the exceptions below: the last match wins.
+/web/public/pixel-ui/**/*.json text eol=lf
+/docs/design/assets/**/*.json text eol=lf
+
 # Preserve the recorded bytes of these Phase 1 review sources.
 /docs/design/assets/reviews/2026-09-18-page-visual-phase-1/motion-calibration-v02r-review.html -text
 /docs/design/assets/reviews/2026-09-18-page-visual-phase-1/motion-calibration-v02-review.html -text
@@ -14,6 +18,3 @@
 /docs/design/assets/reviews/2026-09-18-page-visual-phase-1/samples/derivations/home-base/phone-prompt.md -text
 /docs/design/assets/reviews/2026-09-18-page-visual-phase-1/samples/derivations/home-base-v02/desktop-prompt.md -text
 /docs/design/assets/reviews/2026-09-18-page-visual-phase-1/samples/derivations/home-base-v02/phone-prompt.md -text
-
-# Hashed byte for byte by the asset tests.
-/web/public/pixel-ui/**/*.json text eol=lf
