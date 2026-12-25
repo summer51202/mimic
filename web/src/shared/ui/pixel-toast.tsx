@@ -55,6 +55,7 @@ export function PixelToast({ message, onDismiss }: { message: ToastMessage | nul
   return <div className={styles.layer}>
     <div
       className={styles.toast}
+      data-pixel-toast
       data-open={message ? "true" : "false"}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pause({ focus: false }); }}
       onFocus={() => pause({ focus: true })}

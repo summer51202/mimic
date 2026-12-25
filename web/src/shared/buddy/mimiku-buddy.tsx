@@ -1,20 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { pauseKey } from "@/shared/scene/use-scene-motion";
 
 import { buddyArt, buddyMargin, drawBuddy, eyesOf, loadBuddyArt, type BuddyImages, type BuddyVariant } from "./buddy-art";
-import { readBuddyPlace, recordSaved, saveBuddyPlace, useBuddyShown } from "./buddy-settings";
+import { nextPageLine, takeTurn } from "./buddy-lines";
+import { readBuddyPlace, recordSaved, saveBuddyPlace, speaksWhenSaved, useBuddyShown } from "./buddy-settings";
+import { BuddySpeech, createSpeech, type Speech } from "./buddy-speech";
 import {
-  buddyClearance, createBuddy, lookNames, nextBuddyTime, stepBuddy, viewBuddy, type BuddyEvent, type BuddyLayout,
+  buddyClearance, createBuddy, lookNames, nextBuddyTime, standing, stepBuddy, viewBuddy, type BuddyEvent, type BuddyLayout,
 } from "./buddy-state";
 import styles from "./mimiku-buddy.module.css";
 
 const desktopMedia = "(min-width: 768px)";
 const calmMedia = "(prefers-reduced-motion: reduce)";
 const clearanceProperty = "--mimic-buddy-clearance";
-const coveredBy = "dialog[open], [data-record-ledger-companion]:not([hidden])";
+export const coveredBy = "dialog[open], [data-record-ledger-companion]:not([hidden])";
 /** Lower than this much of the window: the on-screen keyboard is open. */
 const keyboardHeight = 150;
 /** Between the last content and Mimiku, as between it and the record button. */
@@ -31,7 +35,8 @@ interface MimikuBuddyProps {
 }
 
 /**
- * Mimiku keeping company at the edge of the page. Decorative: hidden from assistive technology, never focusable.
+ * Mimiku keeping company at the edge of the page. Decorative: hidden from assistive technology, never focusable; only
+ * what it says is read out.
  * What it does is in `buddy-state.ts`; this component measures, listens, keeps one timer and draws. Each native pixel
  * is one CSS pixel. Nothing shows until all the art has loaded.
  */
@@ -51,7 +56,7 @@ export function MimikuBuddy(props: MimikuBuddyProps) {
   return shown && variant ? <Buddy key={variant} variant={variant} {...props} /> : null;
 }
 
-function isPaused() {
+export function isPaused() {
   try {
     return localStorage.getItem(pauseKey) === "true";
   } catch {
@@ -72,6 +77,14 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
   const rightRef = useRef<HTMLDivElement>(null);
   const { width, height } = buddyArt[variant];
   const margin = buddyMargin[variant];
+  const t = useTranslations("buddy.say");
+  const [idle, saved1, saved2, saved3] = [t("idle"), t("saved.1"), t("saved.2"), t("saved.3")];
+  const speechRef = useRef<HTMLDivElement>(null);
+  const speaker = useRef<Speech | null>(null);
+  const pathname = usePathname();
+
+  // What it was saying was about the page before.
+  useEffect(() => () => speaker.current?.hush(), [pathname]);
 
   useEffect(() => loadBuddyArt(variant, setImages), [variant]);
 
@@ -80,6 +93,8 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
     const context = canvasRef.current!.getContext("2d");
     if (!images || !context) return;
     const shell = root.parentElement!;
+    const speech = createSpeech(speechRef.current!);
+    speaker.current = speech;
     const calmQuery = window.matchMedia(calmMedia);
     const isCalm = () => calmQuery.matches || isPaused();
 
@@ -130,6 +145,13 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
       }
     }
 
+    function speak() {
+      const { said } = state;
+      if (!said || (said.about === "saved" && !speaksWhenSaved())) return speech.hush();
+      const line = said.about === "saved" ? takeTurn("saved", [saved1, saved2, saved3]) : nextPageLine(idle);
+      speech.say(line, () => { const { x, y } = standing(state); return { left: x, top: y, width, height }; }, state.calm);
+    }
+
     function schedule(now: number) {
       clearTimeout(timer);
       if (document.hidden) return;
@@ -139,10 +161,11 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
 
     function send(event: BuddyEvent) {
       const now = performance.now();
-      const { place } = state;
+      const { place, said } = state;
       state = stepBuddy(state, event, now, Math.random());
       if (state.place !== place) saveBuddyPlace(state.place);
       render(now);
+      if (state.said !== said) speak();
       schedule(now);
     }
 
@@ -162,6 +185,7 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
     function resize() {
       layout = measure();
       send({ type: "layout", layout });
+      speech.place();
       cover();
     }
 
@@ -237,12 +261,14 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
       clearTimeout(timer);
       clearTimeout(left);
       listening.abort();
+      speech.hush();
+      speaker.current = null;
       covers.disconnect();
       rails?.disconnect();
       root.hidden = true;
       shell.style.removeProperty(clearanceProperty);
     };
-  }, [images, variant, width, height, quickRef, sideMenuRef]);
+  }, [images, variant, width, height, quickRef, sideMenuRef, idle, saved1, saved2, saved3]);
 
   return (
     <>
@@ -253,6 +279,7 @@ function Buddy({ variant, quick, quickRef, sideMenuRef }: MimikuBuddyProps & { v
         <span className={styles.dot} />
         <span className={styles.dot} />
       </div>
+      <BuddySpeech ref={speechRef} />
     </>
   );
 }

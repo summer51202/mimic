@@ -12,7 +12,11 @@ import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useQuickRequest } from '@/shared/navigation/use-quick-request';
+import { useBuddyLines } from '@/shared/buddy/buddy-lines';
 import { announceRecordSaved } from '@/shared/buddy/buddy-settings';
+import { sharedLines } from '@/shared/buddy/page-lines';
+import { dayIn } from '@/shared/i18n/format-date';
+import { useBrowserClock } from '@/shared/i18n/use-browser-clock';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -65,6 +69,9 @@ export function SharedWorkspace({ initial, quick: requested = false, task }: { i
   const nameFor = (id: string) => data.participants.find(person => person.user_id === id)?.display_name ?? t('shared.formerParticipant');
   const formatMoney = useFormatMoney();
   const money = (minor: string) => formatMoney(minor, space.currency);
+  const clock = useBrowserClock();
+  useBuddyLines('shared', sharedLines(useTranslations('buddy.say'), { expenses: data.expenses.items, more: data.expenses.next_cursor !== null,
+    batches: data.batches.items, currentMonth: (clock?.today ?? dayIn(new Date(), space.timezone)).slice(0, 7) }));
   function closeExpense() {
     if (!editing) clearQuickExpense();
     setDialog(null); setEditing(undefined);

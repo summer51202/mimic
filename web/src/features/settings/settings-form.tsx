@@ -6,7 +6,7 @@ import { type FormEvent, useId, useRef, useState } from "react";
 import { intlLocale, resolveLocale } from "@/i18n/config";
 
 import { AppClientError, appFetch } from "@/shared/api/app-fetch";
-import { setBuddyShown, useBuddyShown } from "@/shared/buddy/buddy-settings";
+import { setBuddyShown, setSpeaksWhenSaved, useBuddyShown, useSpeaksWhenSaved } from "@/shared/buddy/buddy-settings";
 import { MONEY_CURRENCIES } from "@/shared/finance/money-currencies";
 import { LanguageSettings } from "@/shared/i18n/language-switch";
 import { PixelButton } from "@/shared/ui/pixel-button";
@@ -44,6 +44,7 @@ export function SettingsForm({ profile, mainCurrency = null, onLogout }: Setting
   const displayNameRef = useRef<HTMLInputElement>(null);
   const mimicIdRef = useRef<HTMLElement>(null);
   const buddyShown = useBuddyShown();
+  const buddySpeaks = useSpeaksWhenSaved();
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -227,6 +228,10 @@ export function SettingsForm({ profile, mainCurrency = null, onLogout }: Setting
       <label className={styles.buddy}>
         <input checked={buddyShown} onChange={(event) => setBuddyShown(event.target.checked)} type="checkbox" />
         {t("buddy")}
+      </label>
+      <label className={styles.buddy}>
+        <input checked={buddySpeaks} onChange={(event) => setSpeaksWhenSaved(event.target.checked)} type="checkbox" />
+        {t("buddySpeaks")}
       </label>
     </div>
   );

@@ -14,7 +14,9 @@ import { BlockedExpenseDrafts } from '@/shared/drafts/blocked-expense-drafts';
 import { clearQuickExpense } from '@/shared/navigation/clear-quick-expense';
 import { useQuickAction } from '@/shared/navigation/quick-action';
 import { useQuickRequest } from '@/shared/navigation/use-quick-request';
+import { useBuddyLines } from '@/shared/buddy/buddy-lines';
 import { announceRecordSaved } from '@/shared/buddy/buddy-settings';
+import { personalLines } from '@/shared/buddy/page-lines';
 import { useRecordLedgerCompanion } from '@/shared/scene/record-ledger-companion';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -50,6 +52,7 @@ export function PersonalPage({ data, quick: requested = false, entry: requestedE
   const form = useTranslations('expenseForm');
   const nav = useTranslations('nav');
   const analysis = useTranslations('analysis');
+  const say = useTranslations('buddy.say');
   const formatMoney = useFormatMoney();
   const formatDay = useFormatDay();
   const appLocale = resolveLocale(useLocale());
@@ -123,6 +126,7 @@ export function PersonalPage({ data, quick: requested = false, entry: requestedE
   function categoryName(id: string, fallback: string) {
     return terms.find(item => item.id === id)?.name ?? fallback;
   }
+  useBuddyLines('personal', personalLines(say, { month: monthData, currentMonth, categoryName, day: formatDay }));
   async function refresh() {
     if (!space || !monthData) return null;
     const [month, categories, tags] = await Promise.all([

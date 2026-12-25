@@ -1,6 +1,8 @@
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { appFetch } from '@/shared/api/app-fetch';
+import { resetTurns } from '@/shared/buddy/buddy-lines';
+import { setBuddyShown } from '@/shared/buddy/buddy-settings';
 import { render } from '@/test/render-with-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './home-page';
@@ -232,3 +234,38 @@ describe('UX track 2 on Home', () => {
   });
 });
 
+
+describe('Mimiku in the home scene', () => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+  const lunch = { id: 'l', title: '午餐', occurred_on: today, amount_minor: '12000' };
+  const show = () => {
+    const { container } = render(<HomePage data={{ ...response, cards: [{ ...response.cards[0], recent_activity: [lunch] as never }] }} groups={[]} openQuick={false} />);
+    return { container, mimiku: container.querySelector<HTMLElement>('[data-layer="mimiku"]')!, speech: container.ownerDocument.querySelector<HTMLElement>('[data-mimiku-speech]')! };
+  };
+  beforeEach(() => { localStorage.clear(); resetTurns(); });
+  afterEach(() => { setBuddyShown(true); });
+
+  it('says one sentence after the other when tapped', () => {
+    const { mimiku, speech } = show();
+    expect(speech).toHaveAttribute('role', 'status');
+    expect(speech).toHaveTextContent(/^$/);
+    fireEvent.click(mimiku);
+    expect(speech).toHaveTextContent('有 2 件任務在等你');
+    fireEvent.click(mimiku);
+    expect(speech).toHaveTextContent('今天記了 1 筆');
+  });
+
+  it('is silent while a dialog is open, and when Mimiku is switched off', async () => {
+    const { mimiku, speech } = show();
+    fireEvent.click(mimiku);
+    const dialog = document.body.appendChild(document.createElement('dialog'));
+    dialog.setAttribute('open', '');
+    await waitFor(() => expect(speech).toHaveTextContent(/^$/));
+    fireEvent.click(mimiku);
+    expect(speech).toHaveTextContent(/^$/);
+    dialog.remove();
+    setBuddyShown(false);
+    fireEvent.click(mimiku);
+    expect(speech).toHaveTextContent(/^$/);
+  });
+});

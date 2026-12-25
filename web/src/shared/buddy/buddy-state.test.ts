@@ -103,12 +103,12 @@ describe("looking", () => {
 });
 
 describe("a tap on Mimiku", () => {
-  it("makes it happy for 0.9 seconds, with one hop in whole pixels", () => {
+  it("makes it happy for 1.2 seconds, with one hop in whole pixels", () => {
     const buddy = start({ random: 1 }).tap();
     expect(buddy.view).toMatchObject({ pose: "happy", face: { sheet: "happy", frame: 0 } });
     const heights = new Set<number>();
     const frames = new Set<unknown>();
-    buddy.wait(899, (view) => { heights.add(view.y - 693); frames.add(JSON.stringify(view.face)); });
+    buddy.wait(1199, (view) => { heights.add(view.y - 693); frames.add(JSON.stringify(view.face)); });
     expect(Math.min(...heights)).toBe(-10);
     expect([...heights].every(Number.isInteger)).toBe(true);
     expect(frames.size).toBe(2);
@@ -229,6 +229,45 @@ describe("sleeping", () => {
     expect(buddy.wait(1).view.face).toEqual({ sheet: "look", look: 2 });
     expect(buddy.wait(1599).view.face).toEqual({ sheet: "look", look: 2 });
     expect(buddy.wait(1).view.face).toEqual({ sheet: "look", look: 4 });
+  });
+});
+
+describe("speaking", () => {
+  it("says something of the page at every tap, a new sentence each time", () => {
+    const buddy = start().tap();
+    const { said } = buddy.state;
+    expect(said).toEqual({ about: "page" });
+    buddy.wait(3000);
+    expect(buddy.state.said).toBe(said);
+    expect(buddy.tap().state.said).not.toBe(said);
+    expect(buddy.state.said).toEqual(said);
+  });
+
+  it("only wakes up at a tap while asleep, with the startled face", () => {
+    const buddy = start({ random: 1 }).wait(15_000).tap();
+    expect(buddy.state.said).toBeNull();
+    expect(buddy.view.pose).toBe("startled");
+    expect(buddy.wait(400).tap().state.said).toEqual({ about: "page" });
+  });
+
+  it("says nothing at a long press, at a tap elsewhere or when it is called out from behind the edge", () => {
+    expect(start().down(40, 720).wait(400).up(40, 720).state.said).toBeNull();
+    expect(start().down(300, 100, false).up(300, 100).state.said).toBeNull();
+    const peeking = start().drag({ x: 395, y: 400 }).wait(300);
+    expect(peeking.tap().state).toMatchObject({ peeking: false, said: null });
+  });
+
+  it("is cut off by a drag and by whatever covers the page", () => {
+    const dragged = start().tap().down(40, 720);
+    expect(dragged.state.said).not.toBeNull();
+    expect(dragged.move(80, 600).state.said).toBeNull();
+    expect(start().tap().send({ type: "cover", covered: true }).state.said).toBeNull();
+  });
+
+  it("says that a record is saved when it cheers, not before", () => {
+    const buddy = start().send({ type: "recorded" }).wait(600).send({ type: "cover", covered: true }).wait(2000);
+    expect(buddy.state.said).toBeNull();
+    expect(buddy.send({ type: "cover", covered: false }).state.said).toEqual({ about: "saved" });
   });
 });
 

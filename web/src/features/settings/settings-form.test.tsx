@@ -307,4 +307,19 @@ describe("SettingsForm class section (Phase Avatar)", () => {
     expect(localStorage.getItem("mimic.buddy.hidden")).toBeNull();
     expect(appFetchMock).not.toHaveBeenCalled();
   });
+
+  it("keeps whether Mimiku speaks at a saved record on this device, on at first", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<SettingsForm profile={profile} />);
+    const name = "Mimiku 記好帳時說一句";
+    expect(screen.getByRole("checkbox", { name })).toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name }));
+    expect(localStorage.getItem("mimic.buddy.quiet")).toBe("true");
+    expect(screen.getByRole("checkbox", { name: "在這台裝置顯示 Mimiku 小幫手" })).toBeChecked();
+    unmount();
+    render(<SettingsForm profile={profile} />);
+    expect(screen.getByRole("checkbox", { name })).not.toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name }));
+    expect(localStorage.getItem("mimic.buddy.quiet")).toBeNull();
+  });
 });

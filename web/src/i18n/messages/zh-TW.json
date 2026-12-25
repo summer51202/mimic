@@ -205,6 +205,7 @@
     "save": "儲存變更",
     "session": "登入狀態",
     "buddy": "在這台裝置顯示 Mimiku 小幫手",
+    "buddySpeaks": "Mimiku 記好帳時說一句",
     "signoutInfo": "在這台裝置登出 mimic。",
     "signingOut": "登出中...",
     "signout": "登出",
@@ -1356,6 +1357,38 @@
       "limit": "只列出最近的 {count} 筆。",
       "empty": "這期沒有這個分類的帳目。",
       "missing": "找不到這筆帳目，可能已經刪除。"
+    }
+  },
+  "buddy": {
+    "say": {
+      "home": {
+        "tasks": "有 {count} 件任務在等你",
+        "today": "今天記了 {count} 筆",
+        "last": "上一筆是「{title}」{amount}"
+      },
+      "personal": {
+        "count": "這個月記了 {count} 筆",
+        "top": "這個月{category}最多",
+        "last": "上一筆是 {date} 的「{title}」"
+      },
+      "shared": {
+        "count": "這個月一起記了 {count} 筆",
+        "pending": "還有 {count} 筆轉帳等確認"
+      },
+      "analysis": {
+        "top": "這期{category}最多",
+        "days": "{elapsed} 天裡有 {days} 天有記帳"
+      },
+      "tasks": {
+        "left": "還有 {count} 件任務",
+        "none": "任務都清完了"
+      },
+      "idle": "我在這裡陪你記帳",
+      "saved": {
+        "1": "記好了！",
+        "2": "收進寶箱了",
+        "3": "又記好一筆"
+      }
     }
   }
 }

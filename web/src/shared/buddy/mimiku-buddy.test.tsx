@@ -3,14 +3,20 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent } from "@testing-library/react";
+import { usePathname } from "next/navigation";
 import { PNG } from "pngjs";
 import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { render } from "@/test/render-with-intl";
+
 import eyes from "../../../public/pixel-ui/v1/mimiku/buddy/eyes.json";
-import { announceRecordSaved, setBuddyShown } from "./buddy-settings";
+import { resetTurns, useBuddyLines } from "./buddy-lines";
+import { announceRecordSaved, setBuddyShown, setSpeaksWhenSaved } from "./buddy-settings";
 import { MimikuBuddy } from "./mimiku-buddy";
+
+vi.mock("next/navigation", () => ({ usePathname: vi.fn(() => "/app/personal") }));
 
 const drawImage = vi.fn();
 const fillRect = vi.fn();
@@ -28,6 +34,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(1);
   localStorage.clear();
+  resetTurns();
   drawImage.mockClear();
   fillRect.mockClear();
   mediaListeners.clear();
@@ -59,6 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   setBuddyShown(true);
+  setSpeaksWhenSaved(true);
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -278,6 +286,106 @@ it("cheers a saved record after the record animation", async () => {
   companion.hidden = true;
   await settle();
   expect(buddy().dataset.pose).toBe("recorded");
+});
+
+function Lines({ lines }: { lines: string[] }) {
+  useBuddyLines("page", lines);
+  return null;
+}
+const speech = () => document.querySelector<HTMLElement>("[data-mimiku-speech]")!;
+const tap = (buddy: HTMLElement) => {
+  fireEvent.pointerDown(buddy, point(40, 720));
+  fireEvent.pointerUp(buddy, point(40, 720));
+};
+const pass = (length: number) => act(async () => { await vi.advanceTimersByTimeAsync(length); });
+
+it("says one sentence of the page after the other in a live region, each for 2.5 seconds", async () => {
+  const { buddy } = await show({ children: <Lines lines={["one", "two"]} /> });
+  expect(speech()).toHaveAttribute("role", "status");
+  expect(speech()).toHaveAttribute("aria-live", "polite");
+  expect(speech().closest("[aria-hidden]")).toBeNull();
+  expect(speech()).toHaveTextContent(/^$/);
+  tap(buddy());
+  expect(buddy().dataset.pose).toBe("happy");
+  expect(speech()).toHaveTextContent(/^one$/);
+  expect(speech().dataset).toMatchObject({ speaking: "on", side: "left" });
+  await pass(1000);
+  tap(buddy());
+  expect(speech()).toHaveTextContent(/^two$/);
+  await pass(2499);
+  expect(speech().dataset.speaking).toBe("on");
+  await pass(1);
+  expect(speech().dataset.speaking).toBe("leaving");
+  await pass(150);
+  expect(speech()).toHaveTextContent(/^$/);
+  expect(speech().dataset.speaking).toBeUndefined();
+  tap(buddy());
+  expect(speech()).toHaveTextContent(/^one$/);
+});
+
+it("has a general sentence for pages without any", async () => {
+  const { buddy } = await show({ children: <Lines lines={[]} /> });
+  tap(buddy());
+  expect(speech()).toHaveTextContent("我在這裡陪你記帳");
+});
+
+it("stops at once for a drag, a dialog, the keyboard and another page", async () => {
+  const { buddy, container, rerender } = await show({ children: <><dialog /><input aria-label="t" /></> });
+  const dialog = container.querySelector("dialog")!;
+  const input = container.querySelector("input")!;
+  for (const [stop, resume] of [
+    [() => fireEvent.pointerDown(buddy(), point(40, 720)) && fireEvent.pointerMove(buddy(), point(60, 700)), () => fireEvent.pointerUp(buddy(), point(60, 700))],
+    [() => dialog.setAttribute("open", ""), () => dialog.removeAttribute("open")],
+    [() => input.focus(), () => input.blur()],
+  ]) {
+    tap(buddy());
+    expect(speech()).not.toHaveTextContent(/^$/);
+    act(() => { stop(); });
+    await settle();
+    expect(speech()).toHaveTextContent(/^$/);
+    act(() => { resume(); });
+    await pass(1000);
+  }
+  tap(buddy());
+  vi.mocked(usePathname).mockReturnValue("/app/tasks");
+  rerender(<div data-testid="shell"><dialog /><input aria-label="t" /><MimikuBuddy quick {...refs} /></div>);
+  expect(speech()).toHaveTextContent(/^$/);
+  vi.mocked(usePathname).mockReturnValue("/app/personal");
+});
+
+it("wakes up without a word", async () => {
+  const { buddy } = await show();
+  await pass(16_000);
+  expect(buddy().dataset.pose).toBe("sleep");
+  tap(buddy());
+  expect(buddy().dataset.pose).toBe("startled");
+  expect(speech()).toHaveTextContent(/^$/);
+});
+
+it("appears and goes without a transition when nothing may move", async () => {
+  reduced = true;
+  const { buddy } = await show();
+  tap(buddy());
+  expect(speech().dataset.calm).toBe("true");
+  await pass(2500);
+  expect(speech().dataset.speaking).toBeUndefined();
+});
+
+it("says something about a saved record, unless that is switched off", async () => {
+  const { buddy } = await show({ children: <Lines lines={["page"]} /> });
+  for (const line of ["記好了！", "收進寶箱了", "又記好一筆", "記好了！"]) {
+    announceRecordSaved();
+    await pass(700);
+    expect(speech()).toHaveTextContent(line);
+    await pass(3000);
+  }
+  act(() => setSpeaksWhenSaved(false));
+  announceRecordSaved();
+  await pass(700);
+  expect(buddy().dataset.pose).toBe("recorded");
+  expect(speech()).toHaveTextContent(/^$/);
+  tap(buddy());
+  expect(speech()).toHaveTextContent("page");
 });
 
 it("runs no timer on a hidden page, and none after it is gone", async () => {

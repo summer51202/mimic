@@ -66,7 +66,7 @@ it('pauses while hovered or focused and closes from its button', () => {
 
 it('sits above the floating record button and skips the slide-in for reduced motion', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/shared/ui/pixel-toast.module.css'), 'utf8');
-  expect(css).toMatch(/bottom: var\(--mimic-quick-action-clearance/);
+  expect(css).toMatch(/bottom: max\(\s*var\(--mimic-quick-action-clearance/);
   expect(css).toMatch(/z-index: 41;/);
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.toast \{ animation: none; \}/);
 });
