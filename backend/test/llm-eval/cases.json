@@ -69,6 +69,11 @@
     {"id": "cur-hkd", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天奶茶 25 港幣", "expect": [{"amount": 25, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
     {"id": "cur-krw", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天烤肉 32000 韓元", "expect": [{"amount": 32000, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
     {"id": "cur-twd", "locale": "zh-TW", "currency": "JPY", "kind": "foreign-currency", "text": "今天便當 100 台幣", "expect": [{"amount": 100, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
-    {"id": "cur-mixed", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天早餐 80 元，機場咖啡 5 美金", "expect": [{"amount": 80, "date": "2026-12-22", "category": ["food"]}, {"amount": 5, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]}
+    {"id": "cur-mixed", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天早餐 80 元，機場咖啡 5 美金", "expect": [{"amount": 80, "date": "2026-12-22", "category": ["food"]}, {"amount": 5, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-usd-dinner", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天晚餐 50 美金", "expect": [{"amount": 50, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-yen", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天便利商店飯糰 300 yen", "expect": [{"amount": 300, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-eur-word", "locale": "zh-TW", "currency": "TWD", "kind": "foreign-currency", "text": "今天博物館門票 18 歐元", "expect": [{"amount": 18, "date": "2026-12-22", "category": ["entertainment", "travel", "education"], "currency_mismatch": true}]},
+    {"id": "cur-krw-sign", "locale": "en", "currency": "TWD", "kind": "foreign-currency", "text": "Lunch today ₩12000", "expect": [{"amount": 12000, "date": "2026-12-22", "category": ["food"], "currency_mismatch": true}]},
+    {"id": "cur-ntd", "locale": "en", "currency": "USD", "kind": "foreign-currency", "text": "Taxi today 350 NTD", "expect": [{"amount": 350, "date": "2026-12-22", "category": ["transportation"], "currency_mismatch": true}]}
   ]
 }

@@ -89,22 +89,32 @@ export function numbersInText(text: string): Set<string> {
   return new Set(numberRuns(withoutDates(text.normalize('NFKC'))).flatMap(run => [...run.keys]));
 }
 
-/** Fix round 5: the currency words that name one currency. 元, 塊, $ and ¥ do not. Longer words first. */
-const CURRENCY_WORDS: ReadonlyArray<readonly [string, string]> = [
-  ['TWD', '新台幣|新臺幣|台幣|臺幣|TWD|NT\\$'], ['USD', '美金|美元|USD|US\\$'], ['JPY', '日圓|日幣|円|JPY'], ['EUR', '歐元|EUR|€'],
-  ['CNY', '人民幣|RMB|CNY'], ['HKD', '港幣|HKD'], ['KRW', '韓元|KRW'],
+/**
+ * Fix rounds 5 and 6: the words and signs that name a currency, used for personal and shared sentences alike. ¥ and 元 are
+ * used in more than one place: in a chest of one of those currencies they mean its own, otherwise the first one.
+ */
+const CURRENCY_WORDS: ReadonlyArray<readonly [string[], string]> = [
+  [['TWD'], '新台幣|新臺幣|台幣|臺幣|TWD|NTD|NT\\$'], [['USD'], '美金|美元|USD|US\\$'], [['JPY'], '日圓|日幣|円|JPY|yen'],
+  [['EUR'], '歐元|EUR|€'], [['CNY'], '人民幣|RMB|CNY'], [['HKD'], '港幣|HKD|HK\\$'], [['KRW'], '韓元|韓幣|KRW|₩'],
+  [['JPY', 'CNY'], '¥'], [['TWD', 'CNY', 'HKD'], '元'],
 ];
 const ANY_CURRENCY = CURRENCY_WORDS.map(([, words]) => words).join('|');
+// Before a number 元 is the end of another word (狀元 100). After one it is money, but not in "2 元宵" or "1 元旦".
+const BEFORE_AMOUNT = CURRENCY_WORDS.filter(([, words]) => words !== '元').map(([, words]) => words).join('|');
 // Letters on either side make it another word; "50美金" and "5 塊美金" are both read.
-const CURRENCY_AFTER = new RegExp(`^(?:\\s*k(?![a-z]))?\\s*(?:元|塊|块)?\\s*(${ANY_CURRENCY})(?![a-z])`, 'iu');
-const CURRENCY_BEFORE = new RegExp(`(?<![a-z])(${ANY_CURRENCY})\\s*[:：]?\\s*\\$?\\s*$`, 'iu');
-const currencyCode = (word: string) => CURRENCY_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, 'iu').test(word))![0];
+const CURRENCY_AFTER = new RegExp(`^(?:\\s*k(?![a-z]))?\\s*(?:元|塊|块)?\\s*(${ANY_CURRENCY})(?![a-z])(?<!元(?=[宵旦]))`, 'iu');
+const CURRENCY_BEFORE = new RegExp(`(?<![a-z])(${BEFORE_AMOUNT})\\s*[:：]?\\s*\\$?\\s*$`, 'iu');
+function currencyCode(word: string, own?: string): string {
+  const codes = CURRENCY_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, 'iu').test(word))![0];
+  return own && codes.includes(own) ? own : codes[0];
+}
 
 /**
  * For each amount key, the currency written beside it at each place it occurs, in text order; null where none is written.
  * A word between two numbers belongs to the one before it ("5 USD 100"), unless that one already has its own.
+ * `own` is the chest's currency, for the signs that several currencies share.
  */
-export function currenciesInText(text: string): Map<string, Array<string | null>> {
+export function currenciesInText(text: string, own?: string): Map<string, Array<string | null>> {
   const source = withoutDates(text.normalize('NFKC'));
   const found = new Map<string, Array<string | null>>();
   let taken = 0;
@@ -113,7 +123,33 @@ export function currenciesInText(text: string): Map<string, Array<string | null>
     const after = before ? null : CURRENCY_AFTER.exec(source.slice(run.end));
     if (after) taken = run.end + after[0].length; else taken = run.end;
     const word = before?.[1] ?? after?.[1];
-    for (const key of run.keys) found.set(key, [...found.get(key) ?? [], word ? currencyCode(word) : null]);
+    for (const key of run.keys) found.set(key, [...found.get(key) ?? [], word ? currencyCode(word, own) : null]);
   }
   return found;
+}
+
+const TITLE_START = new RegExp(`^\\s*(${ANY_CURRENCY})(?![a-z])`, 'iu');
+const TITLE_END = new RegExp(`(?<![a-z])(${ANY_CURRENCY})\\s*$`, 'iu');
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
+/**
+ * Fix round 6: the title without a currency left at either end ("晚餐 美金", from "晚餐 50 美金"). A word that is joined to
+ * the rest of the title stays when the text has it joined in the same way: 元宵, 狀元 and 換美金 are names, not leftovers.
+ */
+export function withoutCurrency(title: string, text: string): string {
+  const source = text.normalize('NFKC').toLowerCase();
+  let rest = title.normalize('NFKC').trim(); let changed = false;
+  // Codes and signs are never part of a name; Chinese words may be.
+  const joined = (word: string, neighbour: string | undefined, piece: string) =>
+    /\p{Script=Han}/u.test(word) && !!neighbour && WORD_CHAR.test(neighbour) && source.includes(piece.toLowerCase());
+  for (;;) {
+    const start = TITLE_START.exec(rest); const end = TITLE_END.exec(rest);
+    const left = end ? [...rest.slice(0, end.index)].at(-1) : undefined;
+    const right = start ? [...rest.slice(start[0].length)][0] : undefined;
+    if (end && !joined(end[1], left, left + end[1])) rest = rest.slice(0, end.index).trim();
+    else if (start && !joined(start[1], right, start[1] + right)) rest = rest.slice(start[0].length).trim();
+    else break;
+    changed = true;
+  }
+  return changed ? rest : title;
 }

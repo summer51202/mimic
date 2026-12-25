@@ -1,5 +1,5 @@
 import { parseExpenseDate } from '../expense-records/expense-values';
-import { amountKey, currenciesInText, numbersInText } from './text-numbers';
+import { amountKey, currenciesInText, numbersInText, withoutCurrency } from './text-numbers';
 
 /**
  * Import P2 (spec §3, §5): the prompts, the answer schemas and the checks on the answer. Pure functions. The model only
@@ -126,7 +126,7 @@ const MAX_MINOR = 9223372036854775807n;
 
 export function buildTextRows(entries: TextEntry[], input: { text: string; today: string; currency: string }): TextRow[] {
   const numbers = numbersInText(input.text);
-  const currencies = currenciesInText(input.text);
+  const currencies = currenciesInText(input.text, input.currency);
   // The same number twice in the text: the first entry with it takes the first place, the next one the next.
   const currencyOf = (part: number) => {
     const places = currencies.get(amountKey(part));
@@ -135,7 +135,7 @@ export function buildTextRows(entries: TextEntry[], input: { text: string; today
   const digits = currencyDigits(input.currency);
   return entries.map((entry, index): TextRow => {
     const flags: TextFlag[] = [];
-    const title = entry.title.replace(/\s+/g, ' ').trim();
+    const title = withoutCurrency(entry.title, input.text).replace(/\s+/g, ' ').trim();
     if (!title) flags.push('TITLE_MISSING');
     const parts = entry.amount_parts.map(part => toMinor(part, digits));
     let amountMinor: string | null = null; let amountPartsMinor: string[] = [];

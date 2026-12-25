@@ -33,6 +33,11 @@ describe('text entries', () => {
     // "3 at 5 dollars each" repeats one place in the text.
     expect(build({ amount_parts: [5, 5, 5] }, '三杯咖啡每杯 5 美金').flags).toEqual(['CURRENCY_MISMATCH']);
   });
+  it('takes a currency left at either end off the title', () => {
+    expect(build({ title: '晚餐 美金', amount_parts: [50] }, '晚餐 50 美金')).toMatchObject({ title: '晚餐', flags: ['CURRENCY_MISMATCH'] });
+    expect(build({ title: '晚餐 元', amount_parts: [50] }, '晚餐 50 元')).toMatchObject({ title: '晚餐', flags: [] });
+    expect(build({ title: '美金', amount_parts: [50] }, '50 美金')).toMatchObject({ title: '', flags: ['TITLE_MISSING', 'CURRENCY_MISMATCH'] });
+  });
   it('checks dates itself', () => {
     expect(build({ date: '2020-01-01', date_stated: false })).toMatchObject({ occurredOn: '2026-12-22', flags: ['DATE_ASSUMED'] });
     expect(build({ date: '2026-02-30' })).toMatchObject({ occurredOn: null, flags: ['DATE_INVALID'] });

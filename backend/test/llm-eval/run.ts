@@ -14,7 +14,7 @@ import { CATEGORY_CATALOG } from '../../src/modules/taxonomy/system-taxonomy';
 
 interface Expected { amount: number; date: string; category: Array<string | null>; date_stated?: boolean; refund?: boolean; currency_mismatch?: boolean }
 interface Case { id: string; locale: string; currency: string; kind: string; text: string; expect: Expected[] }
-interface Actual { title: string; amount: number; parts: number[]; date: string | null; dateAssumed: boolean; category: string | null; refund: boolean; unverified: boolean; currency: boolean }
+interface Actual { title: string; written: string; amount: number; parts: number[]; date: string | null; dateAssumed: boolean; category: string | null; refund: boolean; unverified: boolean; currency: boolean }
 interface Result { id: string; kind: string; text: string; valid: boolean; error?: string; ms: number; promptTokens: number; completionTokens: number; expected: Expected[]; actual: Actual[] }
 
 const args = process.argv.slice(2);
@@ -57,7 +57,7 @@ async function runModel(apiKey: string, model: string): Promise<Result[]> {
     const rows = entries ? buildTextRows(entries, { text: item.text, today: file.today, currency: item.currency }) : [];
     results.push({ id: item.id, kind: item.kind, text: item.text, valid: entries !== null, error, ms: last?.ms ?? 0,
       promptTokens: last?.promptTokens ?? 0, completionTokens: last?.completionTokens ?? 0, expected: item.expect,
-      actual: rows.map((row, i) => ({ title: row.title, amount: Number((entries![i].amount_parts.reduce((sum, part) => sum + part, 0)).toFixed(4)),
+      actual: rows.map((row, i) => ({ title: row.title, written: entries![i].title, amount: Number((entries![i].amount_parts.reduce((sum, part) => sum + part, 0)).toFixed(4)),
         parts: entries![i].amount_parts, date: row.occurredOn, dateAssumed: row.flags.includes('DATE_ASSUMED'),
         category: row.aiCategoryId ? keyOf.get(row.aiCategoryId)! : null, refund: row.flags.includes('REFUND_OR_INCOME'), unverified: row.flags.includes('AMOUNT_UNVERIFIED'), currency: row.flags.includes('CURRENCY_MISMATCH') })) });
     await sleep(Math.max(0, SPACING_MS - (Date.now() - started)));
@@ -67,10 +67,12 @@ async function runModel(apiKey: string, model: string): Promise<Result[]> {
 
 /** Pairs each expected entry with an unused actual entry of the same amount (same date first). */
 function score(results: Result[]) {
-  const tally = { cases: results.length, valid: 0, count: 0, entries: 0, amount: 0, date: 0, category: 0, refund: 0, currency: 0, falseUnverified: 0 };
+  const tally = { cases: results.length, valid: 0, count: 0, entries: 0, amount: 0, date: 0, category: 0, refund: 0, currency: 0, falseUnverified: 0, titleCurrency: 0 };
   const failures: Array<Record<string, unknown>> = [];
   for (const result of results) {
     if (result.valid) tally.valid++;
+    // How often the model leaves the currency in the title; it is taken off afterwards.
+    tally.titleCurrency += result.actual.filter(actual => actual.title !== actual.written.replace(/\s+/g, ' ').trim()).length;
     const countOk = result.valid && result.actual.length === result.expected.length;
     if (countOk) tally.count++;
     const free = [...result.actual]; const wrong = countOk ? [] : ['count'];
@@ -96,7 +98,7 @@ function score(results: Result[]) {
   const mean = (values: number[]) => values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0;
   return { failures, table: { schema: pct(tally.valid, tally.cases), count: pct(tally.count, tally.cases), amount: pct(tally.amount, tally.entries),
     date: pct(tally.date, tally.entries), category: pct(tally.category, tally.entries), refund: pct(tally.refund, tally.entries), currency: pct(tally.currency, tally.entries),
-    false_unverified: String(tally.falseUnverified), mean_ms: String(mean(ms)), p95_ms: String(ms[Math.min(ms.length - 1, Math.ceil(ms.length * 0.95) - 1)] ?? 0),
+    false_unverified: String(tally.falseUnverified), currency_in_title: String(tally.titleCurrency), mean_ms: String(mean(ms)), p95_ms: String(ms[Math.min(ms.length - 1, Math.ceil(ms.length * 0.95) - 1)] ?? 0),
     mean_prompt_tokens: String(mean(good.map(result => result.promptTokens))), mean_completion_tokens: String(mean(good.map(result => result.completionTokens))) } };
 }
 
