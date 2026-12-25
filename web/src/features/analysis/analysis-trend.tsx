@@ -4,10 +4,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { resolveLocale } from '@/i18n/config';
 import type { Analysis } from '@/shared/api/analysis-contracts';
-import { useFormatMoney } from '@/shared/i18n/format';
 import type { TrendPeriod } from './analysis-categories';
 import { barShare, shortAmount } from './analysis-format';
 import { entranceDelay } from './analysis-insights';
+import { useAnalysisMoney } from './analysis-money';
 import { stackParts, type Part } from './category-colors';
 import { ChartTip, useChartTip } from './chart-tip';
 
@@ -28,9 +28,8 @@ export function TrendChart({ data, periods, nameOf }: { data: Analysis; periods:
   const t = useTranslations('analysis');
   const common = useTranslations('common');
   const locale = resolveLocale(useLocale());
-  const formatMoney = useFormatMoney();
   const { chart, shown, on } = useChartTip<HTMLOListElement>();
-  const money = (minor: string) => formatMoney(minor, data.currency);
+  const money = useAnalysisMoney(data);
   const tallest = data.trend.reduce((max, item) => BigInt(item.amount_minor) > max ? BigInt(item.amount_minor) : max, zero);
   return <>
     <p className="analysis-hidden">{t('trendSummary', { title: t(`trend.${data.period}`), items: data.trend.map((item, index) =>
@@ -39,15 +38,16 @@ export function TrendChart({ data, periods, nameOf }: { data: Analysis; periods:
       const parts = stackParts(item.categories.map(part => ({ ...part, amount: BigInt(part.amount_minor) })));
       const total = t('trendItem', { label: periods[index].label, amount: money(item.amount_minor) });
       const top = [...parts].sort(byAmount).slice(0, 3).map(part => t('trendItem', { label: nameOf(part.id), amount: money(part.amount.toString()) }));
+      const left = item.unconverted_count ? [t('trendUnconverted', { count: item.unconverted_count })] : [];
       const share = barShare(item.amount_minor, tallest);
       return <li key={item.start} data-last={index === data.trend.length - 1 || undefined} data-running={periods[index].running || undefined}
         style={{ '--delay': `${entranceDelay(index, data.trend.length)}ms` } as CSSProperties}>
-        <button type="button" aria-label={[total, ...top].join(common('listSeparator'))} {...on(index)}>
+        <button type="button" aria-label={[total, ...top, ...left].join(common('listSeparator'))} {...on(index)}>
           <span className="analysis-column">{BigInt(item.amount_minor) > zero && <span className="analysis-stack" style={{ height: share }}>
             {fitting(parts, share).map(part => <span key={part.id ?? 'other'} style={{ flexGrow: Number(part.amount), background: part.color }} />)}</span>}</span>
           <b>{periods[index].label}</b><span>{shortAmount(item.amount_minor, data.currency, locale)}</span>
         </button>
-        {shown === index && <ChartTip column={index} columns={data.trend.length}><b>{total}</b>{top.map(text => <span key={text}>{text}</span>)}</ChartTip>}
+        {shown === index && <ChartTip column={index} columns={data.trend.length}><b>{total}</b>{[...top, ...left].map(text => <span key={text}>{text}</span>)}</ChartTip>}
       </li>;
     })}</ol>
   </>;

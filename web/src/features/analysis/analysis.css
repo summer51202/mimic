@@ -24,7 +24,7 @@
 .analysis-range p b { font-weight: inherit; white-space: nowrap; }
 .analysis-range p span { font-size: .8125rem; color: var(--mimic-color-notebook-text-soft); }
 .analysis-filters { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
-.analysis-filters select { width: auto; min-width: 6rem; }
+.analysis-filters select { width: auto; min-width: 6rem; max-width: 100%; }
 
 .analysis-card { display: grid; gap: .75rem; min-width: 0; color: var(--mimic-color-notebook-text); }
 .analysis-card--pools { padding: 18px; background: var(--mimic-color-surface); }
@@ -32,6 +32,7 @@
 .analysis-summary h2 { font-size: .875rem; font-weight: 400; color: var(--mimic-color-notebook-text-soft); }
 .analysis-total { font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; }
 .analysis-compare { font-size: .875rem; line-height: 1.35; }
+.analysis-page .analysis-basis { font-size: .8125rem; line-height: 1.4; color: var(--mimic-color-notebook-text-soft); }
 .analysis-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding-top: .625rem; border-top: 2px dashed var(--mimic-color-line); }
 .analysis-summary dt { font-size: .8125rem; color: var(--mimic-color-notebook-text-soft); }
 .analysis-summary dd { font-weight: 700; line-height: 1.5; }
@@ -51,6 +52,7 @@
 .analysis-heading > span { font-size: .8125rem; color: var(--mimic-color-notebook-text-soft); }
 .analysis-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .125rem .75rem; min-width: 0; }
 .analysis-line__amount { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 .625rem; margin-inline-start: auto; }
+.analysis-line__end { display: inline-flex; align-items: baseline; gap: .625rem; }
 .analysis-categories { display: grid; gap: .25rem; }
 .analysis-category { display: grid; gap: .4rem; width: 100%; min-height: 44px; align-content: center; padding: .375rem 0 .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .analysis-category:hover, .analysis-entries a:hover { background: var(--mimic-color-notebook-field); }

@@ -1,10 +1,13 @@
 "use client";
 
-import { useTranslations, type Messages } from "next-intl";
-import { type FormEvent, useRef, useState } from "react";
+import { useLocale, useTranslations, type Messages } from "next-intl";
+import { type FormEvent, useId, useRef, useState } from "react";
+
+import { intlLocale, resolveLocale } from "@/i18n/config";
 
 import { AppClientError, appFetch } from "@/shared/api/app-fetch";
 import { setBuddyShown, useBuddyShown } from "@/shared/buddy/buddy-settings";
+import { MONEY_CURRENCIES } from "@/shared/finance/money-currencies";
 import { LanguageSettings } from "@/shared/i18n/language-switch";
 import { PixelButton } from "@/shared/ui/pixel-button";
 import { PixelField } from "@/shared/ui/pixel-field";
@@ -17,6 +20,8 @@ import styles from "./settings.module.css";
 
 interface SettingsFormProps {
   profile: SettingsProfile;
+  /** Null when it could not be read: then there is nothing to choose. */
+  mainCurrency?: string | null;
   onLogout?: (path: string) => void;
 }
 
@@ -25,9 +30,13 @@ type Notice = {
   variant: "error" | "success";
 };
 
-export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
+export function SettingsForm({ profile, mainCurrency = null, onLogout }: SettingsFormProps) {
   const t = useTranslations("settings");
   const [displayName, setDisplayName] = useState(profile.display_name);
+  const [currency, setCurrency] = useState(mainCurrency);
+  const [savedCurrency, setSavedCurrency] = useState(mainCurrency);
+  const currencyId = useId();
+  const currencyNames = new Intl.DisplayNames(intlLocale(resolveLocale(useLocale())), { type: "currency" });
   const [displayNameInvalid, setDisplayNameInvalid] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [saving, setSaving] = useState(false);
@@ -63,6 +72,10 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
         method: "PATCH",
       });
       setDisplayName(result.data.display_name);
+      if (currency !== savedCurrency) {
+        await appFetch("/api/app/me/preferences/money", { body: JSON.stringify({ main_currency: currency }), method: "PATCH" });
+        setSavedCurrency(currency);
+      }
       setNotice({ message: "saved", variant: "success" });
       markFormSaved(form);
     } catch (error) {
@@ -171,6 +184,23 @@ export function SettingsForm({ profile, onLogout }: SettingsFormProps) {
           required
           value={displayName}
         />
+        {currency !== null && (
+          <div className="pixel-field">
+            <label className="pixel-field__label" htmlFor={currencyId}>{t("mainCurrency")}</label>
+            <select
+              aria-describedby={`${currencyId}-hint`}
+              className="pixel-field__input"
+              id={currencyId}
+              name="mainCurrency"
+              onChange={(event) => setCurrency(event.target.value)}
+              value={currency}
+            >
+              {/* The server and the browser may know a currency by slightly different names. */}
+              {MONEY_CURRENCIES.map((code) => <option key={code} suppressHydrationWarning value={code}>{`${currencyNames.of(code)} (${code})`}</option>)}
+            </select>
+            <p className="pixel-field__description" id={`${currencyId}-hint`}>{t("mainCurrencyHint")}</p>
+          </div>
+        )}
         <PixelButton emphasis="primary" disabled={saving || loggingOut} type="submit">
           {t(saving ? "saving" : "save")}
         </PixelButton>

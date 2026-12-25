@@ -210,7 +210,9 @@
     "signout": "Log out",
     "expired": "Your session expired. Log in again, then retry.",
     "service": "The service is temporarily unavailable. Mimiku kept your changes.",
-    "profileTitle": "Profile"
+    "profileTitle": "Profile",
+    "mainCurrency": "My main currency",
+    "mainCurrencyHint": "Used when Analysis converts totals"
   },
   "routeState": {
     "forbidden": {
@@ -1268,6 +1270,14 @@
       "shared": "Shared"
     },
     "currency": "Currency",
+    "currencyConverted": "All, converted to {currency} (approx.)",
+    "approx": "≈ {amount}",
+    "conversionNote": "Other currencies use the market reference rate on each expense's date. For reference only.",
+    "ratesPending": "Still getting some exchange rates, so the numbers may change.",
+    "trendUnconverted": "{count} more can't be converted",
+    "unconverted": "{count} more can't be converted and are left out",
+    "ratesUnavailable": "Exchange rates aren't available right now. Please try again later.",
+    "backToOne": "Show one currency",
     "spent": {
       "week": "Spent this week",
       "month": "Spent this month",

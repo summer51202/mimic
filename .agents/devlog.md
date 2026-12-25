@@ -3219,3 +3219,35 @@
 - Pages get more room at their end (`--mimic-buddy-clearance`) while Mimiku stands there, so that the last button stays free.  
 **Decisions:** the body sways up, never down, to stay level with the record button. Hiding behind the edge is not kept after a reload. With large text, or a desktop window so low that Mimiku would lie on the menu's links, it moves above the button or is not shown. The room at the end stays while a dialog covers the page, so nothing jumps.  
 **Known gaps / follow-ups:** the entry above calls the stray pixels of the blink frame visible; their alpha is 1 of 255, so they are not, and the sheet stays as it is. Not tried on a real phone. Report: `.tmp/buddy/report.md`.
+
+## 2026-12-25 — Analysis page: totals converted to one main currency
+
+**Task:** run `.tmp/fx/prompt.md` (spec `docs/superpowers/specs/2026-12-25-phase-fx-totals-design.md`): with chests in several currencies the analysis page adds everything up in the reader's main currency, each entry by Bank of Taiwan's rate of its own day.  
+**Scope:** backend `modules/exchange-rates/` (new), `modules/analysis/` (`analysis-conversion.ts` new), `modules/users/` (money preference), migration `20261225000100_exchange_rates`, `ops/backup/verify-restore.sql`, tests; web `features/analysis/` (`analysis-money.ts` new), `features/settings/settings-form.tsx`, `shared/finance/money-currencies.ts`, `shared/api/`, one BFF route, three message files, tests and `e2e/analysis-converted.real-backend.spec.ts` (new).  
+**What changed:**
+- `exchange_rates` and `exchange_rate_days` keep the bank's board per day; `users.main_currency` (default TWD) is read and changed with `GET/PATCH /me/preferences/money`.
+- `/me/analysis` and `/me/analysis/entries` take `currency=CONVERTED` together with `detail=2`. Existing answers did not change (332 answers compared with main's backend).
+- Every converted entry is rounded first and then added. Entries without a rate stay out of every number and are listed with their count and amounts.
+- The page opens converted when the period has records in two currencies or more; one currency can still be picked and is remembered. The settings form has "我的主要幣別" above the language.
+- `MIMIC_FX_PROVIDER`: empty or `bot` asks the bank, `off` uses only stored rates. Tests never contact the bank.  
+**Decisions:** the bank answers parallel requests with a bot check, so requests go one at a time, at most 10 days per visit within 5 seconds, and stop for 5 minutes after a failure. Missing days are filled by later visits, so a converted total can become more exact. The Web asks for the conversion in a second request, because an older Web would reject new fields. Rates are kept, converted amounts never.  
+**Known gaps / follow-ups:** whether the bank accepts requests from the production host is untested. Queue and pause are per process. An earlier period in the trend can miss entries without a rate and does not say so. At 320×568 the total lies under the bottom menu when the currency menu shows; this was so before. Going back right after editing a record can show the old total (1 of 8 runs, also on `2b16ca9`). Japanese strings go to the next review batch. Report: `.tmp/fx/report.md`.
+
+## 2026-12-25 — Analysis totals in one currency: fix round
+
+**Task:** Replace the rate source, show converted amounts in whole units, load the page once, and fix the old total after going back (`.tmp/fx/prompt-fix.md`).  
+**Scope:** `backend/src/modules/exchange-rates`, `backend/src/modules/analysis`, the `20261225000100_exchange_rates` migration (not live yet, edited in place), `web/src/features/analysis`, `web/src/shared/api`, the three chest forms, three message files, the spec.  
+**What changed:**
+- Rates come from fawazahmed0/exchange-api by date (jsDelivr, then its own fallback) instead of the Bank of Taiwan. One request brings a day's currencies; four run at a time for everybody. A page waits for six seconds or 31/400 days, the rest is fetched in the background, and `conversion.pending_dates` says how many are missing.
+- `prefer={currency|CONVERTED|AUTO}` with `detail=2` lets the API choose the currency, so the page asks once. The usual currency moved from localStorage to the cookie `mimic.analysis.currency`.
+- Converted amounts are shown in whole units; earlier trend bars say how many records they leave out; the page looks again (three times at most) while rates are missing.
+- `useRefresh` replaces `router.refresh()` on the analysis page, and successful writes in a space send `mimic:records-changed`.
+- One currency list for chest forms, settings and the API (8 currencies).
+
+**Decisions:**
+- The old total after going back was not a missing request: the new answer arrived, but the React inside Next 16.2 (19.3 canary) kept the update suspended (`pendingLanes === suspendedLanes`, nothing scheduled). `pingSuspendedRoot` notes nothing when data arrives while the waiting page is being rendered. `useRefresh` makes a small update every 250 ms while the refresh is pending, which makes React try again.
+- `detail=2` alone still converts nothing: the web that is live already sends it and refuses unknown fields.
+- `twd_per_unit` has 12 decimals; with 8 the smallest currencies lose their value.
+- A published day is never fetched again, so a total cannot change once its days are there.
+
+**Known gaps / follow-ups:** Expenses before 2024-03-02 cannot be converted (the source starts there). Ordinary link navigation in Next can in theory miss the same wake-up; it was not seen. The background fetch lives in one API process and starts again with the next visit after a restart.

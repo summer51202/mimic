@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { analysisHref, honoursCurrency, nextDay, readAnalysisParams } from './analysis-params';
-import { barShare, compare, comparedDays, dailyAverage, periodLabel, shortAmount, trendLabel } from './analysis-format';
+import { analysisHref, nextDay, readAnalysisParams } from './analysis-params';
+import { barShare, compare, comparedDays, dailyAverage, periodLabel, shortAmount, trendLabel, wholeUnits } from './analysis-format';
 
 const id = '30000000-0000-4000-8000-000000000001';
 
@@ -34,12 +34,9 @@ it('shows differences in whole units, and less than half a unit as the same', ()
   expect(compare('10050', '10000', 'TWD', 'zh-TW')).toMatchObject({ direction: 'more', difference: '100' });
 });
 
-it('keeps the preferred currency in a period without any records', () => {
-  const counts = (yen: number, dollars: number) => [{ currency: 'JPY', count: yen }, { currency: 'TWD', count: dollars }];
-  expect(honoursCurrency(counts(1, 5), 'JPY')).toBe(true);
-  expect(honoursCurrency(counts(0, 5), 'JPY')).toBe(false);
-  expect(honoursCurrency(counts(0, 0), 'TWD')).toBe(true);
-  expect(honoursCurrency(counts(0, 0), 'USD')).toBe(false);
+it('rounds to whole units, half away from zero', () => {
+  expect(['1364049', '1364050', '-1364050', '49', '-49', '0'].map(value => wholeUnits(value, 'TWD'))).toEqual(['1364000', '1364100', '-1364100', '0', '0', '0']);
+  expect(wholeUnits('1499', 'JPY')).toBe('1499'); expect(wholeUnits('1500', 'KWD')).toBe('2000');
 });
 
 it('names the compared days', () => {

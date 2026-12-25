@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
+import { MONEY_CURRENCIES } from '@/shared/finance/money-currencies';
 import { appFetch } from '@/shared/api/app-fetch';
 import { financialSpaceSchema, type FinancialSpace } from '@/shared/api/financial-space-contracts';
 import { PixelButton } from '@/shared/ui/pixel-button';
@@ -34,7 +35,7 @@ export function SharedSpaceForm({ groupId, defaultCurrency, onCreated }: {
     <p>{t('shared.space.permissions')}</p>
     <PixelField label={t('common.chestName')} required maxLength={100} value={name} onChange={event => setName(event.target.value)} disabled={busy} />
     <label className="pixel-field">{t('common.currency')}<select aria-label={t('common.currency')} className="pixel-field__input" value={currency} onChange={event => setCurrency(event.target.value)} disabled={busy}>
-      {['TWD', 'USD', 'JPY', 'EUR', 'HKD', 'CNY', 'KRW', 'KWD'].map(code => <option key={code}>{code}</option>)}
+      {MONEY_CURRENCIES.map(code => <option key={code}>{code}</option>)}
     </select></label>
     {!online && <p role="status">{t('shared.space.offline')}</p>}
     {error && <p role="alert">{error}</p>}

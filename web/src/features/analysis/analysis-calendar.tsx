@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { intlLocale, resolveLocale } from '@/i18n/config';
 import type { Analysis } from '@/shared/api/analysis-contracts';
-import { useFormatMoney } from '@/shared/i18n/format';
 import { dayLevels, entranceDelay, leadingBlanks } from './analysis-insights';
+import { useAnalysisMoney } from './analysis-money';
 import { ChartTip, useChartTip } from './chart-tip';
 
 const shades = [0, 1, 2, 3, 4];
@@ -14,7 +14,7 @@ const shades = [0, 1, 2, 3, 4];
 export function SpendingCalendar({ data }: { data: Analysis }) {
   const t = useTranslations('analysis.days');
   const locale = resolveLocale(useLocale());
-  const formatMoney = useFormatMoney();
+  const money = useAnalysisMoney(data);
   const { chart, shown, on } = useChartTip<HTMLDivElement>();
   const cells = useRef<Array<HTMLButtonElement | null>>([]);
   const { days, range } = data;
@@ -36,7 +36,7 @@ export function SpendingCalendar({ data }: { data: Analysis }) {
     <div className="analysis-days" ref={chart}>{days.map((day, index) => {
       const future = index >= elapsed.length;
       const date = dateText.format(new Date(`${day.date}T00:00:00Z`));
-      const text = future ? t('future', { date }) : day.amount_minor === '0' ? t('none', { date }) : t('cell', { date, amount: formatMoney(day.amount_minor, data.currency) });
+      const text = future ? t('future', { date }) : day.amount_minor === '0' ? t('none', { date }) : t('cell', { date, amount: money(day.amount_minor) });
       const column = (blanks + index) % 7;
       const { onFocus, ...handlers } = on(index);
       return <div key={day.date} className="analysis-day" style={{ gridColumnStart: index === 0 ? blanks + 1 : undefined,

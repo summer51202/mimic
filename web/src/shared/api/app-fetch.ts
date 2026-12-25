@@ -4,6 +4,9 @@ interface AppErrorBody {
   error?: { code?: string; field?: string; rows?: unknown };
 }
 
+/** Sent on `window` when a write in a space has succeeded. */
+export const RECORDS_CHANGED = "mimic:records-changed";
+
 /** Fix round 4: rows a batch write rejected; `index` is the position in the sent array. */
 export interface AppRowError {
   index: number;
@@ -58,6 +61,10 @@ export async function appFetch<T>(
 
   if (!response.ok) {
     throw await responseError(response);
+  }
+
+  if ((options.method ?? "GET") !== "GET" && path.startsWith("/api/app/spaces/")) {
+    window.dispatchEvent(new Event(RECORDS_CHANGED));
   }
 
   if (response.status === 204) {
