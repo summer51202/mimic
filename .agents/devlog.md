@@ -3262,3 +3262,14 @@
 - The buddy tests read pupils and eye centers from `eyes.json`, and check that the pupils stay inside the eye in all nine directions.  
 **Decisions:** no change to behavior or places.  
 **Known gaps / follow-ups:** looking up-left, the left pupil touches the dark eye frame and seems to vanish; that needs a change to the art's offsets. The asset gate also hashes JSON under `docs/design/assets/`, which a checkout with CRLF still changes. Report: `.tmp/buddy/report.md`.
+
+## 2026-12-25 — Mimiku buddy: pupils keep clear of the eye frame
+
+**Task:** new `small` offsets for the pupils, a test for them, and LF for the JSON under `docs/design/assets/`.  
+**Scope:** `eyes.json` (review, approved, served) and the manifest, `.gitattributes`, `web/src/shared/buddy/mimiku-buddy.test.tsx`.  
+**What changed:**
+- Four diagonal looks (three of the left eye, one of the right) go one pixel less far, so no pupil touches the dark eye frame. The ranges are as before.
+- A test reads `lookbase-small.png` and requires eye white under and on all four sides of the pupils in every direction.
+- With `docs/design/assets/**/*.json` on LF, none of the 507 files in the manifest changes in a CRLF checkout.  
+**Decisions:** the LF lines come before the `-text` exceptions, because the last match wins and three receipts must keep their CRLF. The test covers the small art only; the desktop eyes have soft grey edges.  
+**Known gaps / follow-ups:** this replaces the two gaps named in the entry above. `build-small.cjs` in the review folder still computes the old offsets and would write them back when run; `look.png` and `notes.md` there show the old ones too.

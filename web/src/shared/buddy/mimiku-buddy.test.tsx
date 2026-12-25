@@ -1,4 +1,8 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { PNG } from "pngjs";
 import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -93,6 +97,22 @@ it("keeps the pupils inside the white of the eye in every direction", () => {
       expect(origin[1] + y + pupil.height - 1).toBeLessThanOrEqual(bottom);
     }
   }
+});
+
+it("leaves eye white on all four sides of the small pupils, so that they never merge with the frame", async () => {
+  const art = PNG.sync.read(await readFile(path.join(process.cwd(), "public/pixel-ui/v1/mimiku/buddy/lookbase-small.png")));
+  // White, and the ivory along the lower edge of the eyes.
+  const white = ["255,255,255,255", "241,234,205,255"];
+  const wrong: string[] = [];
+  eyes.small.eyes.forEach(({ offsets, origin, pupil: { width, height } }, eye) => offsets.forEach(([dx, dy], look) => {
+    for (let y = -1; y <= height; y += 1) for (let x = -1; x <= width; x += 1) {
+      if ((x < 0 || x === width) && (y < 0 || y === height)) continue;
+      const at = ((origin[1] + dy + y) * art.width + origin[0] + dx + x) * 4;
+      const color = art.data.subarray(at, at + 4).join();
+      if (!white.includes(color)) wrong.push(`eye ${eye}, look ${look}, pixel ${x},${y}: ${color}`);
+    }
+  }));
+  expect(wrong).toEqual([]);
 });
 
 it("draws native pixels, the pupils on the looking face included", () => {
