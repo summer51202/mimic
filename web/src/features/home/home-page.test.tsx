@@ -236,7 +236,7 @@ describe('UX track 2 on Home', () => {
 
 
 describe('Mimiku in the home scene', () => {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+  const today = new Intl.DateTimeFormat('en-CA').format(new Date()); // The browser's own day, as the page reads it.
   const lunch = { id: 'l', title: '午餐', occurred_on: today, amount_minor: '12000' };
   const show = () => {
     const { container } = render(<HomePage data={{ ...response, cards: [{ ...response.cards[0], recent_activity: [lunch] as never }] }} groups={[]} openQuick={false} />);
