@@ -57,9 +57,17 @@
   background-size: 100% 100%;
 }
 
+/* Taps go to the floor behind it. */
 .avatar { pointer-events: none; }
+.viewport:has(.avatar) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
-.sheet {
+.viewport[tabindex] { outline: none; }
+.viewport[tabindex]:is(:focus-visible, [data-keys]:focus)::after {
+  outline: 3px solid var(--mimic-color-focus);
+  outline-offset: -6px;
+}
+
+.sheet, .walk {
   display: none;
   position: absolute;
   inset: 0;
@@ -74,6 +82,17 @@
 .scene[data-ledger] .layer:has(.sheet[data-home-sheet="ledger"][data-loaded]) .sheet[data-home-sheet="idle"] { display: none; }
 .layer:has(.sheet[data-loaded]:not([data-home-sheet="ledger"])),
 .scene[data-ledger] .layer:has(.sheet[data-home-sheet="ledger"][data-loaded]) { background-image: none !important; }
+
+/* The avatar walks, or stands with its back or side to the reader. The side view looks to the right. */
+.avatar[data-walk] > .sheet { display: none; }
+.avatar[data-walk] > .walk { display: block; }
+.avatar[data-mirrored] > .walk { transform: scaleX(-1); }
+
+/* Mimiku looks at the avatar, unless it writes down a record or is happy. */
+.look { position: absolute; inset: 0; display: none; }
+.scene:not([data-ledger]) .layer[data-looking]:not([data-happy]) { background-image: none !important; }
+.scene:not([data-ledger]) .layer[data-looking]:not([data-happy]) > .look { display: block; }
+.scene:not([data-ledger]) .layer[data-looking]:not([data-happy]) > .sheet { display: none; }
 
 /* A tap makes Mimiku say something. */
 .layer[data-layer="mimiku"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }

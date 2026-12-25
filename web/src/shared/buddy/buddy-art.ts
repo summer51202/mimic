@@ -14,6 +14,8 @@ type Art = { source: string; width: number; height: number; x: number; y: number
 const own = (name: string) => `${sceneAssetRoot}/mimiku/buddy/${name}.png`;
 /** The SHA-256 of each image that these eyes belong to, written by `assets:promote`. */
 const hashes: Record<string, string> = eyes.images;
+/** Also under the pupils of the Mimiku on Home. */
+export const desktopLookbase = own("lookbase-desktop");
 const hashOf = (path: string) => hashes[path.slice(sceneAssetRoot.length + 1)];
 const blink = timing.playback.idle.blink_frame;
 
@@ -53,13 +55,22 @@ export function eyesOf(variant: BuddyVariant): Point {
 /** `look` is null when the loaded file is not the one that the eyes were measured on. */
 export type BuddyImages = Record<Exclude<Sheet, "look">, HTMLImageElement> & { look: HTMLImageElement | null };
 
-/** Hashes and shows the same bytes. Two requests could be answered with two versions. */
-async function loadLook(source: string, sha256: string, show: (source: string) => void, other: () => void) {
+/**
+ * An image that measured eyes belong to; `other` is called when the loaded file is not that one.
+ * Hashes and shows the same bytes. Two requests could be answered with two versions.
+ */
+export async function loadPaired(source: string, sha256: string, show: (image: HTMLImageElement) => void, other: () => void) {
   const response = await fetch(source);
   if (!response.ok) return;
   const bytes = await response.arrayBuffer();
-  if (await sha256Of(bytes) === sha256) show(URL.createObjectURL(new Blob([bytes], { type: "image/png" })));
-  else other();
+  if (await sha256Of(bytes) !== sha256) return other();
+  const local = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+  const image = new Image();
+  image.onload = () => {
+    URL.revokeObjectURL(local);
+    show(image);
+  };
+  image.src = local;
 }
 
 /** All of a variant's art or nothing: `ready` is not called when a file is missing. */
@@ -75,14 +86,9 @@ export function loadBuddyArt(variant: BuddyVariant, ready: (images: BuddyImages)
   for (const [sheet, { source }] of entries) {
     if (sheet === "look") {
       const sha256 = hashOf(source.split("?")[0]);
-      loadLook(source, sha256, (local) => {
-        const image = new Image();
-        image.onload = () => {
-          URL.revokeObjectURL(local);
-          loaded();
-        };
-        image.src = local;
+      loadPaired(source, sha256, (image) => {
         images.look = image;
+        loaded();
       }, () => {
         images.look = null;
         loaded();
@@ -97,6 +103,20 @@ export function loadBuddyArt(variant: BuddyVariant, ready: (images: BuddyImages)
   return () => { canceled = true; };
 }
 
+type Eye = { origin: number[]; offsets: number[][]; pupil: { pixels: (string | null)[][] } };
+
+/** On the look base these eyes were measured on. `left`, `top`: where that stands on the canvas. */
+export function drawPupils(context: CanvasRenderingContext2D, measured: Eye[], look: number, left = 0, top = 0) {
+  for (const { origin, offsets, pupil } of measured) {
+    const [x, y] = offsets[look];
+    pupil.pixels.forEach((row, dy) => row.forEach((color, dx) => {
+      if (!color) return;
+      context.fillStyle = color;
+      context.fillRect(left + origin[0] + x + dx, top + origin[1] + y + dy, 1, 1);
+    }));
+  }
+}
+
 /** Draws in native pixels only: the canvas has one pixel for every pixel of the art. */
 export function drawBuddy(context: CanvasRenderingContext2D, variant: BuddyVariant, images: BuddyImages, face: BuddyFace) {
   const margin = buddyMargin[variant];
@@ -109,12 +129,5 @@ export function drawBuddy(context: CanvasRenderingContext2D, variant: BuddyVaria
   context.drawImage(images[sheet]!, frame * art.width, 0, art.width, art.height,
     margin.x + art.x, margin.y + art.y, art.width, art.height);
   if (face.sheet !== "look" || wholeFace) return;
-  for (const { origin, offsets, pupil } of eyes[variant].eyes) {
-    const [x, y] = offsets[face.look];
-    pupil.pixels.forEach((row, dy) => row.forEach((color, dx) => {
-      if (!color) return;
-      context.fillStyle = color;
-      context.fillRect(margin.x + origin[0] + x + dx, margin.y + origin[1] + y + dy, 1, 1);
-    }));
-  }
+  drawPupils(context, eyes[variant].eyes, face.look, margin.x, margin.y);
 }

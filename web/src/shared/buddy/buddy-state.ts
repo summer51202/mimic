@@ -152,14 +152,16 @@ function position(state: BuddyState, now: number): Point {
   return { x: between(state.slide.from.x, target.x), y: between(state.slide.from.y, target.y) };
 }
 
-/** Which of the eight directions the point is in, seen from the eyes. */
-function lookAt(state: BuddyState, point: Point, now: number): number {
-  const { x, y } = position(state, now);
-  const dx = point.x - (x + state.layout.eyes.x);
-  const dy = point.y - (y + state.layout.eyes.y);
+/** Which of the eight directions a point at this distance from the eyes is in. */
+export function lookDirection(dx: number, dy: number): number {
   if (Math.hypot(dx, dy) < lookDead) return lookCenter;
   const octant = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
   return [5, 8, 7, 6, 3, 0, 1, 2][octant];
+}
+
+function lookAt(state: BuddyState, point: Point, now: number): number {
+  const { x, y } = position(state, now);
+  return lookDirection(point.x - (x + state.layout.eyes.x), point.y - (y + state.layout.eyes.y));
 }
 
 /** The next blink. It falls on a beat of the body where it can, so that one timer does for both. */

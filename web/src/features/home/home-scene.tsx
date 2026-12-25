@@ -14,6 +14,7 @@ import { QuickExpense } from "../quick-expense/quick-expense";
 import type { QuickExpenseContext } from "../quick-expense/quick-expense-sections";
 import { useHomeMimiku } from "./home-mimiku";
 import { homeAvatarMotion, homeMotion, homePlayback } from "./home-scene-motion";
+import { useHomeWalk } from "./use-home-walk";
 import styles from "./home-scene.module.css";
 
 const desktopVariant = layout.desktop;
@@ -28,9 +29,12 @@ const dimensions = Object.fromEntries(Object.entries(layout).flatMap(([variant, 
 })) as CSSProperties;
 
 function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass: AvatarClass | null }) {
+  const t = useTranslations();
   const scene = layout[variant];
-  return <div data-home-viewport={variant} className={styles.viewport} aria-hidden="true">
-    <div data-home-scene={variant} className={styles.scene} style={{ width: scene.width, height: scene.height }}>
+  // The keys move the avatar while the desktop scene has the focus (use-home-walk.ts). What is drawn stays hidden.
+  const focusable = variant === "desktop" && avatarClass ? { tabIndex: 0, role: "group", "aria-label": t("nav.home") } : { "aria-hidden": true };
+  return <div data-home-viewport={variant} className={styles.viewport} {...focusable}>
+    <div data-home-scene={variant} className={styles.scene} aria-hidden="true" style={{ width: scene.width, height: scene.height }}>
       {avatarClass && <div data-layer="avatar" data-avatar-class={avatarClass}
         className={`${styles.layer} ${styles.avatar}`}
         style={{ ...boxStyle(scene.avatarSlots[avatarClass]), zIndex: scene.avatarSlots[avatarClass].depth }}>
@@ -38,6 +42,8 @@ function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass
           "--sheet-frames": homeAvatarMotion[variant][avatarClass].frames,
           backgroundImage: `url(${sceneAssetRoot}/${homeAvatarMotion[variant][avatarClass].asset_id})`,
         } as CSSProperties} />
+        {/* Shown while it walks, and not loaded before. */}
+        <div className={styles.walk} data-home-walk="" />
       </div>}
       {layersWithArchitecture(scene).map((layer) => {
         const sheets = layer.id === "mimiku" ? ["idle", "ledger"] as const
@@ -51,6 +57,8 @@ function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass
             "--sheet-frames": homeMotion[variant][name].frames,
             backgroundImage: `url(${sceneAssetRoot}/${homeMotion[variant][name].asset_id})`,
           } as CSSProperties} />)}
+          {/* Mimiku looking at the walking avatar. */}
+          {layer.id === "mimiku" && <canvas className={styles.look} data-home-look="" width={layer.width} height={layer.height} />}
           {/* Shown while Mimiku speaks (home-mimiku.ts), and not loaded before. */}
           {layer.id === "mimiku" && <div className={styles.happy} data-home-happy={`${sceneAssetRoot}/${homeMotion[variant].celebration.asset_id}`} style={{
             "--sheet-frames": homeMotion[variant].celebration.frames,
@@ -84,7 +92,8 @@ export function HomeScene({ avatarClass = null, cards, quickContexts, quickCurre
   const playback = useMemo(() => homePlayback(context, activityKey, avatarClass), [context, activityKey, avatarClass]);
   const paused = useSceneMotion(stageRef, null, playback);
   const speechRef = useRef<HTMLDivElement>(null);
-  useHomeMimiku(stageRef, speechRef);
+  const mimikuRef = useHomeMimiku(stageRef, speechRef);
+  useHomeWalk(stageRef, mimikuRef, avatarClass);
   const line = !online ? t("home.scene.offline")
     : !cards.length ? t("home.scene.empty")
       : taskCount > 0 ? t("home.scene.quests", { count: taskCount }) : t("home.scene.ready");
