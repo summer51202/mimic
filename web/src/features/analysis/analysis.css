@@ -13,6 +13,19 @@
   .analysis-page .analysis-insight { padding: .5rem .75rem; font-size: .8125rem; line-height: 1.4; }
   .analysis-controls + .analysis-summary { margin-top: -.625rem; }
 }
+/* 320 pixels: with the currency menu there is a row more, and the total must still end above the bottom menu. It stands at
+   the right, because Mimiku waits at the lower left. Text sizes and the height of buttons stay as they are. */
+@media (max-width: 359px) {
+  .analysis-page { margin-top: -.75rem; }
+  .analysis-page h1 { line-height: 1.1; }
+  .analysis-page .analysis-insight { margin-top: -1rem; padding: .375rem .5rem; }
+  .analysis-insight + .analysis-controls, .analysis-controls + .analysis-summary { margin-top: -1.25rem; }
+  .analysis-controls, .analysis-filters { gap: .25rem; }
+  .analysis-summary.mimic-card { padding-top: .25rem; }
+  .analysis-summary h2, .analysis-total { justify-self: end; text-align: end; }
+  .analysis-summary h2 { line-height: 1.2; }
+  .analysis-summary h2 + .analysis-total { margin-top: -.375rem; }
+}
 
 /* Period and scope are links, because each choice is an address. */
 .analysis-choices { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; }
