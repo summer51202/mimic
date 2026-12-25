@@ -3251,3 +3251,14 @@
 - A published day is never fetched again, so a total cannot change once its days are there.
 
 **Known gaps / follow-ups:** Expenses before 2024-03-02 cannot be converted (the source starts there). Ordinary link navigation in Next can in theory miss the same wake-up; it was not seen. The background fetch lives in one API process and starts again with the next visit after a restart.
+
+## 2026-12-25 — Mimiku buddy: second small set
+
+**Task:** replace the 64×67 phone art with its second version (`.tmp/buddy/prompt-3.md`); on a real phone the first one did not look like Mimiku.  
+**Scope:** `mimiku-native/buddy/*-small.png`, `eyes.json` and the manifest under `approved/`, the served copies under `web/public/pixel-ui/v1/mimiku/buddy/`, the review folder `2026-12-25-mimiku-buddy-small`, `.gitattributes`, `web/src/shared/buddy/*.test.*`.  
+**What changed:**
+- Six images and the `small` half of `eyes.json` were promoted again with `--phase-mimiku-buddy`; the images are byte copies of the review files. The first version stays in the review folder as `*-v1.png`.
+- JSON under `web/public/pixel-ui/` is always checked out with LF.
+- The buddy tests read pupils and eye centers from `eyes.json`, and check that the pupils stay inside the eye in all nine directions.  
+**Decisions:** no change to behavior or places.  
+**Known gaps / follow-ups:** looking up-left, the left pupil touches the dark eye frame and seems to vanish; that needs a change to the art's offsets. The asset gate also hashes JSON under `docs/design/assets/`, which a checkout with CRLF still changes. Report: `.tmp/buddy/report.md`.

@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import eyes from "../../../public/pixel-ui/v1/mimiku/buddy/eyes.json";
 import { announceRecordSaved, setBuddyShown } from "./buddy-settings";
 import { MimikuBuddy } from "./mimiku-buddy";
 
@@ -78,15 +79,31 @@ it("shows nothing until all the art has loaded, and is decorative", () => {
   expect(buddy().tabIndex).toBe(-1);
 });
 
+/** Every pupil pixel for a look (row by row, 4 is the middle), as recorded with the art. */
+const pupilsAt = (look: number) => eyes.small.eyes.flatMap(({ origin, offsets, pupil }) =>
+  pupil.pixels.flatMap((row, dy) => row.map((_, dx) => [origin[0] + offsets[look][0] + dx, origin[1] + offsets[look][1] + dy, 1, 1])));
+
+it("keeps the pupils inside the white of the eye in every direction", () => {
+  for (const { bounds: [left, top, right, bottom], offsets, origin, pupil } of [...eyes.desktop.eyes, ...eyes.small.eyes]) {
+    expect(offsets).toHaveLength(9);
+    for (const [x, y] of offsets) {
+      expect(origin[0] + x).toBeGreaterThanOrEqual(left);
+      expect(origin[1] + y).toBeGreaterThanOrEqual(top);
+      expect(origin[0] + x + pupil.width - 1).toBeLessThanOrEqual(right);
+      expect(origin[1] + y + pupil.height - 1).toBeLessThanOrEqual(bottom);
+    }
+  }
+});
+
 it("draws native pixels, the pupils on the looking face included", () => {
   const { buddy } = show();
   expect(at(buddy())).toBe("translate(8px, 693px)");
   expect(drawImage.mock.lastCall!.slice(1)).toEqual([0, 0, 64, 67, 0, 0, 64, 67]);
-  expect(fillRect.mock.calls).toEqual([[24, 16, 1, 1], [25, 16, 1, 1], [24, 17, 1, 1], [25, 17, 1, 1], [46, 12, 1, 1], [47, 12, 1, 1], [46, 13, 1, 1], [47, 13, 1, 1]]);
+  expect(fillRect.mock.calls).toEqual(pupilsAt(4));
   fillRect.mockClear();
   fireEvent.pointerDown(document.body, point(5, 80));
   expect(buddy().dataset.look).toBe("up");
-  expect(fillRect.mock.calls[0]).toEqual([24, 14, 1, 1]);
+  expect(fillRect.mock.calls).toEqual(pupilsAt(1));
   fireEvent.pointerDown(document.body, point(380, 80));
   expect(buddy().dataset.look).toBe("up-right");
 });
