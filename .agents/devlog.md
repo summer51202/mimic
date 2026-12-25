@@ -3285,3 +3285,14 @@
 - With `docs/design/assets/**/*.json` on LF, none of the 507 files in the manifest changes in a CRLF checkout.  
 **Decisions:** the LF lines come before the `-text` exceptions, because the last match wins and three receipts must keep their CRLF. The test covers the small art only; the desktop eyes have soft grey edges.  
 **Known gaps / follow-ups:** this replaces the two gaps named in the entry above. `build-small.cjs` in the review folder still computes the old offsets and would write them back when run; `look.png` and `notes.md` there show the old ones too.
+
+## 2026-12-25 — Japanese review: 50 strings, Japanese bank CSV dates
+
+**Task:** write the reviewed Japanese strings into `ja.json` (`.tmp/ja/prompt.md`), and make the CSV mapping know the date headers its Japanese note names.  
+**Scope:** `web/src/i18n/messages/ja.json`, `web/src/features/personal-import/import-mapping.ts`, `import-candidates.test.ts`.  
+**What changed:**
+- 50 of the 51 reviewed strings were changed; every placeholder is kept. `zh-TW.json` and `en.json` are as before.
+- 利用日 and 取引日 now count for the date column, 計上日 counts against it, so 利用日 wins in either column order.
+- One Japanese expectation in `analysis-page.test.tsx` follows the new wording.  
+**Decisions:** `personalImport.review.noAmount` was left alone: it already is `—`, the reviewed value; the list's old value had a stray `'` in front.  
+**Known gaps / follow-ups:** the last trend label was shortened after the review to 今週途中 and 12月途中 (the reviewed words took three lines at 320 pixels); it now takes two, but breaks inside 途中. Report: `.tmp/ja/report.md`.
