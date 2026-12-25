@@ -1,0 +1,106 @@
+/* What Mimiku says. One step of the drawing is 3px; the corners are two steps. Another look only needs other colors here. */
+.speech {
+  --step: 3px;
+  --speech-ink: var(--mimic-color-hud-dark);
+  --speech-paper: #fffaf0;
+  --speech-text: var(--mimic-color-hud-dark);
+  --speech-shadow: rgb(33 26 24 / 28%);
+  position: fixed;
+  z-index: 39;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 236px;
+  padding: 9px 16px;
+  /* Not a scroll target: the script reads here how high a bubble may stand. */
+  scroll-margin-top: calc(var(--mimic-app-top-bar-height, 0px) + 8px);
+  color: var(--speech-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  filter: drop-shadow(0 3px 0 var(--speech-shadow));
+}
+
+.speech[data-speaking] { transition: opacity 150ms steps(3), transform 150ms steps(3); }
+.speech[data-speaking="on"] { opacity: 1; transform: none; }
+.speech[data-calm="true"] { transform: none; transition: none; }
+
+.speech::before,
+.speech::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+}
+
+.speech::before {
+  inset: 0;
+  background: var(--speech-ink);
+  clip-path: polygon(
+    calc(2 * var(--step)) 0, calc(100% - 2 * var(--step)) 0,
+    calc(100% - 2 * var(--step)) var(--step), calc(100% - var(--step)) var(--step),
+    calc(100% - var(--step)) calc(2 * var(--step)), 100% calc(2 * var(--step)),
+    100% calc(100% - 2 * var(--step)), calc(100% - var(--step)) calc(100% - 2 * var(--step)),
+    calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - 2 * var(--step)) calc(100% - var(--step)),
+    calc(100% - 2 * var(--step)) 100%, calc(2 * var(--step)) 100%,
+    calc(2 * var(--step)) calc(100% - var(--step)), var(--step) calc(100% - var(--step)),
+    var(--step) calc(100% - 2 * var(--step)), 0 calc(100% - 2 * var(--step)),
+    0 calc(2 * var(--step)), var(--step) calc(2 * var(--step)),
+    var(--step) var(--step), calc(2 * var(--step)) var(--step)
+  );
+}
+
+.speech::after {
+  inset: var(--step);
+  background: var(--speech-paper);
+  clip-path: polygon(
+    var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step),
+    100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%,
+    var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step)), 0 var(--step), var(--step) var(--step)
+  );
+}
+
+/* The sentences are kept short; this is for a name that is wider than it counts. */
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* A staircase whose tip is over Mimiku's head; its first row opens the edge of the bubble. */
+.tail {
+  position: absolute;
+  top: calc(100% - var(--step));
+  left: calc(var(--tail, 28px) - 2px);
+  width: calc(6 * var(--step));
+  height: calc(6 * var(--step));
+}
+
+.speech[data-side="right"] .tail {
+  right: calc(var(--tail, 28px) - 2px);
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.speech[data-below="true"] .tail {
+  top: auto;
+  bottom: calc(100% - var(--step));
+  transform: scaleY(-1);
+}
+
+.speech[data-side="right"][data-below="true"] .tail { transform: scale(-1, -1); }
+
+.ink { fill: var(--speech-ink); }
+.paper { fill: var(--speech-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .speech { transform: none; transition: none; }
+}
+
+@media print {
+  .speech { display: none; }
+}

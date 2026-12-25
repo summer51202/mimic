@@ -141,7 +141,7 @@ test("private references, settlement and contributions leave the companion hidde
   const add = page.getByRole("dialog", { name: "加入我的帳本" });
   await add.getByLabel("加入到").selectOption(personal.id);
   await add.getByRole("button", { name: "加入我的帳本", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("已把你的分攤加入");
+  await expect(page.getByRole("status").filter({ hasText: "已把你的分攤加入" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
   await page.goto(urlFor("personal", personal));
   await page.getByRole("button", { name: "編輯私人資訊－可參照的共同支出" }).click();
@@ -151,7 +151,7 @@ test("private references, settlement and contributions leave the companion hidde
   await expect(companion(page)).toBeHidden();
   await page.getByRole("button", { name: "移除帳本連結－可參照的共同支出" }).click();
   await page.getByRole("button", { name: "確認移除" }).click();
-  await expect(page.getByRole("status")).toContainText("已移除帳本連結");
+  await expect(page.getByRole("status").filter({ hasText: "已移除帳本連結" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
   await page.goto(urlFor("shared", shared));
   await page.getByRole("button", { name: "開始結算", exact: true }).click();
@@ -168,10 +168,10 @@ test("private references, settlement and contributions leave the companion hidde
   await page.getByLabel("排程名稱").fill("每月投入");
   await page.getByLabel("預設投入金額").fill("25");
   await page.getByRole("button", { name: "儲存投入排程" }).click();
-  await expect(page.getByRole("status")).toContainText("投入排程已儲存");
+  await expect(page.getByRole("status").filter({ hasText: "投入排程已儲存" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
   await page.getByRole("button", { name: "確認已投入" }).click();
-  await expect(page.getByRole("status")).toContainText("已確認實際投入");
+  await expect(page.getByRole("status").filter({ hasText: "已確認實際投入" })).toBeVisible();
   await expect(companion(page)).toBeHidden();
 });
 

@@ -114,7 +114,7 @@ test('private shared-expense reference follows authority, settlement, exit, and 
     await checkChip(page.getByRole('dialog', { name: '加入我的帳本' }), '私人旅行');
     await page.getByLabel('私人備註').fill('只有參與者本人可見');
     await page.getByRole('button', { name: '加入我的帳本', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('已把你的分攤加入');
+    await expect(page.getByRole('status').filter({ hasText: '已把你的分攤加入' })).toBeVisible();
 
     const month = shared.opened_on.slice(0, 7);
     await page.goto(`/app/personal?space=${personal.id}&month=${month}`);

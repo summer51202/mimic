@@ -2,8 +2,9 @@ import { useSyncExternalStore } from "react";
 
 import type { BuddyPlace } from "./buddy-state";
 
-/** Both are kept per device. */
+/** All of it is kept per device. */
 const hiddenKey = "mimic.buddy.hidden";
+const quietKey = "mimic.buddy.quiet";
 const placeKey = "mimic.buddy.place";
 const changed = "mimic:buddy-changed";
 export const recordSaved = "mimic:record-saved";
@@ -13,27 +14,33 @@ export function announceRecordSaved() {
   window.dispatchEvent(new Event(recordSaved));
 }
 
-// The choice still counts for this visit when storage is unavailable.
-let hiddenHere = false;
-
-function isShown() {
-  try {
-    return localStorage.getItem(hiddenKey) !== "true";
-  } catch {
-    return !hiddenHere;
+/** On unless switched off: the storage holds the key only while it is off. */
+function deviceSwitch(offKey: string) {
+  // The choice still counts for this visit when storage is unavailable.
+  let offHere = false;
+  function isOn() {
+    try {
+      return localStorage.getItem(offKey) !== "true";
+    } catch {
+      return !offHere;
+    }
   }
+  function set(on: boolean) {
+    offHere = !on;
+    try {
+      if (on) localStorage.removeItem(offKey);
+      else localStorage.setItem(offKey, "true");
+    } catch {
+      // Kept in `offHere`.
+    }
+    window.dispatchEvent(new Event(changed));
+  }
+  return { isOn, set };
 }
 
-export function setBuddyShown(shown: boolean) {
-  hiddenHere = !shown;
-  try {
-    if (shown) localStorage.removeItem(hiddenKey);
-    else localStorage.setItem(hiddenKey, "true");
-  } catch {
-    // Kept in `hiddenHere`.
-  }
-  window.dispatchEvent(new Event(changed));
-}
+export const { isOn: isBuddyShown, set: setBuddyShown } = deviceSwitch(hiddenKey);
+/** Whether Mimiku says something when a record is saved. At a tap it always does. */
+export const { isOn: speaksWhenSaved, set: setSpeaksWhenSaved } = deviceSwitch(quietKey);
 
 function subscribe(listener: () => void) {
   window.addEventListener(changed, listener);
@@ -45,7 +52,11 @@ function subscribe(listener: () => void) {
 }
 
 export function useBuddyShown() {
-  return useSyncExternalStore(subscribe, isShown, () => true);
+  return useSyncExternalStore(subscribe, isBuddyShown, () => true);
+}
+
+export function useSpeaksWhenSaved() {
+  return useSyncExternalStore(subscribe, speaksWhenSaved, () => true);
 }
 
 export function readBuddyPlace(): BuddyPlace {

@@ -7,9 +7,11 @@ import type { Group } from '@/shared/api/domain-contracts';
 import type { HomeCard, HomeResponse } from '@/shared/api/home-contracts';
 import { parseMinorUnit } from '@/shared/finance/minor-unit';
 import { useFormatMoney } from '@/shared/i18n/format';
+import { useBuddyLines } from '@/shared/buddy/buddy-lines';
+import { homeLines } from '@/shared/buddy/page-lines';
 import { homeActivityKey, isNewerHomeActivity } from '@/shared/scene/home-activity';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
-import { useFormatDay } from '@/shared/i18n/use-browser-clock';
+import { useBrowserClock, useFormatDay } from '@/shared/i18n/use-browser-clock';
 import { useOnline } from '../personal-expenses/use-online';
 import { AvatarPicker } from '../avatar/avatar-picker';
 import { deferCelebrationUntilNavigation, requestMilestoneCheck } from '../milestones/milestone-signal';
@@ -106,6 +108,10 @@ export function HomePage({ avatar = noAvatar, data, groups, openQuick }: {
   // Quick expense reads the other contexts itself, when it opens (UX 5B): Home reads only this one.
   const quickContexts = useMemo(() => quickExpenseContexts(groups), [groups]);
   const latest = latestActivity(data.cards);
+  const today = useBrowserClock()?.today;
+  useBuddyLines('home', homeLines(useTranslations('buddy.say'), {
+    data, today, money: useFormatMoney(), latest: latest ? { activity: latest.activity, currency: latest.card.currency } : null,
+  }));
   const title = data.context.kind === 'PERSONAL' ? t('nav.chests') : data.context.name;
   const contexts = <nav aria-label={t('home.contextLabel')} className="space-home-contexts"><Link className="pixel-choice" aria-current={data.context.kind === 'PERSONAL' ? 'page' : undefined} href="/app"
     onClick={() => rememberHomeContext(personalHomeContext)}>{t('home.personalTab')}</Link>

@@ -8,6 +8,8 @@ import { resolveLocale } from '@/i18n/config';
 import type { Analysis, AnalysisEntries } from '@/shared/api/analysis-contracts';
 import { RECORDS_CHANGED } from '@/shared/api/app-fetch';
 import { useRefresh } from '@/shared/api/use-refresh';
+import { useBuddyLines } from '@/shared/buddy/buddy-lines';
+import { analysisLines } from '@/shared/buddy/page-lines';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelButton } from '@/shared/ui/pixel-button';
 import { PixelDialog } from '@/shared/ui/pixel-dialog';
@@ -37,6 +39,7 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {},
 }) {
   const t = useTranslations('analysis');
   const common = useTranslations('common');
+  const say = useTranslations('buddy.say');
   const locale = resolveLocale(useLocale());
   const formatMoney = useFormatMoney();
   const router = useRouter();
@@ -85,6 +88,7 @@ export function AnalysisPage({ data, entries, params, userId = null, names = {},
   const whole = (minor: string) => { const { difference } = compare(minor, '0', currency, locale); return formatMoney(difference === '0' ? minor : difference, currency); };
   const unavailable = ratesUnavailable(data);
   const summed = unavailable ? null : summarizePeriod(data);
+  useBuddyLines('analysis', unavailable ? [] : analysisLines(say, { top: summed?.top ?? null, data }));
   const told = (change: Change | null) => change && (!conversion || wholeUnits(change.amount, currency) !== '0') ? change : null;
   const insight = summed && { top: summed.top, up: told(summed.up), down: told(summed.down) };
   const stillComing = pending && <p className="analysis-basis" role="status" data-testid="analysis-pending">{t('ratesPending')}</p>;

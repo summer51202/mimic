@@ -205,6 +205,7 @@
     "save": "変更を保存",
     "session": "ログイン状態",
     "buddy": "この端末でミミクを表示する",
+    "buddySpeaks": "記録したときにミミクがひとこと話す",
     "signoutInfo": "この端末で mimic からログアウトします。",
     "signingOut": "ログアウト中…",
     "signout": "ログアウト",
@@ -1356,6 +1357,40 @@
       "limit": "新しい順に {count} 件だけ表示しています。",
       "empty": "この期間、このカテゴリの記録はありません。",
       "missing": "この支出が見つかりません。削除された可能性があります。"
+    }
+  },
+  "buddy": {
+    "say": {
+      "home": {
+        "tasks": "{count} 件のクエストが待っています",
+        "today": "今日は {count} 件記録しました",
+        "last": "最後の記録は「{title}」{amount}"
+      },
+      "personal": {
+        "count": "今月は {count} 件記録しました",
+        "top": "今月いちばん多いのは{category}です",
+        "last": "最後の記録は {date} の「{title}」",
+        "lastToday": "最後の記録は今日の「{title}」",
+        "lastYesterday": "最後の記録は昨日の「{title}」"
+      },
+      "shared": {
+        "count": "今月は一緒に {count} 件記録しました",
+        "pending": "確認待ちの送金が {count} 件あります"
+      },
+      "analysis": {
+        "top": "この期間いちばん多いのは{category}です",
+        "days": "{elapsed} 日のうち {days} 日に記録しました"
+      },
+      "tasks": {
+        "left": "クエストはあと {count} 件です",
+        "none": "クエストはすべて完了です"
+      },
+      "idle": "ここで一緒に記録しています",
+      "saved": {
+        "1": "記録しました！",
+        "2": "宝箱にしまいました",
+        "3": "また 1 件記録しました"
+      }
     }
   }
 }

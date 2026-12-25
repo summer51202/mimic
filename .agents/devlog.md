@@ -3323,3 +3323,23 @@
 - A test reads the git history and fails when a served PNG changed under its name without a version.  
 **Decisions:** `eyes.json` is compiled into the code, not fetched, so it needs no address of its own; its hashes are the pair check. The look base without pupils has empty eyes, so the idle frame stands in for it. Scene art stays without a version; the desktop buddy's three shared files are therefore kept under two addresses.  
 **Known gaps / follow-ups:** the history test skips itself in a shallow checkout, which CI uses. Edge leaves a canvas that is drawn a little late out of full-page captures (main too); the pixel check compares the buddy in window captures. Report: `.tmp/fix8/report.md`.
+
+## 2026-12-25 — Mimiku speaks
+
+**Task:** run `.tmp/talk/prompt.md`: Mimiku says one short sentence at a tap and after a saved record (approved prototype, style A).  
+**Scope:** web `shared/buddy/` (`buddy-lines.ts`, `page-lines.ts`, `buddy-speech.tsx`, `buddy-speech.module.css` new), `features/home/home-mimiku.ts` (new), the home, personal, shared, analysis, tasks and settings pages, `pixel-toast`, `app/layout.tsx`, `buddy.say` and `settings.buddySpeaks` in three languages; tests, `e2e/mimiku-speech.real-backend.spec.ts` (new); buddy spec §10.  
+**What changed:**
+- A tap says the next sentence of the page for 2.5 seconds, from data the page has already loaded. A saved record gets a sentence too; a setting on this device switches that off.
+- A drag, a dialog, the keyboard and another page end it at once. A tap on a sleeping Mimiku only wakes it.
+- The bubble is a live region (`role="status"`) and takes no taps. The "saved" notice moves up while it would lie over it.
+- The happy face lasts 1.2 seconds instead of 0.9, as in the prototype.  
+**Decisions:** home has no floating Mimiku, so the one in the scene speaks. Sentences that the loaded data cannot answer for certain are skipped (today's count when a chest sends three records of today, a month with unloaded pages). Long names are cut to keep two lines.  
+**Known gaps / follow-ups:** pages have a second `status` region now: tests must look for the text, not for the only one. New namespaces must be listed in `app/layout.tsx`, or client components show the key. The Japanese strings wait for review. Report: `.tmp/talk/report.md`.
+
+## 2026-12-25 — Mimiku speaks: today and yesterday
+
+**Task:** the last record of a personal chest gets its own sentences for today and yesterday, without the spaces around a date.  
+**Scope:** web `shared/buddy/page-lines.ts`, `shared/i18n/format-date.ts`, `personal-page.tsx`, `buddy.say.personal.lastToday` and `lastYesterday` in three languages; unit and e2e tests.  
+**What changed:** `personal.last` is only for dates in numbers now; `formatDate` is `formatDay` without the relative words.  
+**Decisions:** a record dated tomorrow (a chest in a timezone ahead of the reader) gets the date in numbers, not 明天.  
+**Known gaps / follow-ups:** the two Japanese strings are on the review list in `.tmp/talk/report.md`.

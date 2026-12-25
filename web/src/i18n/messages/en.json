@@ -205,6 +205,7 @@
     "save": "Save changes",
     "session": "Session",
     "buddy": "Show Mimiku on this device",
+    "buddySpeaks": "Mimiku says something when you log",
     "signoutInfo": "Log out of mimic on this device.",
     "signingOut": "Logging out…",
     "signout": "Log out",
@@ -1356,6 +1357,40 @@
       "limit": "Only the latest {count} are listed.",
       "empty": "No expenses in this category in this period.",
       "missing": "This expense can’t be found. It may have been deleted."
+    }
+  },
+  "buddy": {
+    "say": {
+      "home": {
+        "tasks": "{count, plural, one {# quest is} other {# quests are}} waiting for you",
+        "today": "{count} logged today",
+        "last": "Last one: “{title}” {amount}"
+      },
+      "personal": {
+        "count": "{count} logged this month",
+        "top": "{category} is the biggest this month",
+        "last": "Last one: “{title}”, {date}",
+        "lastToday": "Last one: “{title}” today",
+        "lastYesterday": "Last one: “{title}” yesterday"
+      },
+      "shared": {
+        "count": "{count} shared this month",
+        "pending": "{count, plural, one {# transfer} other {# transfers}} still to confirm"
+      },
+      "analysis": {
+        "top": "{category} is the biggest this period",
+        "days": "Something logged on {days} of {elapsed, plural, one {# day} other {# days}}"
+      },
+      "tasks": {
+        "left": "{count, plural, one {# quest} other {# quests}} left",
+        "none": "All quests are done"
+      },
+      "idle": "I'm here while you log",
+      "saved": {
+        "1": "Logged!",
+        "2": "It's in the chest",
+        "3": "One more logged"
+      }
     }
   }
 }

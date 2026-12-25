@@ -6,7 +6,11 @@
   position: fixed;
   z-index: 41;
   right: 0;
-  bottom: var(--mimic-quick-action-clearance, calc(6.5rem + env(safe-area-inset-bottom)));
+  /* Higher while Mimiku says something there (buddy-speech.tsx). */
+  bottom: max(
+    var(--mimic-quick-action-clearance, calc(6.5rem + env(safe-area-inset-bottom))),
+    var(--mimic-buddy-speech-clearance, 0px)
+  );
   left: 0;
   display: flex;
   justify-content: center;

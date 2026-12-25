@@ -33,7 +33,10 @@ export const lookCenter = 4;
 
 type MoodName = "happy" | "peekaboo" | "recorded" | "shake" | "concerned" | "startled";
 type Mood = { name: MoodName; from: number; until: number };
-type Press = { id: number; at: number; start: Point; grab: Point; dragging: boolean };
+/** `woke`: this press ended a sleep. */
+type Press = { id: number; at: number; start: Point; grab: Point; dragging: boolean; woke: boolean };
+/** A new object for every sentence: something of the page at a tap, or that a record is saved. */
+export type Said = { about: "page" | "saved" };
 type Slide = { from: Point; at: number; peek: boolean };
 
 export type BuddyState = {
@@ -50,6 +53,8 @@ export type BuddyState = {
   drag: Point | null;
   slide: Slide | null;
   mood: Mood | null;
+  /** The last sentence, unless something has cut it off. How long it shows is not kept here. */
+  said: Said | null;
   look: { index: number; until: number } | null;
   asleep: boolean;
   activeAt: number;
@@ -95,7 +100,7 @@ export const buddyTiming = {
   blink: 130,
   bob: 600,
   look: 1600,
-  happy: 900,
+  happy: 1200,
   happyFrame: 200,
   tripleTap: 700,
   shake: 700,
@@ -134,6 +139,9 @@ function place(layout: BuddyLayout, { side, ratio }: BuddyPlace, peeking: boolea
   return { x: side === "left" ? shown - layout.size.width : layout.width - shown, y };
 }
 
+/** Where it stands or slides to, without the movements of the body. */
+export const standing = (state: BuddyState): Point => place(state.layout, state.place, state.peeking);
+
 function position(state: BuddyState, now: number): Point {
   if (state.drag) return state.drag;
   const target = place(state.layout, state.place, state.peeking);
@@ -167,7 +175,7 @@ export function createBuddy(
   { layout, place: home, calm, now, random }: { layout: BuddyLayout; place: BuddyPlace; calm: boolean; now: number; random: number },
 ): BuddyState {
   return {
-    layout, place: home, calm, peeking: false, covered: false, press: null, drag: null, slide: null, mood: null, look: null,
+    layout, place: home, calm, peeking: false, covered: false, press: null, drag: null, slide: null, mood: null, said: null, look: null,
     asleep: false, activeAt: now, blinkAt: planBlink(now, random, calm), taps: [], cheerAt: null,
   };
 }
@@ -185,7 +193,9 @@ function settle(state: BuddyState, now: number, random: number): BuddyState {
   if (next.mood && now >= next.mood.until) next = { ...next, mood: null };
   if (next.look && now >= next.look.until) next = { ...next, look: null };
   if (next.cheerAt !== null && now >= next.cheerAt && !next.covered && !next.press && !next.slide) {
-    next = { ...next, cheerAt: null, asleep: false, activeAt: now, look: null, mood: mood("recorded", now, buddyTiming.recorded) };
+    next = {
+      ...next, cheerAt: null, asleep: false, activeAt: now, look: null, mood: mood("recorded", now, buddyTiming.recorded), said: { about: "saved" },
+    };
   }
   if (resting(next) && !next.peeking && !next.press && !next.covered && now >= next.activeAt + buddyTiming.sleepAfter) {
     next = { ...next, asleep: true, look: null };
@@ -210,14 +220,16 @@ function release(state: BuddyState, now: number, pointer: Point | null): BuddySt
 }
 
 function tapped(state: BuddyState, now: number): BuddyState {
+  // Coming out from behind the edge is an answer of its own: nothing is said.
   if (state.peeking) {
     const slide = state.calm ? null : { from: position(state, now), at: now, peek: true };
     return { ...state, peeking: false, slide, taps: [], look: null, mood: mood("peekaboo", now, buddyTiming.peekaboo) };
   }
   const taps = [...state.taps.filter((at) => now - at < buddyTiming.tripleTap), now];
+  const said: Said = { about: "page" };
   return taps.length >= 3
-    ? { ...state, taps: [], look: null, mood: mood("shake", now, buddyTiming.shake) }
-    : { ...state, taps, look: null, mood: mood("happy", now, buddyTiming.happy) };
+    ? { ...state, said, taps: [], look: null, mood: mood("shake", now, buddyTiming.shake) }
+    : { ...state, said, taps, look: null, mood: mood("happy", now, buddyTiming.happy) };
 }
 
 export function stepBuddy(before: BuddyState, event: BuddyEvent, now: number, random: number): BuddyState {
@@ -237,7 +249,7 @@ export function stepBuddy(before: BuddyState, event: BuddyEvent, now: number, ra
         return { ...awake, look: { index: lookAt(state, event.point, now), until: seen + buddyTiming.look } };
       }
       const at = position(state, now);
-      return { ...awake, press: { id: event.id, at: now, start: event.point, grab: { x: event.point.x - at.x, y: event.point.y - at.y }, dragging: false } };
+      return { ...awake, press: { id: event.id, at: now, start: event.point, grab: { x: event.point.x - at.x, y: event.point.y - at.y }, dragging: false, woke: state.asleep } };
     }
     case "move": {
       const { press, layout } = state;
@@ -245,7 +257,7 @@ export function stepBuddy(before: BuddyState, event: BuddyEvent, now: number, ra
       if (!press.dragging && Math.hypot(event.point.x - press.start.x, event.point.y - press.start.y) <= dragThreshold) return state;
       const shown = Math.round(layout.size.width * peekShown);
       return {
-        ...state, activeAt: now, slide: null, mood: null, look: null, taps: [], press: { ...press, dragging: true },
+        ...state, activeAt: now, slide: null, mood: null, said: null, look: null, taps: [], press: { ...press, dragging: true },
         drag: {
           x: Math.round(clamp(event.point.x - press.grab.x, shown - layout.size.width, layout.width - shown)),
           y: Math.round(clamp(event.point.y - press.grab.y, layout.top, Math.max(layout.bottom.left, layout.bottom.right))),
@@ -258,7 +270,8 @@ export function stepBuddy(before: BuddyState, event: BuddyEvent, now: number, ra
       const active = { ...state, activeAt: now };
       if (press.dragging) return release(active, now, event.point);
       const lifted = { ...active, press: null };
-      return now - press.at < buddyTiming.tapMax ? tapped(lifted, now) : lifted;
+      // A tap that wakes Mimiku does only that.
+      return now - press.at < buddyTiming.tapMax && !press.woke ? tapped(lifted, now) : lifted;
     }
     case "cancel": {
       const { press } = state;
@@ -275,7 +288,7 @@ export function stepBuddy(before: BuddyState, event: BuddyEvent, now: number, ra
     case "cover": {
       if (event.covered === state.covered) return state;
       const still = state.drag ? release(state, now, null) : state;
-      return settle({ ...still, covered: event.covered, press: null, slide: null, mood: null, look: null, activeAt: now }, now, random);
+      return settle({ ...still, covered: event.covered, press: null, slide: null, mood: null, said: null, look: null, activeAt: now }, now, random);
     }
     case "layout":
       return { ...state, layout: event.layout, slide: null };

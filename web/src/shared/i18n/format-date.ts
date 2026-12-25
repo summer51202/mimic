@@ -26,14 +26,22 @@ function dayNumber(value: string): number | null {
  * Without `today` (before the browser clock is known) the absolute form always carries the year.
  */
 export function formatDay(value: string, locale: string, today?: string | null): string {
+  const diff = today ? daysFrom(today, value) : null;
+  if (diff !== null && diff >= -1 && diff <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(diff, 'day');
+  return formatDate(value, locale, today);
+}
+
+/** Days from `today` to `value`, both YYYY-MM-DD: 0 today, -1 yesterday. */
+export function daysFrom(today: string, value: string): number | null {
+  const [from, to] = [dayNumber(today), dayNumber(value)];
+  return from === null || to === null ? null : to - from;
+}
+
+/** `formatDay` without the relative words. */
+export function formatDate(value: string, locale: string, today?: string | null): string {
   const day = dayNumber(value);
   if (day === null) return value;
-  const reference = today ? dayNumber(today) : null;
-  if (reference !== null) {
-    const diff = day - reference;
-    if (diff >= -1 && diff <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(diff, 'day');
-  }
-  const sameYear = reference !== null && today!.slice(0, 4) === value.slice(0, 4);
+  const sameYear = !!today && dayNumber(today) !== null && today.slice(0, 4) === value.slice(0, 4);
   return new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }),
   }).format(new Date(day * 86_400_000));

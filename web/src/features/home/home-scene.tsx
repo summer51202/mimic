@@ -6,11 +6,13 @@ import layout from "../../../public/pixel-ui/v1/scenes/home/layout.json";
 import type { HomeCard } from "@/shared/api/home-contracts";
 import type { AvatarClass } from "@/shared/avatar/avatar-classes";
 import { boxStyle, layersWithArchitecture, sceneAssetRoot } from "@/shared/scene/geometry";
+import { BuddySpeech } from "@/shared/buddy/buddy-speech";
 import { ScenePauseButton } from "@/shared/scene/scene-pause-button";
 import { useSceneMotion, type SceneVariant } from "@/shared/scene/use-scene-motion";
 import { PixelDialogue } from "@/shared/ui/pixel-dialogue";
 import { QuickExpense } from "../quick-expense/quick-expense";
 import type { QuickExpenseContext } from "../quick-expense/quick-expense-sections";
+import { useHomeMimiku } from "./home-mimiku";
 import { homeAvatarMotion, homeMotion, homePlayback } from "./home-scene-motion";
 import styles from "./home-scene.module.css";
 
@@ -49,6 +51,11 @@ function HomeRoom({ variant, avatarClass }: { variant: SceneVariant; avatarClass
             "--sheet-frames": homeMotion[variant][name].frames,
             backgroundImage: `url(${sceneAssetRoot}/${homeMotion[variant][name].asset_id})`,
           } as CSSProperties} />)}
+          {/* Shown while Mimiku speaks (home-mimiku.ts), and not loaded before. */}
+          {layer.id === "mimiku" && <div className={styles.happy} data-home-happy={`${sceneAssetRoot}/${homeMotion[variant].celebration.asset_id}`} style={{
+            "--sheet-frames": homeMotion[variant].celebration.frames,
+            backgroundImage: `url(${sceneAssetRoot}/${homeMotion[variant].celebration.asset_id})`,
+          } as CSSProperties} />}
         </div>;
       })}
     </div>
@@ -76,6 +83,8 @@ export function HomeScene({ avatarClass = null, cards, quickContexts, quickCurre
   const textScaleRef = useRef<HTMLSpanElement>(null);
   const playback = useMemo(() => homePlayback(context, activityKey, avatarClass), [context, activityKey, avatarClass]);
   const paused = useSceneMotion(stageRef, null, playback);
+  const speechRef = useRef<HTMLDivElement>(null);
+  useHomeMimiku(stageRef, speechRef);
   const line = !online ? t("home.scene.offline")
     : !cards.length ? t("home.scene.empty")
       : taskCount > 0 ? t("home.scene.quests", { count: taskCount }) : t("home.scene.ready");
@@ -132,6 +141,7 @@ export function HomeScene({ avatarClass = null, cards, quickContexts, quickCurre
         </div>
         <ScenePauseButton className={styles.pause} paused={paused} />
       </div>
+      <BuddySpeech ref={speechRef} />
     </div>
   );
 }

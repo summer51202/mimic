@@ -75,6 +75,23 @@
 .layer:has(.sheet[data-loaded]:not([data-home-sheet="ledger"])),
 .scene[data-ledger] .layer:has(.sheet[data-home-sheet="ledger"][data-loaded]) { background-image: none !important; }
 
+/* A tap makes Mimiku say something. */
+.layer[data-layer="mimiku"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Its happy frames are 2px wider and 3px taller around the same feet. */
+.happy {
+  position: absolute;
+  inset: -3px -1px 0;
+  display: none;
+  background-repeat: no-repeat;
+  background-size: calc(100% * var(--sheet-frames)) 100%;
+  background-position: calc(var(--frame, 0) * (var(--layer-width) + 2) * -1px) 0;
+}
+
+.layer[data-happy] { background-image: none !important; }
+.layer[data-happy] > .happy { display: block; }
+.scene .layer[data-happy] > .sheet { display: none; }
+
 .card, .dialogue {
   position: absolute;
   overflow-wrap: anywhere;

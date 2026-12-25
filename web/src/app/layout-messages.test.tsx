@@ -13,5 +13,6 @@ it('sends the Phase milestones namespaces to client components (overlay in the a
   const messages = provider.props.messages!;
   expect(Object.keys(messages)).toEqual(expect.arrayContaining(['celebration', 'adventureLog', 'routeState', 'home', 'settings', 'analysis']));
   expect(messages.celebration).toMatchObject({ continue: '繼續冒險', skip: '略過' });
+  expect(messages.buddy).toMatchObject({ say: { idle: '我在這裡陪你記帳' } });
   expect(messages.adventureLog).toMatchObject({ title: '冒險日誌', link: '冒險日誌 →' });
 });

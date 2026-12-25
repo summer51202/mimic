@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import type { TaskCenter as TaskCenterData } from '@/shared/api/home-contracts';
+import { useBuddyLines } from '@/shared/buddy/buddy-lines';
+import { taskLines } from '@/shared/buddy/page-lines';
 import { useFormatMoney } from '@/shared/i18n/format';
 import { PixelPanel } from '@/shared/ui/pixel-panel';
 import { useFormatDay } from '@/shared/i18n/use-browser-clock';
@@ -29,6 +31,7 @@ export function TaskCenter({ data }: { data: TaskCenterData }) {
   const money = useFormatMoney();
   const formatDay = useFormatDay();
   const online = useOnline();
+  useBuddyLines('tasks', taskLines(useTranslations('buddy.say'), data.count));
   // Phase milestones §5.1: every task read may have cleared the quest board.
   useEffect(() => { requestMilestoneCheck(); }, [data.generated_at]);
   return <main className="task-center">
