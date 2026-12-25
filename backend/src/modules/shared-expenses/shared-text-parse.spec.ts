@@ -16,17 +16,24 @@ describe('who paid', () => {
     ['小出', '小出'], ['小出先付', '小出'],
   ])('%s is the member %s', (text, name) => expect(match(text, name, '阿華')).toEqual({ status: 'MATCHED', user_id: name, text }));
   it('matches part of a name when only one member fits', () => {
-    expect(match('小明', '王小明', '阿華')).toMatchObject({ status: 'MATCHED', user_id: '王小明' });
-    expect(match('王小明先付', '小明', '阿華')).toMatchObject({ status: 'MATCHED', user_id: '小明' });
+    expect(match('王小明 小明', '小明', '阿華')).toMatchObject({ status: 'MATCHED', user_id: '小明' });
     expect(match('ken', 'Ken Wang', '阿華')).toMatchObject({ status: 'MATCHED', user_id: 'Ken Wang' });
   });
   it('prefers the exact name over a longer one', () => {
     expect(match('小明', '小明', '王小明')).toMatchObject({ status: 'MATCHED', user_id: '小明' });
   });
   it('leaves the caller as the payer when several or none fit', () => {
-    expect(match('小明', '王小明', '陳小明')).toEqual({ status: 'AMBIGUOUS', user_id: 'Edward', text: '小明' });
+    expect(match('Ken', 'Ken Wang', 'Ken Chen')).toEqual({ status: 'AMBIGUOUS', user_id: 'Edward', text: 'Ken' });
     expect(matchPayer('Ken', [{ userId: 'a', displayName: 'Ken' }, { userId: 'b', displayName: 'ken' }], 'me')).toMatchObject({ status: 'AMBIGUOUS', user_id: 'me' });
     expect(match('媽媽先付', '小明')).toEqual({ status: 'NOT_FOUND', user_id: 'Edward', text: '媽媽先付' });
+  });
+  it.each([
+    ['安排晚餐', ['安'], null], ['安', ['安'], '安'], ['安付', ['安'], '安'], ['安買晚餐', ['安'], '安'], ['安 請大家', ['安'], '安'], ['平安', ['安'], null], ['小安付', ['安'], null],
+    ['小安付', ['小安'], '小安'], ['小安付晚餐', ['小安', '安'], '小安'], ['小安買的', ['小安'], '小安'], ['小安排隊', ['小安'], null], ['大小安', ['小安'], null],
+    ['Al paid', ['Al'], 'Al'], ['Alex paid', ['Al'], null], ['Alex paid', ['Al', 'Alex'], 'Alex'], ['Al paid', ['Alex'], null], ['Al 付晚餐', ['Al'], 'Al'],
+    ['Alex and Sam', ['Alex'], 'Alex'], ['Alexander', ['Alex'], null], ['Ken', ['Ken Wang'], 'Ken Wang'], ['小明', ['王小明'], null], ['王小明', ['小明'], null],
+  ])('%s among %j is %s', (text, names, found) => {
+    expect(match(text, ...names)).toEqual(found ? { status: 'MATCHED', user_id: found, text } : { status: 'NOT_FOUND', user_id: 'Edward', text });
   });
   it('is the default when the name is the caller', () => {
     expect(match('edward paid', '小明')).toEqual({ status: 'DEFAULT_ME', user_id: 'Edward', text: 'edward paid' });

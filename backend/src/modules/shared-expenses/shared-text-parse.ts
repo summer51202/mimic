@@ -60,6 +60,22 @@ function withoutPayingWord(value: string): string {
   return word ? value.slice(0, -word.length).trim() : value;
 }
 
+const HAN = '\\p{Script=Han}';
+/** One Chinese character or at most two letters: too short to be looked for inside other words. */
+const isShort = (name: string) => [...name].length === 1 || /^[a-z]{1,2}$/.test(name);
+const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Fix round 6: whether `name` stands in `text` as a name of its own, with no Chinese character or letter on either side
+ * (安 is not in 安排, Al is not in Alex). A word for paying may follow it directly; a short name needs one.
+ */
+function standsIn(name: string, text: string): boolean {
+  const after = isShort(name) ? '\\s*[付出買請]' : `(?:\\s*[付出買請]|(?![${HAN}\\p{Script=Latin}]))`;
+  return new RegExp(`(?<![${HAN}\\p{Script=Latin}])${escape(name)}${after}`, 'u').test(text);
+}
+
+/** 健さん is 健. */
+const withoutHonorific = (name: string) => name.replace(/(?<=.)(?:さん|くん|ちゃん)$/u, '');
+
 /** Spec §3. `user_id` always has a value: the caller, unless exactly one member matches. */
 export function matchPayer(payerText: string | null, members: PayerCandidate[], callerId: string): PayerMatch {
   const caller = (status: PayerStatus): PayerMatch => ({ status, user_id: callerId, text: payerText });
@@ -70,8 +86,9 @@ export function matchPayer(payerText: string | null, members: PayerCandidate[], 
   // The whole text first: a name may itself end in a paying word (小出).
   let found = people.filter(person => person.name === written);
   if (!found.length) found = people.filter(person => person.name === name);
+  if (!found.length) found = people.filter(person => person.name === withoutHonorific(name));
   if (!found.length && SELF.has(name)) return caller('DEFAULT_ME');
-  if (!found.length) found = people.filter(person => person.name.includes(name) || name.includes(person.name));
+  if (!found.length) found = people.filter(person => standsIn(person.name, written) || standsIn(name, person.name));
   if (!found.length) return caller('NOT_FOUND');
   if (found.length > 1) return caller('AMBIGUOUS');
   return found[0].id === callerId ? caller('DEFAULT_ME') : { status: 'MATCHED', user_id: found[0].id, text: payerText };

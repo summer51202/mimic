@@ -45,7 +45,11 @@ describe('shared expenses from a sentence', () => {
     await f.prisma.user.update({ where: { id: f.users[2].id }, data: { displayName: 'Other member' } });
     try {
       await f.prisma.spaceParticipant.create({ data: { spaceId, userId: f.users[2].id, role: 'PARTICIPANT', effectiveFrom: new Date(taipeiDay()) } });
-      expect(await payer('今天 memb paid 晚餐 900')).toEqual({ status: 'AMBIGUOUS', user_id: f.users[0].id, text: 'memb' });
+      // Part of a word is nobody; a whole word that two names share is several people.
+      expect(await payer('今天 memb paid 晚餐 900')).toMatchObject({ status: 'NOT_FOUND' });
+      await f.prisma.user.update({ where: { id: f.users[1].id }, data: { displayName: 'New member' } });
+      expect(await payer('今天 member paid 晚餐 900')).toEqual({ status: 'AMBIGUOUS', user_id: f.users[0].id, text: 'member' });
+      await f.prisma.user.update({ where: { id: f.users[1].id }, data: { displayName: 'Member' } });
       // Nobody but a member of that day can be saved as the payer.
       expect(await payer('昨天 Member paid 晚餐 900')).toMatchObject({ status: 'NOT_FOUND' });
     } finally { await f.prisma.user.update({ where: { id: f.users[2].id }, data: { displayName: 'Group governor' } }); }
@@ -115,7 +119,7 @@ describe('shared expenses from a sentence', () => {
   it('flags an amount in another currency than the chest', async () => {
     // By the other member: the first one is close to the per-minute limit by now.
     const entry = async (text: string) => (await parse(text, randomUUID(), 1).expect(200)).body.data.entry;
-    expect(await entry('今天晚餐 50 美金')).toMatchObject({ amount_minor: '5000', flags: ['CURRENCY_MISMATCH'] });
+    expect(await entry('今天晚餐 50 美金')).toMatchObject({ title: '晚餐', amount_minor: '5000', flags: ['CURRENCY_MISMATCH'] });
     for (const text of ['今天晚餐 50 台幣', '今天晚餐 50 元', '今天晚餐 50']) expect(await entry(text)).toMatchObject({ amount_minor: '5000', flags: [] });
   });
 });
